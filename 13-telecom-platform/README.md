@@ -70,7 +70,7 @@ The service listens on port 8000. Never commit .env.
 
 ## Container verification
 
-The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, inventory readiness and Power BI exports. The combined 14-project pipeline passed in [workflow run 50247987210](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247987210).
+The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, inventory readiness and Power BI exports. The combined 14-project pipeline passed in [workflow run 50247987210](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175).
 
 ## Tests
 ```bash
@@ -78,4 +78,4 @@ python -m pytest -q
 ```
 
 ## Security and operational boundaries
-This is a portfolio-grade reference implementation, not a production-secured carrier service. Use a managed secret store, TLS ingress, network restrictions, gateway rate limits, credential rotation/revocation, enterprise identity and scoped authorization before deployment. Logs omit credentials and payload bodies; protect log retention. The demo loads checked-in synthetic CSV feeds at startup. No live OSS/BSS, EMS/NMS, inventory, ticketing or power-system integration exists. All outputs are advisory; human review is required and the service cannot issue network commands.
+This is a portfolio-grade reference implementation, not a production-secured carrier service. Use a managed secret store, TLS ingress, network restrictions, gateway rate limits, credential rotation/revocation, enterprise identity and scoped authorization before deployment. Logs omit credentials and payload bodies; protect log retention. The demo loads checked-in synthetic CSV feeds by default and can read authorized, sanitized CSV extracts from configured directories. It still has no live OSS/BSS, EMS/NMS, ERP, warehouse, ticketing or power-system API connector. All outputs are advisory; human review is required and the service cannot issue network commands.
