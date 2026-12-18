@@ -22,7 +22,11 @@ def _read(path: str | Path, source: str) -> pd.DataFrame:
     if missing:
         raise ValueError(f"{source} feed missing columns: {missing}")
     frame = frame[SOURCE_COLUMNS[source]].copy()
+    if frame["item_code"].isna().any():
+        raise ValueError(f"{source} contains null item_code values")
     if source == "purchase_orders":
+        if frame["po_id"].isna().any():
+            raise ValueError("purchase_orders contains null po_id values")
         frame["po_id"] = frame["po_id"].astype(str).str.strip()
         frame["po_date"] = pd.to_datetime(frame["po_date"], errors="coerce")
         if frame["po_date"].isna().any():
@@ -42,12 +46,16 @@ def _read(path: str | Path, source: str) -> pd.DataFrame:
     if (frame["item_code"] == "").any():
         raise ValueError(f"{source} contains blank item_code")
     if source == "warehouse_stock":
+        if frame["warehouse_id"].isna().any():
+            raise ValueError("warehouse_stock contains null warehouse_id values")
         frame["warehouse_id"] = frame["warehouse_id"].astype(str).str.strip()
         if (frame["warehouse_id"] == "").any():
             raise ValueError("warehouse_stock contains blank warehouse_id")
         key = ["snapshot_date", "warehouse_id", "item_code"]
         qty = ["on_hand_qty", "reserved_qty", "unit_cost_usd"]
     elif source == "site_deployment":
+        if frame[["site_id", "nominal_site_id"]].isna().any().any():
+            raise ValueError(f"{source} contains null site identifiers")
         frame["site_id"] = frame["site_id"].astype(str).str.strip()
         frame["nominal_site_id"] = frame["nominal_site_id"].astype(str).str.strip()
         if (frame[["site_id", "nominal_site_id"]] == "").any().any():
@@ -137,7 +145,7 @@ def reconcile_inventory(source_paths: dict[str, str | Path]) -> dict:
     items["current_position_qty"] = items["on_hand_qty"] + items["deployed_qty"]
     items["delivered_not_in_current_position_qty"] = items["delivered_qty"] - items["current_position_qty"]
     items["weighted_unit_cost_usd"] = items["po_weighted_unit_cost_usd"]
-    items["inventory_position_value_usd"] = (
+    items["estimated_inventory_position_value_usd"] = (
         items["on_hand_value_usd"] + items["deployed_qty"] * items["weighted_unit_cost_usd"].fillna(0)
     )
     items = items.drop(columns=["po_weighted_unit_cost_usd"]).sort_values("item_code").reset_index(drop=True)
@@ -203,7 +211,7 @@ def main() -> None:
         parser.add_argument(f"--{source.replace('_', '-')}", required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
     args = parser.parse_args()
-    paths = {name: getattr(args, name.replace("_", "-")) for name in SOURCE_COLUMNS}
+    paths = {name: getattr(args, name) for name in SOURCE_COLUMNS}
     result = reconcile_inventory(paths)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     result["items"].to_csv(args.output_dir / "item_reconciliation.csv", index=False)
