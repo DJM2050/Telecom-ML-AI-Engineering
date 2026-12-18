@@ -14,11 +14,11 @@
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
 | 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Passed | Seven automated tests passed, including canonical CSV handoff |
 | 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Passed | Eleven automated tests passed, including sample-feed integration into Project 11 |
-| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Passed | Nine API tests plus successful Docker build and restricted-container runtime smoke |
+| 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Previous nine API tests passed; expanded suite pending | FastAPI, environment-based bearer authentication, RBAC, audit metadata, Power BI exports, Docker |\n| 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Pending CI | Item-level PO/stock/deployment position, site readiness, source validation and exception reporting |
 
 ## Validation evidence
 
-All 13 project suites passed on Python 3.11: 48 automated tests. The Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated API, and CSV export checks. See the [14-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247045984) and [validation report](VALIDATION_REPORT.md).
+The previous 13-project baseline passed 48 automated tests and a restricted-container smoke test. Projects 13-14 have since been extended with inventory API integration. The expanded 14-project validation run is pending. See the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions) and [validation report](VALIDATION_REPORT.md).
 
 ## Status definitions
 
