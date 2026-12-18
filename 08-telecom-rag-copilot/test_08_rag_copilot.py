@@ -103,3 +103,17 @@ def test_api_key_parser_supports_multiple_groups():
     keys=parse_api_keys("viewer:engineering,transport;ops:radio")
     assert keys=={"viewer":{"engineering","transport"},"ops":{"radio"}}
     with pytest.raises(ValueError): parse_api_keys("bad-entry")
+
+
+def test_restricted_documents_do_not_influence_authorized_ranking_scores():
+    authorized = Document("T","Transport runbook","Check packet loss and interface counters.","transport")
+    baseline = TelecomKnowledgeBase([authorized])
+    expanded = TelecomKnowledgeBase([
+        authorized,
+        Document("X1","Restricted document","packet loss packet loss packet loss secret data","hr"),
+        Document("X2","Restricted document","interface counters packet loss repeated many times","security"),
+    ])
+    first = baseline.retrieve("packet loss interface counters", {"transport"})[0]
+    second = expanded.retrieve("packet loss interface counters", {"transport"})[0]
+    assert first["doc_id"] == second["doc_id"] == "T"
+    assert first["score"] == pytest.approx(second["score"])

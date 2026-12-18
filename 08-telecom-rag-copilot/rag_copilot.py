@@ -99,14 +99,14 @@ class TelecomKnowledgeBase:
         self._avgdl = float(self._doc_lengths.mean()) or 1.0
         self._df = Counter(token for tokens in self._doc_tokens for token in set(tokens))
         self._n = len(documents)
-        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True)
-        self.matrix = self.vectorizer.fit_transform([d.title + " " + d.text for d in documents])
         self.quarantined = [
             {"doc_id": d.doc_id, "risk_flags": _risk_flags(d)}
             for d in documents if _risk_flags(d)
         ]
 
-    def _bm25(self, query_tokens: list[str], doc_index: int, k1: float = 1.5, b: float = 0.75) -> float:
+    def _bm25(self, query_tokens: list[str], doc_index: int,
+              document_frequency: Counter, corpus_size: int,
+              average_length: float, k1: float = 1.5, b: float = 0.75) -> float:
         counts = Counter(self._doc_tokens[doc_index])
         length = self._doc_lengths[doc_index]
         score = 0.0
@@ -114,9 +114,9 @@ class TelecomKnowledgeBase:
             tf = counts[token]
             if not tf:
                 continue
-            df = self._df[token]
-            idf = np.log(1 + (self._n - df + 0.5) / (df + 0.5))
-            denom = tf + k1 * (1 - b + b * length / self._avgdl)
+            df = document_frequency[token]
+            idf = np.log(1 + (corpus_size - df + 0.5) / (df + 0.5))
+            denom = tf + k1 * (1 - b + b * length / average_length)
             score += float(idf * tf * (k1 + 1) / denom)
         return score
 
@@ -138,9 +138,19 @@ class TelecomKnowledgeBase:
         ]
         if not allowed:
             return []
-        query_vector = self.vectorizer.transform([query])
-        tfidf = cosine_similarity(query_vector, self.matrix[allowed]).ravel()
-        bm25 = np.array([self._bm25(query_tokens, i) for i in allowed], dtype=float)
+        # Build the ranking corpus only from documents the caller may access.
+        # Restricted documents cannot influence vocabulary or inverse-document-frequency scores.
+        allowed_texts = [self.documents[i].title + " " + self.documents[i].text for i in allowed]
+        local_vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True)
+        local_matrix = local_vectorizer.fit_transform(allowed_texts)
+        query_vector = local_vectorizer.transform([query])
+        tfidf = cosine_similarity(query_vector, local_matrix).ravel()
+        allowed_df = Counter(token for i in allowed for token in set(self._doc_tokens[i]))
+        allowed_avgdl = float(np.mean([self._doc_lengths[i] for i in allowed])) or 1.0
+        bm25 = np.array([
+            self._bm25(query_tokens, i, allowed_df, len(allowed), allowed_avgdl)
+            for i in allowed
+        ], dtype=float)
         bm25_norm = bm25 / bm25.max() if bm25.max() > 0 else np.zeros_like(bm25)
         qset = set(query_tokens)
         coverage = np.array([
