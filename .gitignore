@@ -41,3 +41,5 @@ data/interim/*
 08-telecom-rag-copilot/reports/
 
 09-autonomous-network-operations/reports/
+
+06-network-anomaly-detection/data/telecomts/
