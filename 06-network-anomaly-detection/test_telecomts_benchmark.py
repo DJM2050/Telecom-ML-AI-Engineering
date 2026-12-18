@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from telecomts_benchmark import (
-    convert_record, load_telecomts_jsonl, purged_temporal_split,
+    convert_record, load_telecomts_jsonl, stratified_source_group_split, _summarize_kpis,
     run_telecomts_benchmark, sha256_file, validate_hub_revision, validate_download_manifest,
 )
 
@@ -23,6 +23,7 @@ def make_record(index, anomaly=False, start=None, end=None):
     }
     return {
         "start_time": start.isoformat(), "end_time": end.isoformat(),
+        "_source_group": f"scenario-{index // 10:02d}",
         "sampling_rate": 10, "KPIs": kpis,
         "anomalies": {"exists": anomaly, "type": "Jamming" if anomaly else None,
                       "anomaly_duration": {"start": 0, "end": 127}},
@@ -32,11 +33,11 @@ def make_record(index, anomaly=False, start=None, end=None):
 
 def make_frame():
     rows = []
+    anomaly_groups = {1, 4, 7, 10, 13, 16, 19, 22, 25, 28}
     for i in range(300):
-        anomaly = 125 <= i < 155 or 225 <= i < 255
-        rows.append(convert_record(make_record(i, anomaly), i + 1))
+        group = i // 10
+        rows.append(convert_record(make_record(i, group in anomaly_groups), i + 1))
     return pd.DataFrame(rows).sample(frac=1, random_state=13).reset_index(drop=True)
-
 
 def test_native_adapter_extracts_numeric_kpi_statistics_only():
     row = convert_record(make_record(0, True), 1)
@@ -47,10 +48,10 @@ def test_native_adapter_extracts_numeric_kpi_statistics_only():
 
 
 def test_kpi_trend_uses_least_squares_slope():
-    features = _summarize_kpis({"A": [0, 1, 2, 3], "B": [2, 4, 6, 8], "C": [5, 5, 5, 5]})
-    assert features["A__trend"] == pytest.approx(1.0)
-    assert features["B__trend"] == pytest.approx(2.0)
-    assert features["C__trend"] == pytest.approx(0.0)
+    features = _summarize_kpis({'A': [0, 1, 2, 3], 'B': [2, 4, 6, 8], 'C': [5, 5, 5, 5]})
+    assert features['A__trend'] == pytest.approx(1.0)
+    assert features['B__trend'] == pytest.approx(2.0)
+    assert features['C__trend'] == pytest.approx(0.0)
 
 
 def test_adapter_rejects_conflicting_label_fields():
@@ -87,22 +88,25 @@ def test_jsonl_loader_sorts_rows_and_retains_same_time_windows(tmp_path):
         load_telecomts_jsonl(path)
 
 
-def test_purged_split_is_chronological_and_excludes_training_anomalies_from_fit():
-    train, validation, test, metadata = purged_temporal_split(make_frame())
-    assert train.end_time.max() < validation.start_time.min()
-    assert validation.end_time.max() < test.start_time.min()
-    assert metadata["purged_window_count"] >= 0
-    assert train.is_anomaly.sum() == 30
-    assert len(train[train.is_anomaly == 0]) == metadata["train_fit_rows"]
-    assert validation.is_anomaly.sum() > 0 and test.is_anomaly.sum() > 0
-
+def test_source_group_split_is_stratified_and_prevents_scenario_leakage():
+    train, validation, test, metadata = stratified_source_group_split(make_frame())
+    train_groups, validation_groups, test_groups = (set(part.source_group) for part in (train, validation, test))
+    assert not (train_groups & validation_groups)
+    assert not (train_groups & test_groups)
+    assert not (validation_groups & test_groups)
+    assert all(part.is_anomaly.nunique() == 2 for part in (train, validation, test))
+    assert metadata['group_holdout'] is True
+    assert metadata['group_leakage'] is False
+    assert metadata['source_group_count'] == 30
+    assert train.is_anomaly.sum() == 60
+    assert len(train[train.is_anomaly == 0]) == metadata['train_fit_rows']
 
 def test_benchmark_fits_only_normal_training_windows_and_reports_window_metrics():
     summary, predictions = run_telecomts_benchmark(make_frame())
     assert set(summary["models"]) == {"robust_window_mad", "isolation_forest"}
-    assert summary["train_anomalies_excluded_from_fit"] == 30
-    assert summary["normal_training_windows"] == 150
-    assert summary["split"]["group_holdout"] is False
+    assert summary["train_anomalies_excluded_from_fit"] == 60
+    assert summary["normal_training_windows"] == 120
+    assert summary["split"]["group_holdout"] is True
     assert summary["features"]["selected_feature_count"] > 0
     assert "false_alerts_per_1000_normal_windows" in summary["models"]["robust_window_mad"]
     assert "robust_window_mad_prediction" in predictions
@@ -114,17 +118,10 @@ def test_benchmark_rejects_invalid_target_fpr():
         run_telecomts_benchmark(make_frame(), target_fpr=1.0)
 
 
-def test_split_purges_windows_that_cross_temporal_boundaries():
-    frame = make_frame()
-    first_boundary = frame.start_time.drop_duplicates().sort_values().iloc[180]
-    earliest_index = frame.start_time.idxmin()
-    frame.loc[earliest_index, "end_time"] = first_boundary + pd.Timedelta(seconds=1)
-    train, validation, test, metadata = purged_temporal_split(frame)
-    assert metadata["purged_window_count"] >= 1
-    assert not (train.start_time == frame.loc[earliest_index, "start_time"]).any()
-    assert train.end_time.max() < validation.start_time.min()
-    assert validation.end_time.max() < test.start_time.min()
-
+def test_source_group_split_rejects_missing_group_identity():
+    frame = make_frame().drop(columns=['source_group'])
+    with pytest.raises(ValueError, match='requires columns'):
+        stratified_source_group_split(frame)
 
 def test_dataset_revision_requires_full_immutable_commit_sha():
     assert validate_hub_revision("A" * 40) == "a" * 40
@@ -143,21 +140,22 @@ def test_input_file_sha256_is_streamed_and_reproducible(tmp_path):
 
 def test_revision_pinned_downloader_combines_sources_and_hashes_them(tmp_path):
     from download_telecomts import combine_jsonl_files
-
-    first = tmp_path / "normal" / "chunked.jsonl"
-    second = tmp_path / "anomalous" / "chunked.jsonl"
-    first.parent.mkdir()
-    second.parent.mkdir()
-    first.write_bytes(b'{"id":1}\n')
-    second.write_bytes(b'{"id":2}')
-    output = tmp_path / "out" / "telecomts.jsonl"
-    manifest = combine_jsonl_files([second, first], output)
-    assert output.read_bytes() == b'{"id":2}\n{"id":1}\n'
-    assert manifest["source_file_count"] == 2
-    assert [x["path"] for x in manifest["source_files"]] == ["anomalous/chunked.jsonl", "normal/chunked.jsonl"]
-    assert manifest["combined_file_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
-    assert sum(item["bytes"] for item in manifest["source_files"]) == len(b'{"id":1}\n{"id":2}')
-
+    normal = tmp_path / 'normal' / 'chunked.jsonl'
+    anomalous = tmp_path / 'anomalous' / 'chunked.jsonl'
+    normal.parent.mkdir(parents=True)
+    anomalous.parent.mkdir(parents=True)
+    normal.write_text('{"id":1}\n', encoding='utf-8')
+    anomalous.write_text('{"id":2}\n', encoding='utf-8')
+    output = tmp_path / 'combined.jsonl'
+    manifest = combine_jsonl_files([normal, anomalous], output)
+    combined = [json.loads(line) for line in output.read_text(encoding='utf-8').splitlines()]
+    assert [row['_source_group'] for row in combined] == ['anomalous', 'normal']
+    assert manifest['source_file_count'] == 2
+    assert manifest['source_group_count'] == 2
+    assert manifest['record_count'] == 2
+    assert [x['path'] for x in manifest['source_files']] == ['anomalous/chunked.jsonl', 'normal/chunked.jsonl']
+    assert manifest['combined_file_sha256'] == hashlib.sha256(output.read_bytes()).hexdigest()
+    assert sum(item['bytes'] for item in manifest['source_files']) == len('{"id":1}\n'.encode()) + len('{"id":2}\n'.encode())
 
 def test_revision_pinned_downloader_rejects_empty_snapshot(tmp_path):
     from download_telecomts import combine_jsonl_files

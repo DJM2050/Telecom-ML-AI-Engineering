@@ -55,8 +55,8 @@ jobs:
               f"- Dataset revision: `{report['dataset_revision']}`",
               f"- Input SHA-256: `{report['input_file_sha256']}`",
               f"- Windows: {report['input_windows']:,} ({report['anomalous_windows']:,} anomalous)",
-              f"- Temporal split: {report['split']['strategy']}",
-              f"- Purged windows: {report['split']['purged_window_count']:,}",
+              f"- Split strategy: {report['split']['strategy']}",
+              f"- Source groups: {report['split']['source_group_count']} (train={report['split']['train_source_groups']}, validation={report['split']['validation_source_groups']}, test={report['split']['test_source_groups']})",
           ]
           for name, metrics in report['models'].items():
               lines.append(f"- {name}: precision={metrics['precision']:.4f}, recall={metrics['recall']:.4f}, F1={metrics['f1']:.4f}, ROC-AUC={metrics['roc_auc']:.4f}")

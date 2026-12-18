@@ -26,7 +26,7 @@ def _hash_and_size(path: Path, chunk_size: int = 1024 * 1024) -> tuple[str, int]
 
 
 def combine_jsonl_files(source_files: list[Path], output_file: Path) -> dict:
-    """Concatenate sorted JSONL source files without loading them into memory."""
+    """Combine JSONL sources and attach deterministic source-scenario identity."""
     sources = sorted((Path(p) for p in source_files), key=lambda p: p.as_posix())
     if not sources:
         raise ValueError("No chunked.jsonl source files were found in the pinned snapshot")
@@ -38,27 +38,34 @@ def combine_jsonl_files(source_files: list[Path], output_file: Path) -> dict:
     with output_file.open("wb") as output:
         for source in sources:
             source_hash, source_bytes = _hash_and_size(source)
-            source_manifest.append({
-                "path": source.relative_to(common_root).as_posix(), "bytes": source_bytes, "sha256": source_hash,
-            })
-            last_byte = None
-            with source.open("rb") as handle:
-                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                    output.write(chunk)
-                    combined_hash.update(chunk)
-                    combined_bytes += len(chunk)
-                    last_byte = chunk[-1:]
-            if source_bytes and last_byte not in (b"\n", b"\r"):
-                output.write(b"\n")
-                combined_hash.update(b"\n")
-                combined_bytes += 1
+            relative_path = source.relative_to(common_root).as_posix()
+            parent = Path(relative_path).parent
+            group_path = parent.parent.as_posix() if parent.name == "processed" else parent.as_posix()
+            source_group = group_path if group_path not in {"", "."} else source.stem
+            record_count = 0
+            with source.open("r", encoding="utf-8") as handle:
+                for line_number, line in enumerate(handle, start=1):
+                    if not line.strip():
+                        continue
+                    try:
+                        record = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        raise ValueError(f"Invalid JSON in {relative_path} line {line_number}") from exc
+                    if not isinstance(record, dict):
+                        raise ValueError(f"Expected JSON object in {relative_path} line {line_number}")
+                    record["_source_group"] = source_group
+                    encoded = json.dumps(record, separators=(",", ":"), ensure_ascii=False).encode("utf-8") + b"\n"
+                    output.write(encoded)
+                    combined_hash.update(encoded)
+                    combined_bytes += len(encoded)
+                    record_count += 1
+            source_manifest.append({"path": relative_path, "source_group": source_group, "records": record_count, "bytes": source_bytes, "sha256": source_hash})
     return {
-        "source_files": source_manifest,
-        "source_file_count": len(source_manifest),
-        "combined_file_bytes": combined_bytes,
-        "combined_file_sha256": combined_hash.hexdigest(),
+        "source_files": source_manifest, "source_file_count": len(source_manifest),
+        "source_group_count": len({item["source_group"] for item in source_manifest}),
+        "record_count": sum(item["records"] for item in source_manifest),
+        "combined_file_bytes": combined_bytes, "combined_file_sha256": combined_hash.hexdigest(),
     }
-
 
 def download_snapshot(revision: str, output_dir: Path) -> dict:
     revision = validate_hub_revision(revision)
