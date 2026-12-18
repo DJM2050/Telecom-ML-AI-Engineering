@@ -15,7 +15,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 03 | [Traffic Forecasting](03-traffic-forecasting/) | Seasonal series, lag features, chronological Ridge baseline | Validated |
 | 04 | [Predictive Maintenance](04-predictive-maintenance/) | Synthetic telemetry and failure-risk classifier | Validated |
 | 05 | [Energy Optimization](05-energy-optimization/) | Site energy regression baseline | Validated |
-| 06 | [Network Anomaly Detection](06-network-anomaly-detection/) | Isolation Forest telemetry detector | Validated |
+| 06 | [Network KPI Anomaly Detection](06-network-anomaly-detection/) | Robust MAD and Isolation Forest benchmark; chronological validation, event-level recall, false-alert burden | CI validation pending |
 | 07 | [QoS & Customer Experience](07-qos-customer-experience/) | Aggregated QoS degradation classifier | Validated |
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
 | 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
@@ -23,7 +23,8 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Validated prototype |
-| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |\n| 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Implemented; CI validation pending |
+| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
+| 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Validated prototype |
 
 **Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248783478) and [validation report](docs/VALIDATION_REPORT.md).
 
