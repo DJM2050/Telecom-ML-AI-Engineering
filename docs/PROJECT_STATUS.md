@@ -7,7 +7,7 @@
 | 03 Traffic Forecasting | Baseline implemented | Passed | Seasonal series, lag features, chronological holdout |
 | 04 Predictive Maintenance | Baseline implemented | Passed | Synthetic telemetry failure-risk classifier |
 | 05 Energy Optimization | Baseline implemented | Passed | Synthetic site-energy regression |
-| 06 Network KPI Anomaly Detection | Leakage-aware benchmark implemented | Passed | Robust MAD and Isolation Forest; chronological 60/20/20 split; normal-only training; validation threshold calibration; event recall and false-alert burden; 11 tests passed; CI benchmark artifact published |
+| 06 Network KPI Anomaly Detection | Two-track benchmark implemented | Passed | Canonical synthetic KPI benchmark plus native TelecomTS JSONL adapter; purged global temporal split, train-only feature imputation, normal-only model fitting; TelecomTS real-data run not yet recorded |
 | 07 QoS & Customer Experience | Baseline implemented | Passed | Synthetic aggregated QoS degradation classifier |
 | 08 Telecom RAG Copilot | Hybrid retrieval service and read-only API implemented | Passed | BM25 + TF-IDF; ACL filtering before scoring; prompt-injection quarantine; approval/date filters; source-hash citations; bearer RBAC API; 15 tests passed; retrieval artifact published; no LLM |
 | 09 Governed Telecom Operations Workflow | Proposal/approval/simulation state machine and cross-project evidence flow implemented | Passed | Deny-by-default action matrix; independent admin approval; two-admin control for radio parameters; change-window and rollback checks; idempotency; evidence-bound approvals; hash-chained audit; Project 06 anomaly + Project 08 citation traceability; 20 tests passed; no live network execution |
@@ -20,7 +20,7 @@
 
 ## Validation evidence
 
-All 15 project suites passed on Python 3.11: 110 automated tests. The Docker image built, Compose configuration validated, and the restricted container passed health, assurance API, inventory readiness and Power BI export checks. See the [16-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089) and [validation report](VALIDATION_REPORT.md).
+All 15 project suites passed on Python 3.11. Project 06 includes an independently tested TelecomTS JSONL adapter; public-data benchmark metrics remain pending until a full upstream dataset revision is evaluated locally. The Docker image build, Compose validation, and restricted-container runtime smoke tests are tracked in the [latest validation workflow](VALIDATION_REPORT.md).
 
 ## Status definitions
 
@@ -30,9 +30,6 @@ All 15 project suites passed on Python 3.11: 110 automated tests. The Docker ima
 
 Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not establish carrier-grade model performance, business savings, or production readiness. Update statuses only with reproducible evidence.
 
-
 ## External benchmark review
 
-A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). Project 06 is now upgraded to a leakage-aware time-series benchmark. Projects 06, 08, and 09 now have reproducible benchmark/evidence workflows, including an end-to-end anomaly-to-runbook-to-approved-simulation demonstration. The latest integrated run passed all 20 Project 09 tests and all 16 workflow jobs. Next focus: validate against license-compatible public telemetry and expand expert-reviewed retrieval/decision evaluation.
-
-Project 15's nine-test suite passed in workflow [50249928725](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50249928725). Project 06's 11-test benchmark, Project 08's 15-test retrieval service, and Project 09's 18-test governance workflow all passed in workflow [50253409348](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348).
+A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). Projects 06, 08, and 09 have reproducible benchmark/evidence workflows, including an end-to-end anomaly-to-runbook-to-approved-simulation demonstration. The public TelecomTS adapter is implemented, with the full dataset run deliberately kept separate from CI to avoid downloading 1.27 GB during every build.

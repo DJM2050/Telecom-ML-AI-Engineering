@@ -1,0 +1,116 @@
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from telecomts_benchmark import (
+    convert_record,
+    load_telecomts_jsonl,
+    purged_temporal_split,
+    run_telecomts_benchmark,
+)
+
+
+def make_record(index, anomaly=False, start=None, end=None):
+    start = start or pd.Timestamp("2025-01-01T00:00:00Z") + pd.Timedelta(minutes=index)
+    end = end or start + pd.Timedelta(seconds=12)
+    rng = np.random.default_rng(index + 7)
+    kpis = {
+        "RSRP": (rng.normal(-75, .4, 128) + (8 if anomaly else 0)).tolist(),
+        "DL_BLER": np.maximum(0, rng.normal(.01, .003, 128) + (.12 if anomaly else 0)).tolist(),
+        "UL_MCS": (rng.normal(15, 1, 128) - (5 if anomaly else 0)).tolist(),
+        "TX_Bytes": np.maximum(0, rng.normal(1200, 100, 128) * (.15 if anomaly else 1)).tolist(),
+    }
+    return {
+        "start_time": start.isoformat(), "end_time": end.isoformat(),
+        "sampling_rate": 10, "KPIs": kpis,
+        "anomalies": {"exists": anomaly, "type": "Jamming" if anomaly else None,
+                      "anomaly_duration": {"start": 0, "end": 127}},
+        "labels": {"anomaly_present": "Yes" if anomaly else "No"},
+    }
+
+
+def make_frame():
+    rows = []
+    for i in range(300):
+        # Keep the earliest 60% normal; place anomalies in both later partitions.
+        anomaly = 125 <= i < 155 or 225 <= i < 255
+        rows.append(convert_record(make_record(i, anomaly), i + 1))
+    return pd.DataFrame(rows).sample(frac=1, random_state=13).reset_index(drop=True)
+
+
+def test_native_adapter_extracts_numeric_kpi_statistics_only():
+    row = convert_record(make_record(0, True), 1)
+    assert row["is_anomaly"] == 1
+    assert row["event_type"] == "Jamming"
+    assert "RSRP__mean" in row and "DL_BLER__q90" in row
+    assert not any("description" in key.lower() or "qna" in key.lower() for key in row)
+
+
+def test_adapter_rejects_conflicting_label_fields():
+    record = make_record(0, True)
+    record["labels"]["anomaly_present"] = "No"
+    with pytest.raises(ValueError, match="conflicting"):
+        convert_record(record, 1)
+
+
+def test_adapter_rejects_bad_time_window():
+    record = make_record(0)
+    record["end_time"] = record["start_time"]
+    with pytest.raises(ValueError, match="end_time after"):
+        convert_record(record, 1)
+
+
+def test_adapter_rejects_insufficient_numeric_kpis():
+    record = make_record(0)
+    record["KPIs"] = {"RSRP": [1, 2], "DL_BLER": [0, 1]}
+    with pytest.raises(ValueError, match="three numeric KPI"):
+        convert_record(record, 1)
+
+
+def test_jsonl_loader_sorts_shuffled_rows_and_rejects_duplicates(tmp_path):
+    path = tmp_path / "sample.jsonl"
+    records = [make_record(2), make_record(0), make_record(1)]
+    path.write_text("\n".join(json.dumps(x) for x in records), encoding="utf-8")
+    with pytest.raises(ValueError, match="At least 100"):
+        load_telecomts_jsonl(path)
+    records = [make_record(i) for i in range(100)]
+    records.append(make_record(99))
+    path.write_text("\n".join(json.dumps(x) for x in records), encoding="utf-8")
+    with pytest.raises(ValueError, match="Duplicate"):
+        load_telecomts_jsonl(path)
+
+
+def test_purged_split_is_chronological_and_non_overlapping():
+    frame = make_frame()
+    train, validation, test, metadata = purged_temporal_split(frame)
+    assert train.end_time.max() < validation.start_time.min()
+    assert validation.end_time.max() < test.start_time.min()
+    assert metadata["purged_window_count"] >= 0
+    assert train.is_anomaly.sum() == 0
+    assert validation.is_anomaly.sum() > 0 and test.is_anomaly.sum() > 0
+
+
+def test_benchmark_fits_only_normal_training_windows_and_reports_window_metrics():
+    summary, predictions = run_telecomts_benchmark(make_frame())
+    assert set(summary["models"]) == {"robust_window_mad", "isolation_forest"}
+    assert summary["train_anomalies_not_used_for_fit"] == 0
+    assert summary["split"]["group_holdout"] is False
+    assert summary["features"]["selected_feature_count"] > 0
+    assert "false_alerts_per_1000_normal_windows" in summary["models"]["robust_window_mad"]
+    assert "robust_window_mad_prediction" in predictions
+    assert summary["models"]["isolation_forest"]["evaluation_unit"] == "window"
+
+
+def test_benchmark_rejects_invalid_target_fpr():
+    with pytest.raises(ValueError, match="target_fpr"):
+        run_telecomts_benchmark(make_frame(), target_fpr=1.0)
+
+
+def test_split_rejects_overlapping_windows_across_boundaries():
+    frame = make_frame()
+    # Force one long train window to cross the train/validation boundary.
+    frame.loc[frame.index[0], "end_time"] = frame.start_time.max() + pd.Timedelta(hours=1)
+    with pytest.raises(ValueError, match="overlap across partitions|too small"):
+        purged_temporal_split(frame)
