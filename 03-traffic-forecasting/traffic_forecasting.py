@@ -44,7 +44,7 @@ def make_features(frame: pd.DataFrame) -> pd.DataFrame:
     data = _validate_series(frame)
     for lag in (1, 7, 14, 28):
         data[f"lag_{lag}"] = data.traffic_gb.shift(lag)
-    data["dow"] = data.day.dt.dayofweek
+    data["dow"] = data.day.dt.day_of_week
     data["trend"] = np.arange(len(data))
     return data.dropna().reset_index(drop=True)
 
