@@ -21,7 +21,7 @@ python 11-integrated-network-assurance/assurance_pipeline.py --sites 30 --days 3
 python -m pytest 11-integrated-network-assurance -q
 ```
 
-Outputs are written to `11-integrated-network-assurance/outputs/` by default when run from this directory. To choose another destination, pass `--output-dir`.
+By default, outputs are written to an `outputs/` directory relative to the current working directory. To choose another destination, pass `--output-dir`.
 
 ## Data contract
 
