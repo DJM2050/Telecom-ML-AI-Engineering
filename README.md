@@ -20,6 +20,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
 | 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
+| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue | New prototype |
 
 **Validation evidence:** GitHub Actions completed all ten project test suites successfully on Python 3.11; 21 automated tests passed. See the [workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
 
