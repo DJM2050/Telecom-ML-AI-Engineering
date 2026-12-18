@@ -22,9 +22,10 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
-| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Updated prototype; CI pending |\n| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | New prototype; CI pending |
+| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Updated prototype; CI pending |
+| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | New prototype; CI pending |
 
-**Validation evidence:** **Validation evidence:** The previous 13-project baseline passed 48 automated tests and a restricted-container smoke test. Projects 13-14 have since been extended with inventory API integration; the expanded 14-project workflow is pending verification. See the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions) and [validation report](docs/VALIDATION_REPORT.md).
+**Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247987210) and [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -69,7 +70,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Each project README contains its run and test commands. The GitHub Actions workflow runs all 13 project suites independently on Python 3.11.
+Each project README contains its run and test commands. The GitHub Actions workflow runs all 14 project suites independently on Python 3.11, followed by a container build and runtime smoke test.
 
 ## Repository structure
 
@@ -85,7 +86,7 @@ datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 ```
 
-See [Project 13 API and deployment guide](13-telecom-platform/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
+See [Project 13 API and deployment guide](13-telecom-platform/README.md), [Project 14 inventory reconciliation](14-telecom-inventory-analytics/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
 
 Maintained by **Dereje Jara** — technology strategy and governance, telecom systems, enterprise architecture, and applied AI/ML.
 
