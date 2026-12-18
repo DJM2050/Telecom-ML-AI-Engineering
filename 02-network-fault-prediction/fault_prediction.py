@@ -27,11 +27,13 @@ def make_dataset(rows: int = 1200, seed: int = 17) -> pd.DataFrame:
     logit = -4 + 0.22 * alarm + 0.75 * critical + 0.035 * (util - 65).clip(0) + 0.55 * loss + (99 - avail) * 0.3
     probability = 1 / (1 + np.exp(-logit))
     label = rng.binomial(1, probability)
-    return pd.DataFrame({
+    frame = pd.DataFrame({
         "alarm_count_15m": alarm, "critical_alarm_count": critical,
         "utilization_pct": util, "packet_loss_pct": loss,
         "availability_pct": avail, TARGET: label,
     })
+    frame.attrs["synthetic"] = True
+    return frame
 
 
 def validate_dataset(frame: pd.DataFrame) -> None:

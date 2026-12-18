@@ -23,10 +23,12 @@ def make_dataset(rows: int = 1500, seed: int = 31) -> pd.DataFrame:
     z = -5 + (temp - 35) * .045 + cycles / 700 * .8 + runtime / 30000 * .8 + vibration * .22 + alarms * .25
     probability = 1 / (1 + np.exp(-z))
     y = rng.binomial(1, probability)
-    return pd.DataFrame({
+    frame = pd.DataFrame({
         "temperature_c": temp, "battery_cycles": cycles, "runtime_hours": runtime,
         "vibration_mm_s": vibration, "alarm_count_7d": alarms, TARGET: y,
     })
+    frame.attrs["synthetic"] = True
+    return frame
 
 
 def validate_dataset(frame: pd.DataFrame) -> None:

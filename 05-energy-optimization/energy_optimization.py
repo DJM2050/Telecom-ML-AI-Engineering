@@ -19,11 +19,13 @@ def make_dataset(rows: int = 1000, seed: int = 41) -> pd.DataFrame:
     carriers = rng.integers(2, 13, rows)
     battery = rng.uniform(20, 100, rows)
     energy = 1.8 + .012 * load + .11 * carriers + .035 * (temp - 25).clip(0) + .004 * (100 - battery) + rng.normal(0, .35, rows)
-    return pd.DataFrame({
+    frame = pd.DataFrame({
         "traffic_load_mbps": load, "ambient_temp_c": temp,
         "active_carriers": carriers, "battery_charge_pct": battery,
         TARGET: energy.clip(.1),
     })
+    frame.attrs["synthetic"] = True
+    return frame
 
 
 def validate_dataset(frame: pd.DataFrame) -> None:

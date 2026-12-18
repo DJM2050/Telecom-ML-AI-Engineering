@@ -15,7 +15,9 @@ def make_series(days: int = 240, seed: int = 23) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     t = np.arange(days)
     traffic = 120 + 0.18 * t + 18 * np.sin(2 * np.pi * t / 7) + 9 * np.sin(2 * np.pi * t / 30) + rng.normal(0, 5, days)
-    return pd.DataFrame({"day": pd.date_range("2026-01-01", periods=days, freq="D"), "traffic_gb": traffic.clip(1)})
+    frame = pd.DataFrame({"day": pd.date_range("2026-01-01", periods=days, freq="D"), "traffic_gb": traffic.clip(1)})
+    frame.attrs["synthetic"] = True
+    return frame
 
 
 def _validate_series(frame: pd.DataFrame) -> pd.DataFrame:

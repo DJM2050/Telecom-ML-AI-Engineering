@@ -27,12 +27,12 @@ python anomaly_detection.py --input /path/to/labeled_kpis.csv --timestamp-col ti
 See [TELECOMTS_BENCHMARK.md](TELECOMTS_BENCHMARK.md) for provenance, dataset preparation, feature policy, split design, and limitations.
 
 \`\`\`bash
-python -m pip install datasets
-python -c "from datasets import load_dataset; d=load_dataset('AliMaatouk/TelecomTS', data_files={'full':'**/chunked.jsonl'})['full']; d.to_json('telecomts.jsonl')"
-python telecomts_benchmark.py --input /path/to/telecomts.jsonl --dataset-revision <40-character-commit-sha> --output-dir reports/telecomts
+python -m pip install huggingface_hub
+python download_telecomts.py --dataset-revision <40-character-commit-sha> --output-dir data/telecomts
+python telecomts_benchmark.py --input data/telecomts/telecomts.jsonl --dataset-revision <same-40-character-commit-sha> --output-dir reports/telecomts
 \`\`\`
 
-The immutable Hub revision is mandatory. The resulting summary records the input file's SHA-256 and byte size. Outputs: \`benchmark_summary.json\`, \`test_predictions.csv\`, and \`feature_manifest.json\`. The upstream 1.27 GB dataset is not stored in this repository or fetched by CI.
+The immutable Hub revision is mandatory. The downloader records each source file's SHA-256 and byte size, then records the combined input file's SHA-256 and byte size. The download manifest and benchmark summary must carry the same revision. Outputs: \`benchmark_summary.json\`, \`test_predictions.csv\`, and \`feature_manifest.json\`. The upstream 1.27 GB dataset is not stored in this repository or fetched by CI.
 
 ## Interpretation
 

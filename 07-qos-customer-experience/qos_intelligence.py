@@ -23,10 +23,12 @@ def make_dataset(rows: int = 1400, seed: int = 67) -> pd.DataFrame:
     z = -4 + latency * .035 - speed * .035 + loss * .8 + jitter * .07 + (98 - success) * .3
     probability = 1 / (1 + np.exp(-z))
     y = rng.binomial(1, probability)
-    return pd.DataFrame({
+    frame = pd.DataFrame({
         "latency_ms": latency, "downlink_mbps": speed, "packet_loss_pct": loss,
         "jitter_ms": jitter, "session_success_pct": success, TARGET: y,
     })
+    frame.attrs["synthetic"] = True
+    return frame
 
 
 def validate_dataset(frame: pd.DataFrame) -> None:
