@@ -31,6 +31,7 @@ def assess_image(data: bytes, min_dimension: int = 256) -> QualityReport:
                 raise ValueError("Only JPEG, PNG, and WEBP images are accepted")
             image = source.convert("L")
             width, height = image.size
+            image_format = source.format
             stats = ImageStat.Stat(image)
             mean, stddev = float(stats.mean[0]), float(stats.stddev[0])
     except (UnidentifiedImageError, OSError) as exc:
@@ -46,4 +47,4 @@ def assess_image(data: bytes, min_dimension: int = 256) -> QualityReport:
     if stddev < 18:
         flags.append("low_contrast")
     status = "review_required" if flags else "usable_for_human_review"
-    return QualityReport(width, height, "image", round(mean, 2), round(stddev, 2), status, tuple(flags))
+    return QualityReport(width, height, image_format, round(mean, 2), round(stddev, 2), status, tuple(flags))
