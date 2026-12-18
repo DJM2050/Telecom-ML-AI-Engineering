@@ -55,7 +55,7 @@ The service listens on port 8000. Never commit .env.
 
 ## Container verification
 
-The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, and CSV export.
+The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, and CSV export. This pipeline passed in [workflow run 50247045984](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247045984).
 
 ## Tests
 \`\`\`bash
