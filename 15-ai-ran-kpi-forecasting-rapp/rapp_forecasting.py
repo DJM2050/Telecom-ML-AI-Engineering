@@ -84,7 +84,7 @@ def build_features(frame: pd.DataFrame) -> pd.DataFrame:
 
 def evaluate_forecaster(frame: pd.DataFrame) -> dict:
     features = build_features(frame)
-    unique_dates = np.array(sorted(features["timestamp"].unique()))
+    unique_dates = sorted(features["timestamp"].drop_duplicates().tolist())
     if len(unique_dates) < 10:
         raise ValueError("at least 10 feature-ready dates are required")
     split_idx = max(1, min(len(unique_dates) - 1, int(len(unique_dates) * 0.8)))
