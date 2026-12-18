@@ -1,0 +1,1 @@
+One-time trigger for the pinned TelecomTS public-data benchmark on 2026-12-18.
