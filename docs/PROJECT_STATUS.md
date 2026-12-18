@@ -14,7 +14,7 @@
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
 | 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Baseline passed; new handoff test pending | Six baseline tests passed previously; one new CSV-ingestion test awaits the current CI run |
 | 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending full CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |
-| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Pending CI | FastAPI endpoints, environment-based bearer authentication, RBAC, audit metadata, Power BI CSV export, Docker packaging |
+| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Python tests passed; container smoke pending | FastAPI endpoints, environment-based bearer authentication, RBAC, audit metadata, Power BI CSV export, Docker packaging |
 
 ## Validation evidence
 
