@@ -71,3 +71,8 @@ The current adapter accepts CSV extracts only. It does not yet implement vendor 
 ## Read-only application service (Project 13)
 
 Project 13 exposes Project 12 reconciliation quality and Project 11 site-priority outputs through FastAPI. It includes environment-configured bearer credentials, coarse role checks, request metadata logging, and a Power BI-compatible CSV export. The API has no write endpoints or network-control capability. Docker packaging uses a non-root user, read-only container filesystem, dropped Linux capabilities, and no-new-privileges. This is a portfolio reference service, not a production carrier security boundary; TLS ingress, managed secrets, rate limiting, enterprise identity, and operational monitoring remain deployment requirements.
+
+
+## Procurement and site-readiness reconciliation (Project 14)
+
+Project 14 adds an exact-key batch reconciliation layer for purchase orders, warehouse stock, deployed assets, and site bills of materials. It calculates open-order quantities, available warehouse stock, current deployed/on-hand position, delivered-versus-current-position deltas, and BOM-weighted site readiness. Project 13 exposes the resulting item and site datasets through read-only endpoints and Power BI-compatible exports. Model-code aliases, unit conversions, serial-number traceability, goods-receipt confirmation, and vendor ERP/warehouse adapters remain explicit integration requirements.
