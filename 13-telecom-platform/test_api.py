@@ -1,5 +1,6 @@
 import logging
 import pytest
+import pandas as pd
 from fastapi.testclient import TestClient
 from app.main import create_app, csv_safe, build_site_operational_readiness
 
@@ -149,9 +150,10 @@ def test_site_operational_readiness_export_is_analyst_only(client):
 
 def test_site_operational_readiness_rejects_ambiguous_site_mapping(client):
     app = create_app()
-    app.state.demo_state["inventory"]["site_readiness"] = app.state.demo_state["inventory"]["site_readiness"]._append(
-        app.state.demo_state["inventory"]["site_readiness"].iloc[0], ignore_index=True
-    )
+    app.state.demo_state["inventory"]["site_readiness"] = pd.concat([
+        app.state.demo_state["inventory"]["site_readiness"],
+        app.state.demo_state["inventory"]["site_readiness"].iloc[[0]],
+    ], ignore_index=True)
     response = TestClient(app).get("/api/v1/sites/operational-readiness",
         headers={"Authorization":"Bearer viewer-test-token"})
     assert response.status_code == 409
