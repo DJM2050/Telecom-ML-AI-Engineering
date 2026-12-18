@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tower_inspection.detector import configured_detector
 from tower_inspection.reporting import build_inspection_record
+from tower_inspection.quality import assess_image
 
 MAX_UPLOAD_BYTES = 12 * 1024 * 1024
 ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
@@ -73,5 +74,20 @@ async def inspect(
                                        capture_reference=capture_reference)
     except UnidentifiedImageError as exc:
         raise HTTPException(400, "Invalid image content") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+
+@app.post("/photo-quality")
+async def photo_quality(file: UploadFile = File(...)):
+    """Assess whether an image is usable for human review; never assess asset condition."""
+    if file.content_type not in ALLOWED_MIME:
+        raise HTTPException(415, "Only JPEG, PNG and WebP images are accepted")
+    payload = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(payload) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Image exceeds 12 MiB upload limit")
+    try:
+        return assess_image(payload, max_pixels=40_000_000).to_dict()
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
