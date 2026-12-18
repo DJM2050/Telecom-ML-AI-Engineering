@@ -6,6 +6,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY 11-integrated-network-assurance ./11-integrated-network-assurance
 COPY 12-telecom-data-integration ./12-telecom-data-integration
 COPY 13-telecom-platform ./13-telecom-platform
+COPY 14-telecom-inventory-analytics ./14-telecom-inventory-analytics
 RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /workspace
 USER appuser
 WORKDIR /workspace/13-telecom-platform
