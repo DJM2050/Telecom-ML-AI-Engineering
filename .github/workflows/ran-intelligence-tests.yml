@@ -103,7 +103,7 @@ jobs:
         run: python evaluate_retrieval.py --output-dir reports/ci
       - name: Upload Project 08 retrieval evidence
         if: matrix.project == '08-telecom-rag-copilot'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-08-rag-evaluation-${{ github.sha }}
           path: 08-telecom-rag-copilot/reports/ci/
@@ -119,7 +119,7 @@ jobs:
         run: python end_to_end_workflow.py --output-dir reports/ci/integrated
       - name: Upload Project 09 governance evidence
         if: matrix.project == '09-autonomous-network-operations'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-09-governance-simulation-${{ github.sha }}
           path: 09-autonomous-network-operations/reports/ci/
