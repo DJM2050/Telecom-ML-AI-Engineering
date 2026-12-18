@@ -34,6 +34,10 @@ on:
       - "requirements.txt"
       - ".github/workflows/ran-intelligence-tests.yml"
 
+concurrency:
+  group: telecom-portfolio-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
