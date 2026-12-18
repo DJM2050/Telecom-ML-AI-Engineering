@@ -82,8 +82,6 @@ def _summarize_kpis(kpis: Any) -> dict[str, float]:
         x = np.arange(len(series), dtype=float)
         q10, q50, q90 = np.quantile(series, [.10, .50, .90])
         centered_x = x - x.mean()
-        q10, q50, q90 = np.quantile(series, [.10, .50, .90])
-        centered_x = x - x.mean()
         stats = {
             "mean": float(np.mean(series)), "std": float(np.std(series)),
             "min": float(np.min(series)), "max": float(np.max(series)),
@@ -93,7 +91,7 @@ def _summarize_kpis(kpis: Any) -> dict[str, float]:
             "diff_abs_mean": float(np.mean(np.abs(np.diff(series)))),
             "diff_std": float(np.std(np.diff(series))),
         }
-        for segment_index, segment in enumerate(np.array_split(series, 4)):
+        for segment_index, segment in enumerate(np.array_split(series, min(4, len(series)))):
             stats[f"segment_{segment_index}_mean"] = float(np.mean(segment))
             stats[f"segment_{segment_index}_std"] = float(np.std(segment))
             stats[f"segment_{segment_index}_min"] = float(np.min(segment))
