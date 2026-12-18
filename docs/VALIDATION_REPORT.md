@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 90](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618)
-- Verified commit: \`1e26b7d8475565293a39168f15fbe221212cc8ee\`
+- Workflow: [Telecom Portfolio Tests — run 99](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942)
+- Verified commit: \`a80c2f461eeed4bdeeca5868d3f22fdb0fa47dc8\`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 135 passed
+- Automated tests: 153 passed
 - Container build and runtime smoke: passed
 - Workflow jobs: 16/16 passed
 
@@ -16,12 +16,12 @@
 | Project | Automated tests |
 |---|---:|
 | 01 RAN Intelligence | 4 |
-| 02 Network Fault Prediction | 1 |
-| 03 Traffic Forecasting | 2 |
-| 04 Predictive Maintenance | 1 |
-| 05 Energy Optimization | 1 |
-| 06 Network KPI Anomaly Detection | 22 |
-| 07 QoS & Customer Experience | 1 |
+| 02 Network Fault Prediction | 4 |
+| 03 Traffic Forecasting | 5 |
+| 04 Predictive Maintenance | 4 |
+| 05 Energy Optimization | 4 |
+| 06 Network KPI Anomaly Detection | 25 |
+| 07 QoS & Customer Experience | 4 |
 | 08 Telecom RAG Copilot | 18 |
 | 09 Governed Telecom Operations Workflow | 20 |
 | 10 Telecom Network Digital Twin | 4 |
@@ -30,13 +30,13 @@
 | 13 Telecom Operations Intelligence API | 20 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 12 |
-| **Total** | **135** |
+| **Total** | **153** |
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618/artifacts/17211463603) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618/artifacts/17213081119) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
-- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618/artifacts/17213270448) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17215050740) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17214409548) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17215026831) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -74,6 +74,10 @@ These controls improve the reference implementation but do not replace TLS ingre
 ## Project 15 forecasting validation
 
 The 12-test suite verifies input schema/range validation, duplicate rejection, exact daily cadence, prior-observation-only feature engineering, chronological holdout evaluation, site/cell isolation, advisory approval flags, and runtime Pydantic validation of the versioned advisory output contract. The contract rejects executable status, missing approval, out-of-range predictions, and timestamps without timezone information. The baseline is explicitly daily; higher-frequency KPM feeds must be aggregated to daily observations before using its weekly seasonal-naive comparator.
+
+## Current run hygiene
+
+The latest workflow also exposed a pandas deprecation warning in Project 15 (`Series.dt.dayofweek`). The implementation now uses the current `Series.dt.day_of_week` accessor, with a regression assertion in the feature-engineering test. This change is included in the next validation run; the run-99 evidence above remains the last verified baseline until that run completes.
 
 ## Scope and limitations
 

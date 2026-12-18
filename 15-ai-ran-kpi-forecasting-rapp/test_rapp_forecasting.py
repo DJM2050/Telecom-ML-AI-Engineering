@@ -43,6 +43,7 @@ def test_feature_engineering_uses_prior_values_only():
     source = original[(original.cell_id == first.cell_id) & (original.timestamp < first.timestamp)]
     assert first.lag_1 == pytest.approx(source.iloc[-1].prb_utilization_pct)
     assert first.rolling_mean_7 == pytest.approx(source.tail(7).prb_utilization_pct.mean())
+    assert first.day_of_week == first.timestamp.dayofweek
 
 
 def test_forecast_reports_model_and_seasonal_baseline_on_future_holdout():
