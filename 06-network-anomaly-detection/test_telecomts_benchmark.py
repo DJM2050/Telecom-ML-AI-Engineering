@@ -103,7 +103,7 @@ def test_source_group_split_is_stratified_and_prevents_scenario_leakage():
 
 def test_benchmark_fits_only_normal_training_windows_and_reports_window_metrics():
     summary, predictions = run_telecomts_benchmark(make_frame())
-    assert set(summary["models"]) == {"robust_window_mad", "isolation_forest"}
+    assert set(summary["models"]) == {"robust_window_mad", "isolation_forest", "hist_gradient_boosting_supervised"}
     assert summary["train_anomalies_excluded_from_unsupervised_fit"] == 60
     assert summary["normal_training_windows"] == 120
     assert summary["supervised_training_windows"] == summary["train_partition_windows"]
@@ -113,6 +113,8 @@ def test_benchmark_fits_only_normal_training_windows_and_reports_window_metrics(
     assert summary["features"]["selected_feature_count"] > 0
     assert "false_alerts_per_1000_normal_windows" in summary["models"]["robust_window_mad"]
     assert "robust_window_mad_prediction" in predictions
+    assert "hist_gradient_boosting_supervised_prediction" in predictions
+    assert "source_group" in predictions
     assert summary["models"]["isolation_forest"]["evaluation_unit"] == "window"
 
 
