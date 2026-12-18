@@ -25,7 +25,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, strict RBAC configuration, request-ID validation, CSV formula-injection controls, Power BI exports, Docker packaging | Validated prototype |
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | Site/cell-isolated daily KPM forecasting, weekly baseline, Pydantic-validated advisory-only policy candidates | Validated prototype |
-| 16 | [Telecom Site & Equipment Visual Inspection](16-telecom-visual-inspection/) | PyTorch CNN, synthetic visual patterns, training/evaluation, inference, FastAPI and Streamlit | Validated prototype |
+| 16 | [Telecom Site, Tower & Antenna Visual Inspection](16-telecom-visual-inspection/) | PyTorch CNN, synthetic site/tower/antenna patterns, training/evaluation, inference API/UI, human-reviewed inspection-record validation | Validated software prototype |
 
 **Latest verified baseline:** 16 project suites, 163 automated tests, and 17 successful workflow jobs, including the restricted Project 13 Docker runtime smoke test. Project 16's dedicated PyTorch CPU suite passed 7/7 tests in [CI run 116](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040). See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040).
 
@@ -92,7 +92,7 @@ datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 \`\`\`
 
-See the [external benchmark review](docs/EXTERNAL_BENCHMARK_REVIEW.md) and [external portfolio import review](docs/EXTERNAL_PORTFOLIO_IMPORT_REVIEW.md) for a comparative gap analysis and prioritized roadmap. See [Project 13 API and deployment guide](13-telecom-platform/README.md), [Project 14 inventory reconciliation](14-telecom-inventory-analytics/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
+See the [tower and antenna inspection extension](16-telecom-visual-inspection/TOWER_ANTENNA_INSPECTION.md), [external benchmark review](docs/EXTERNAL_BENCHMARK_REVIEW.md) and [external portfolio import review](docs/EXTERNAL_PORTFOLIO_IMPORT_REVIEW.md) for a comparative gap analysis and prioritized roadmap. See [Project 13 API and deployment guide](13-telecom-platform/README.md), [Project 14 inventory reconciliation](14-telecom-inventory-analytics/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
 
 Maintained by **Dereje Jara** — technology strategy and governance, telecom systems, enterprise architecture, and applied AI/ML.
 
