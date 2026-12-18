@@ -22,7 +22,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue | New prototype |
 
-**Validation evidence:** GitHub Actions completed all ten project test suites successfully on Python 3.11; 21 automated tests passed. See the [workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
+**Validation evidence:** The original ten project suites passed on Python 3.11 (21 tests). Project 11 has been added to the CI matrix; its first run is in progress. See the [workflow runs](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -77,6 +77,7 @@ Each project README contains its run and test commands. The GitHub Actions workf
 03-traffic-forecasting/          08-telecom-rag-copilot/
 04-predictive-maintenance/       09-autonomous-network-operations/
 05-energy-optimization/          10-telecom-digital-twin/
+11-integrated-network-assurance/
 datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 ```
