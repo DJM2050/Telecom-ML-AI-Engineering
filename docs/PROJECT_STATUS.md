@@ -17,6 +17,7 @@
 | 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | 20 tests passed; strict fail-closed credential parsing; request-ID validation; CSV formula-injection mitigation; Docker smoke passed |
 | 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
 | 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Passed | 12 tests passed; composite site/cell time-series isolation; daily cadence enforcement; Pydantic-validated advisory contract; chronological Ridge vs weekly seasonal-naive holdout; no live RIC integration |
+| 16 Telecom Site & Equipment Visual Inspection | PyTorch CNN adaptation; synthetic telecom visual-pattern dataset; inference API and UI | CI pending on integration branch | Adapted from an MIT-licensed upstream CNN pipeline with attribution. Synthetic classes only; no real telecom imagery or field defect validation. Human review required. |
 
 ## Validation evidence
 
@@ -29,6 +30,12 @@ The latest verified GitHub Actions run [50352172820](https://github.com/DJM2050/
 - **Deployed:** repeatable deployment and operational checks have been verified.
 
 Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not establish carrier-grade model performance, business savings, or production readiness. Update statuses only with reproducible evidence.
+
+Project 16 is not included in the latest verified baseline above until its dedicated PyTorch CPU workflow completes successfully.
+
+## External portfolio review
+
+The nine public repositories reviewed from Mohammad Jasim Uddin's portfolio, import decisions, MIT attribution, and security/architecture boundaries are recorded in [EXTERNAL_PORTFOLIO_IMPORT_REVIEW.md](EXTERNAL_PORTFOLIO_IMPORT_REVIEW.md).
 
 ## External benchmark review
 
