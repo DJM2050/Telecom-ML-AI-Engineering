@@ -1,0 +1,1 @@
+One-shot trigger for temporal-feature and supervised TelecomTS benchmark.
