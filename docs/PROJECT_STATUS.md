@@ -12,11 +12,11 @@
 | 08 Telecom RAG Copilot | Retrieval prototype implemented | Passed | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
 | 09 AI-Assisted Operations | Guardrail prototype implemented | Passed | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
-| 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Baseline passed; new handoff test pending | Six baseline tests passed previously; one new CSV-ingestion test awaits the current CI run |\n| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |
+| 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Baseline passed; new handoff test pending | Six baseline tests passed previously; one new CSV-ingestion test awaits the current CI run |\n| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending full CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |\n| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Pending CI | FastAPI endpoints, environment-based bearer authentication, RBAC, audit metadata, Power BI CSV export, Docker packaging |
 
 ## Validation evidence
 
-The previous 11-project baseline passed in GitHub Actions on Python 3.11: 27 automated tests. Project 12 and a new Project 11 CSV handoff test have since been added. The updated 12-project matrix is queued and has not yet completed. The prior successful baseline run is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
+The previous 11-project baseline passed in GitHub Actions on Python 3.11: 27 automated tests. Projects 11-13 have since received integration, API, and deployment changes. The expanded 13-project matrix is not yet verified. Follow the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions) for current evidence.
 
 ## Status definitions
 
