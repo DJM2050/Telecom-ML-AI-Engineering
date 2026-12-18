@@ -20,9 +20,9 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
 | 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
-| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue | Validated prototype |
+| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue | Validated prototype |\n| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | New prototype |
 
-**Validation evidence:** All eleven project suites passed on Python 3.11: 27 automated tests in total. See the [successful 11-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
+**Validation evidence:** The eleven established project suites passed on Python 3.11: 27 automated tests. Project 12 has been added and its first CI run is pending. See the [successful 11-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
