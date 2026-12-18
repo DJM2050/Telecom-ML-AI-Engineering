@@ -10,18 +10,20 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 
 | # | Project | Current deliverable | Status |
 |---|---|---|---|
-| 01 | [RAN Intelligence](01-ran-intelligence/) | KPI generator, validation, cell risk scoring, unit tests | Baseline implemented; CI passed |
-| 02 | [Network Fault Prediction](02-network-fault-prediction/) | Synthetic alarm classifier, holdout metrics, tests | Baseline implemented; CI pending |
-| 03 | [Traffic Forecasting](03-traffic-forecasting/) | Seasonal series, lag features, chronological Ridge baseline | Baseline implemented; CI pending |
-| 04 | [Predictive Maintenance](04-predictive-maintenance/) | Synthetic telemetry and failure-risk classifier | Baseline implemented; CI pending |
-| 05 | [Energy Optimization](05-energy-optimization/) | Site energy regression baseline | Baseline implemented; CI pending |
-| 06 | [Network Anomaly Detection](06-network-anomaly-detection/) | Isolation Forest telemetry detector | Baseline implemented; CI pending |
-| 07 | [QoS & Customer Experience](07-qos-customer-experience/) | Aggregated QoS degradation classifier | Baseline implemented; CI pending |
-| 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, ACL-group filter, citations, abstention | Retrieval prototype implemented; CI pending |
-| 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Guardrail prototype implemented; CI pending |
-| 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Simulation prototype implemented; CI pending |
+| 01 | [RAN Intelligence](01-ran-intelligence/) | KPI generator, validation, cell risk scoring, unit tests | Validated |
+| 02 | [Network Fault Prediction](02-network-fault-prediction/) | Synthetic alarm classifier, holdout metrics, tests | Validated |
+| 03 | [Traffic Forecasting](03-traffic-forecasting/) | Seasonal series, lag features, chronological Ridge baseline | Validated |
+| 04 | [Predictive Maintenance](04-predictive-maintenance/) | Synthetic telemetry and failure-risk classifier | Validated |
+| 05 | [Energy Optimization](05-energy-optimization/) | Site energy regression baseline | Validated |
+| 06 | [Network Anomaly Detection](06-network-anomaly-detection/) | Isolation Forest telemetry detector | Validated |
+| 07 | [QoS & Customer Experience](07-qos-customer-experience/) | Aggregated QoS degradation classifier | Validated |
+| 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
+| 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
+| 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
 
-**Status key:** Implemented means the documented prototype code exists. Validated means the relevant automated tests have passed. Deployed means a repeatable deployment has been verified. The last two claims are not made until evidence exists.
+**Validation evidence:** GitHub Actions completed all ten project test suites successfully on Python 3.11; 21 automated tests passed. See the [workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
+
+**Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
 ## Target architecture
 
