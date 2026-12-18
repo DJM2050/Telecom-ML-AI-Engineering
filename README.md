@@ -23,7 +23,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Validated prototype |
-| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
+| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |\n| 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Implemented; CI validation pending |
 
 **Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248783478) and [validation report](docs/VALIDATION_REPORT.md).
 
@@ -70,7 +70,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Each project README contains its run and test commands. The GitHub Actions workflow runs all 14 project suites independently on Python 3.11, followed by a container build and runtime smoke test.
+Each project README contains its run and test commands. The GitHub Actions workflow runs all project suites independently on Python 3.11, followed by a container build and runtime smoke test.
 
 ## Repository structure
 
