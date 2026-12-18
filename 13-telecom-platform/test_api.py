@@ -62,3 +62,29 @@ def test_audit_log_excludes_bearer_secret(client, caplog):
     client.get("/api/v1/assurance/summary", headers={"Authorization":f"Bearer {secret}"})
     assert secret not in caplog.text
     assert '"event":"http_access"' in caplog.text
+
+
+def test_inventory_api_exposes_item_position_and_site_readiness(client):
+    headers = {"Authorization":"Bearer viewer-test-token"}
+    inventory = client.get("/api/v1/inventory/reconciliation", headers=headers)
+    readiness = client.get("/api/v1/inventory/site-readiness", headers=headers)
+    quality = client.get("/api/v1/inventory/data-quality", headers=headers)
+    assert inventory.status_code == readiness.status_code == quality.status_code == 200
+    assert len(inventory.json()) == 3
+    assert len(readiness.json()) == 2
+    site_two = next(row for row in readiness.json() if row["site_id"] == "SITE-002")
+    assert site_two["readiness_pct"] == pytest.approx(71.43, abs=.01)
+    assert quality.json()["item_codes_reconciled"] == 3
+
+def test_viewer_cannot_download_inventory_powerbi_export(client):
+    response = client.get("/api/v1/powerbi/inventory-position.csv",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    assert response.status_code == 403
+
+def test_analyst_can_download_inventory_and_site_readiness_exports(client):
+    headers = {"Authorization":"Bearer analyst-test-token"}
+    inventory = client.get("/api/v1/powerbi/inventory-position.csv", headers=headers)
+    readiness = client.get("/api/v1/powerbi/site-readiness.csv", headers=headers)
+    assert inventory.status_code == readiness.status_code == 200
+    assert "item_code,ordered_qty,delivered_qty" in inventory.text
+    assert "site_id,nominal_site_id,required_qty" in readiness.text
