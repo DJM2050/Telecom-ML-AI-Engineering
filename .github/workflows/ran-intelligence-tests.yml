@@ -18,6 +18,8 @@ on:
       - "13-telecom-platform/**"
       - "14-telecom-inventory-analytics/**"
       - "requirements.txt"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/ran-intelligence-tests.yml"
   pull_request:
     paths:
