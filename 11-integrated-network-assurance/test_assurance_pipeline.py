@@ -43,3 +43,12 @@ def test_invalid_percentage_is_rejected():
 def test_empty_dataset_is_rejected():
     with pytest.raises(ValueError, match="empty"):
         prioritize_sites(generate_dataset().iloc[0:0])
+
+
+def test_pipeline_accepts_complete_canonical_csv(tmp_path):
+    frame = generate_dataset(sites=3, days=2)
+    path = tmp_path / "canonical.csv"
+    frame.to_csv(path, index=False)
+    loaded = pd.read_csv(path)
+    result = prioritize_sites(loaded)
+    assert len(result) == 3
