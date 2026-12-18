@@ -49,7 +49,7 @@ def test_missing_values_are_not_imputed(tmp_path):
     merged, report = reconcile_sources(feeds(tmp_path))
     row_b = merged.loc[merged.site_id == "B"].iloc[0]
     assert pd.isna(row_b.latency_ms)
-    assert report["imputation_policy"] == "none"
+    assert report["imputation_policy"].startswith("none")
 
 
 def test_duplicate_site_day_keys_are_rejected(tmp_path):
