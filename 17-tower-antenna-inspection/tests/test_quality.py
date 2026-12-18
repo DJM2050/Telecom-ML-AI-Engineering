@@ -45,4 +45,4 @@ def test_unsupported_image_format_rejected():
 
 def test_excessive_dimensions_rejected():
     with pytest.raises(ValueError, match="dimensions"):
-        assess_image(image_bytes((100, 100)), max_pixels=1000)
+        assess_image(image_bytes((100, 100, 100), size=(40, 40)), max_pixels=1000)
