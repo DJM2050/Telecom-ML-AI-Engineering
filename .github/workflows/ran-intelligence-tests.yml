@@ -16,6 +16,7 @@ on:
       - "11-integrated-network-assurance/**"
       - "12-telecom-data-integration/**"
       - "13-telecom-platform/**"
+      - "14-telecom-inventory-analytics/**"
       - "requirements.txt"
       - ".github/workflows/ran-intelligence-tests.yml"
   pull_request:
@@ -60,6 +61,7 @@ jobs:
           - 11-integrated-network-assurance
           - 12-telecom-data-integration
           - 13-telecom-platform
+          - 14-telecom-inventory-analytics
     name: Test ${{ matrix.project }}
     steps:
       - name: Check out repository
@@ -102,6 +104,9 @@ jobs:
           curl -fsS -H "Authorization: Bearer viewer-ci-token" http://127.0.0.1:8000/api/v1/assurance/summary
           curl -fsS -H "Authorization: Bearer analyst-ci-token" http://127.0.0.1:8000/api/v1/powerbi/site-priority.csv -o /tmp/site-priority.csv
           test -s /tmp/site-priority.csv
+          curl -fsS -H "Authorization: Bearer viewer-ci-token" http://127.0.0.1:8000/api/v1/inventory/site-readiness
+          curl -fsS -H "Authorization: Bearer analyst-ci-token" http://127.0.0.1:8000/api/v1/powerbi/inventory-position.csv -o /tmp/inventory-position.csv
+          test -s /tmp/inventory-position.csv
       - name: Collect container logs and clean up
         if: always()
         run: |
