@@ -176,6 +176,6 @@ def test_download_manifest_binds_revision_and_exact_input_hash(tmp_path):
     assert validate_download_manifest(path, data, "a" * 40)["dataset"] == "AliMaatouk/TelecomTS"
     with pytest.raises(ValueError, match="revision does not match"):
         validate_download_manifest(path, data, "b" * 40)
-    data.write_bytes(b'changed')
+    data.write_bytes(b'{"sample":null}\\n')
     with pytest.raises(ValueError, match="SHA-256"):
         validate_download_manifest(path, data, "a" * 40)
