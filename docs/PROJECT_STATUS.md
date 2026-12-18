@@ -7,7 +7,7 @@
 | 03 Traffic Forecasting | Baseline implemented | Passed | Seasonal series, lag features, chronological holdout |
 | 04 Predictive Maintenance | Baseline implemented | Passed | Synthetic telemetry failure-risk classifier |
 | 05 Energy Optimization | Baseline implemented | Passed | Synthetic site-energy regression |
-| 06 Network KPI Anomaly Detection | Two-track benchmark implemented | Passed | Canonical synthetic KPI benchmark plus native TelecomTS JSONL adapter; 25 tests passed; immutable Hub revision required; streaming SHA-256 input fingerprint; purged global temporal split, normal-only model fitting; real TelecomTS run not yet recorded |
+| 06 Network KPI Anomaly Detection | Two-track benchmark implemented | Passed | Canonical synthetic KPI benchmark plus TelecomTS public-data evaluation; 26 tests passed; 32,000 windows, 33 source-scenario groups, 432 temporal/statistical features; supervised HistGradientBoosting F1 0.797 / recall 0.938 on held-out source groups; unsupervised baselines reported; pinned revision and SHA-256 provenance; no site/session or future-time generalization claim |
 | 07 QoS & Customer Experience | Baseline implemented | Passed | Synthetic aggregated QoS degradation classifier |
 | 08 Telecom RAG Copilot | Hybrid retrieval service and read-only API implemented | Passed | BM25 + TF-IDF; ACL filtering before scoring; prompt-injection quarantine; approval/date filters; source-hash citations; bearer RBAC API; 28-query evaluation with recall/MRR/nDCG/abstention/hard-negative/ACL metrics; 18 tests passed; no LLM |
 | 09 Governed Telecom Operations Workflow | Proposal/approval/simulation state machine and cross-project evidence flow implemented | Passed | Deny-by-default action matrix; independent admin approval; two-admin control for radio parameters; change-window and rollback checks; idempotency; evidence-bound approvals; hash-chained audit; Project 06 anomaly + Project 08 citation traceability; 20 tests passed; no live network execution |
@@ -20,7 +20,7 @@
 
 ## Validation evidence
 
-The latest verified GitHub Actions run [50270259942](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50272688720) passed all 15 project suites, 153 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
+The latest verified GitHub Actions run [50351511512](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50351511512) passed all 15 project suites, 154 automated tests, and all 16 workflow jobs, including the restricted Docker runtime smoke test. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
 
 ## Status definitions
 
@@ -32,4 +32,4 @@ Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not 
 
 ## External benchmark review
 
-A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). Projects 06, 08, and 09 have reproducible benchmark/evidence workflows, including an end-to-end anomaly-to-runbook-to-approved-simulation demonstration. Project 06 now includes a native TelecomTS JSONL adapter; the full 1.27 GB upstream dataset is deliberately excluded from CI and must be evaluated locally at a pinned revision. Project 08's expanded evaluation remains synthetic and awaits independent telecom SME relevance review.
+A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). Projects 06, 08, and 09 have reproducible benchmark/evidence workflows, including an end-to-end anomaly-to-runbook-to-approved-simulation demonstration. Project 06 now includes a native TelecomTS JSONL adapter and a reproducible public-data benchmark at a pinned revision; the upstream dataset is deliberately excluded from Git and CI source control. Project 08's expanded evaluation remains synthetic and awaits independent telecom SME relevance review.

@@ -42,16 +42,37 @@ The benchmark records the revision, combined input SHA-256 and byte size. Confir
 ## Feature and label policy
 
 - Labels come from `anomalies.exists`; when `labels.anomaly_present` is present it must agree.
-- Features are computed only from numeric arrays in raw `KPIs`: mean, standard deviation, minimum, maximum, 10th/50th/90th percentiles, and linear trend per KPI channel.
+- Features are derived only from numeric arrays in raw `KPIs`: mean, standard deviation, minimum, maximum, 10th/50th/90th percentiles, linear trend, zero fraction, mean absolute first difference, first-difference standard deviation, and ordered mean/std/min/max statistics for up to four within-window segments.
 - Natural-language descriptions, `statistics`, QnA, anomaly type, troubleshooting tickets, and other label-derived metadata are excluded from model features.
-- Missing feature values are imputed using medians computed from normal training windows only.
+- Missing feature values are imputed using per-feature medians calculated from normal training windows only.
+- Features with more than 50% missing values in the normal training partition are excluded. The recorded run retained 432 numeric features.
 - At least three numeric KPI channels are required per window.
 
 ## Split and evaluation policy
 
-A global chronological 60/20/20 split is built from distinct `start_time` values. Any window crossing a temporal boundary is purged. Models are fitted only on normal windows in the first partition. Thresholds are calibrated using normal windows in the validation partition at the requested false-positive target. The final partition is used once for window-level metrics.
+A deterministic stratified five-fold source-scenario group split is used. The recorded run used 25 distinct source groups for training, four for validation, and four for test (33 groups total); no source group appears in more than one partition. The fixed seed is recorded in the benchmark summary. This split is intentionally group-based because adjacent windows within one source scenario should not be scattered across partitions.
 
-The documented schema does not provide a stable site/session identifier. Consequently, this is not a site-held-out or session-held-out evaluation. The dataset's windows may represent distinct scenarios; the adapter does not claim group independence. Event recall and detection delay are omitted because stable event IDs are not part of the documented schema.
+Unsupervised models (robust window MAD and Isolation Forest) are fitted only on normal training windows. The supervised HistGradientBoosting classifier is fitted on labeled training windows from training groups only. Each model's decision threshold is calibrated using only normal validation windows at a 1% target false-positive rate. The held-out test partition is used once for final window-level metrics.
+
+The source-file scenario groups are not stable site/session identifiers. Time ranges overlap across different groups, so this is not a chronological future-time test, site-held-out evaluation, or session-held-out evaluation. Event recall and detection delay are omitted because stable event IDs are not present in the documented schema.
+
+## Recorded public benchmark result
+
+- Run date: 18 December 2026.
+- Dataset revision: `1c2e38b09b1719eb31f85fab5a1dc5afdbf0b674`.
+- Combined input: 1,028,849,101 bytes; SHA-256 `30e91a8384d85abdd9a897fc433f36f7f7933d9a9a86d82e1561daae6eee7f53`.
+- Windows: 32,000 total; 1,235 anomalous and 30,765 normal.
+- Test partition: 6,239 windows; 226 anomalous and 6,013 normal.
+- Selected features: 432.
+- Source-group counts: 33 total; 25 train, four validation, four test.
+
+| Model | Precision | Recall | F1 | Average precision | ROC-AUC | TP | FP | TN | FN | False alerts / 1,000 normal |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Robust window MAD | 0.0000 | 0.0000 | 0.0000 | 0.0187 | 0.0349 | 0 | 12 | 6,001 | 226 | 2.0 |
+| Isolation Forest | 0.0728 | 0.1195 | 0.0905 | 0.0652 | 0.3390 | 27 | 344 | 5,669 | 199 | 57.2 |
+| HistGradientBoosting (supervised) | 0.6928 | 0.9381 | 0.7970 | 0.9381 | 0.9758 | 212 | 94 | 5,919 | 14 | 15.6 |
+
+The supervised model materially outperformed the unsupervised baselines on this held-out source-group benchmark. The target validation false-positive rate was 1%; the supervised test false-alert rate was 15.6 per 1,000 normal windows, so validation calibration did not fully transfer to unseen source groups. No test-set threshold tuning was performed.
 
 ## Interpretation boundaries
 

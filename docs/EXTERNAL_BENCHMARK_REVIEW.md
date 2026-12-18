@@ -7,7 +7,7 @@
 
 The portfolio already has a useful breadth advantage: fifteen connected, tested project modules spanning RAN analytics, forecasting, anomaly detection, RAG, operational guardrails, assurance, APIs, and inventory/site readiness. Its strongest differentiator is the integration path from source reconciliation through assurance and a read-only operations API.
 
-The most relevant external projects show where the next quality step lies. The opportunity is not to increase the project count indiscriminately. It is to move from a broad synthetic prototype collection toward a small number of evidence-rich, benchmarked, standards-aligned engineering systems.
+The most relevant external projects show where the next quality step lies. The opportunity is not to increase the project count indiscriminately. It is to move from a broad prototype collection toward a small number of evidence-rich, benchmarked, standards-aligned engineering systems.
 
 This review is based on public repository descriptions and documentation. It is not a code-level security audit, a reproduction of their experiments, or a claim that one project is objectively the best on GitHub.
 
@@ -53,9 +53,9 @@ Build a standalone module with:
 - Reproducible CLI, fixed seeds, tests, model card, and generated evidence artefacts.
 - Explicit O-RAN alignment notes and a clear statement that no RIC integration is exercised.
 
-### 2. Upgrade Project 06 into a benchmarked anomaly-detection study — initial milestone delivered
+### 2. Upgrade Project 06 into a benchmarked anomaly-detection study — public-data milestone delivered
 
-The portfolio now includes leakage-safe chronological splits, normal-only training, validation-only threshold calibration, robust MAD and Isolation Forest comparisons, precision/recall/AUPRC, false-alert burden, event recall, detection delay, model/data cards, and CI-generated benchmark artifacts. The current evidence is synthetic. Next: add a separately validated adapter and reproducible public-data run for a license-compatible Open RAN/KPI dataset. Do not compare synthetic and public-dataset scores as if they were directly equivalent.
+The portfolio now includes leakage-safe chronological splits, normal-only training, validation-only threshold calibration, robust MAD and Isolation Forest comparisons, precision/recall/AUPRC, false-alert burden, event recall, detection delay, model/data cards, and CI-generated benchmark artifacts. A pinned TelecomTS public-data run now evaluates 32,000 windows using 432 numeric/temporal features and source-scenario group holdout. A supervised HistGradientBoosting baseline achieved F1 0.797, recall 0.938, and ROC-AUC 0.976; Robust MAD and Isolation Forest remain weak (F1 0.000 and 0.090). These are testbed source-group results, not site/session or future-time generalization. Next: repeated-seed confidence intervals, feature ablations, a second independently licensed dataset, and expert review. Do not compare synthetic and public-dataset scores as if they were directly equivalent.
 
 ### 3. Upgrade Project 08 into an evaluated telecom RCA assistant — secure retrieval milestone delivered
 
