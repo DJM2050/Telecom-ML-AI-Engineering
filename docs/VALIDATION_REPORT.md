@@ -3,8 +3,8 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 99](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942)
-- Verified commit: \`a80c2f461eeed4bdeeca5868d3f22fdb0fa47dc8\`
+- Workflow: [Telecom Portfolio Tests — run 100](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50272336977)
+- Verified commit: \`9c70671896d000238384ef9de899d29599f8d9ec\`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
 - Automated tests: 153 passed
@@ -34,9 +34,9 @@
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17215050740) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17214409548) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
-- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17215026831) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17214578950) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17215439189) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50270259942/artifacts/17215362638) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -59,7 +59,7 @@ The smoke test used synthetic sample feeds and CI-only credentials. No live oper
 
 The native TelecomTS adapter is tested using generated fixtures and accepts the upstream JSONL format. It extracts summary statistics from numeric KPI arrays only, validates label agreement, retains identical timestamp windows in the same temporal partition, purges windows crossing split boundaries, and fits only on normal training windows. It reports window-level metrics and explicitly does not claim site/session independence because the documented schema does not expose stable site/session identifiers.
 
-A real-data run requires a full immutable 40-character Hugging Face commit SHA. The output records that revision, input file byte size, and a streaming SHA-256 fingerprint. The 1.27 GB upstream dataset is not downloaded in CI or committed to this repository. No real TelecomTS performance metrics are claimed until the full dataset has been evaluated locally. The Project 06 CI artifact above contains synthetic benchmark output only.
+The recommended public-data revision is `1c2e38b09b1719eb31f85fab5a1dc5afdbf0b674` (TelecomTS upstream commit). A real-data run requires a full immutable 40-character Hugging Face commit SHA. The output records that revision, input file byte size, and a streaming SHA-256 fingerprint. The 1.27 GB upstream dataset is not downloaded in CI or committed to this repository. No real TelecomTS performance metrics are claimed until the full dataset has been evaluated. The Project 06 CI artifact above contains synthetic benchmark output only. A dedicated manual GitHub Actions workflow now downloads the pinned revision, verifies the manifest, executes the public-data benchmark, and uploads the report; see [run the TelecomTS public benchmark](../.github/workflows/telecomts-public-benchmark.yml).
 
 ## Project 08 retrieval evaluation
 
@@ -77,7 +77,7 @@ The 12-test suite verifies input schema/range validation, duplicate rejection, e
 
 ## Current run hygiene
 
-The latest workflow also exposed a pandas deprecation warning in Project 15 (`Series.dt.dayofweek`). The implementation now uses the current `Series.dt.day_of_week` accessor, with a regression assertion in the feature-engineering test. This change is included in the next validation run; the run-99 evidence above remains the last verified baseline until that run completes.
+The latest validated implementation uses the current pandas `Series.dt.day_of_week` accessor in Project 15 and includes a regression assertion in the feature-engineering test.
 
 ## Scope and limitations
 

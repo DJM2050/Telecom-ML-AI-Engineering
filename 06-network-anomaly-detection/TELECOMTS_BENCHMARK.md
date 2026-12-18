@@ -18,7 +18,7 @@ Install the optional dependency:
 python -m pip install huggingface_hub
 ```
 
-Obtain the full 40-character commit SHA from the Hugging Face dataset history, then run:
+Recommended immutable revision (upstream commit dated May 27): `1c2e38b09b1719eb31f85fab5a1dc5afdbf0b674`. The revision includes the published `chunked.jsonl` scenario files. Confirm the upstream dataset card and license at the selected revision before use. You can use this pinned revision or another full 40-character SHA from the dataset history, then run:
 
 ```bash
 python download_telecomts.py --dataset-revision <40-character-commit-sha> --output-dir data/telecomts

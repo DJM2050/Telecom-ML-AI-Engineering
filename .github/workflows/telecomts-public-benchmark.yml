@@ -1,0 +1,74 @@
+name: TelecomTS Public Dataset Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_revision:
+        description: Full immutable Hugging Face dataset commit SHA
+        required: true
+        type: string
+        default: 1c2e38b09b1719eb31f85fab5a1dc5afdbf0b674
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telecomts-public-benchmark-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: Download, verify, and benchmark TelecomTS
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas scikit-learn huggingface_hub
+      - name: Download immutable dataset snapshot and create provenance manifest
+        working-directory: 06-network-anomaly-detection
+        run: python download_telecomts.py --dataset-revision '${{ inputs.dataset_revision }}' --output-dir data/telecomts
+      - name: Run leakage-aware public-data benchmark
+        working-directory: 06-network-anomaly-detection
+        run: >-
+          python telecomts_benchmark.py
+          --input data/telecomts/telecomts.jsonl
+          --dataset-revision '${{ inputs.dataset_revision }}'
+          --download-manifest data/telecomts/download_manifest.json
+          --output-dir reports/telecomts
+      - name: Add benchmark summary to workflow run
+        working-directory: 06-network-anomaly-detection
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('reports/telecomts/benchmark_summary.json').read_text())
+          lines = [
+              '## TelecomTS public-data benchmark',
+              f"- Dataset revision: `{report['dataset_revision']}`",
+              f"- Input SHA-256: `{report['input_file_sha256']}`",
+              f"- Windows: {report['input_windows']:,} ({report['anomalous_windows']:,} anomalous)",
+              f"- Temporal split: {report['split']['strategy']}",
+              f"- Purged windows: {report['split']['purged_window_count']:,}",
+          ]
+          for name, metrics in report['models'].items():
+              lines.append(f"- {name}: precision={metrics['precision']:.4f}, recall={metrics['recall']:.4f}, F1={metrics['f1']:.4f}, ROC-AUC={metrics['roc_auc']:.4f}")
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as handle:
+              handle.write('\n'.join(lines) + '\n')
+          PY
+      - name: Upload benchmark report and provenance
+        uses: actions/upload-artifact@v7
+        with:
+          name: telecomts-public-benchmark-${{ inputs.dataset_revision }}
+          path: |
+            06-network-anomaly-detection/reports/telecomts/
+            06-network-anomaly-detection/data/telecomts/download_manifest.json
+          if-no-files-found: error
+          retention-days: 30

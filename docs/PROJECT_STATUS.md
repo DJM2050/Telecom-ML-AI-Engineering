@@ -20,7 +20,7 @@
 
 ## Validation evidence
 
-The latest verified GitHub Actions run [50270259942](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618) passed all 15 project suites, 153 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
+The latest verified GitHub Actions run [50270259942](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50272336977) passed all 15 project suites, 153 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
 
 ## Status definitions
 
