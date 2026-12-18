@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from collections import Counter
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
 from sklearn.metrics.pairwise import cosine_similarity
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_.%-]*", re.I)
@@ -48,7 +48,7 @@ class Document:
 
 
 def _tokens(text: str) -> list[str]:
-    return [t.lower() for t in TOKEN_RE.findall(text)]
+    return [t.lower() for t in TOKEN_RE.findall(text) if t.lower() not in ENGLISH_STOP_WORDS]
 
 
 def _risk_flags(document: Document) -> list[str]:

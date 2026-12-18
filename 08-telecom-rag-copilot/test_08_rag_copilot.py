@@ -1,8 +1,9 @@
 import json
 import pytest
 from fastapi.testclient import TestClient
+from pathlib import Path
 from rag_copilot import Document, TelecomKnowledgeBase, load_documents
-from evaluate_retrieval import evaluate_retrieval
+from evaluate_retrieval import evaluate_retrieval, load_cases
 from service import create_app, parse_api_keys
 
 
@@ -117,3 +118,17 @@ def test_restricted_documents_do_not_influence_authorized_ranking_scores():
     second = expanded.retrieve("packet loss interface counters", {"transport"})[0]
     assert first["doc_id"] == second["doc_id"] == "T"
     assert first["score"] == pytest.approx(second["score"])
+
+
+def test_stopwords_cannot_create_false_positive_retrieval():
+    kb=TelecomKnowledgeBase([Document("A","Transport runbook","Check packet loss and interface counters.","transport")])
+    with pytest.raises(ValueError,match="searchable terms"):
+        kb.retrieve("and the or",{"transport"})
+
+
+def test_sample_evaluation_abstains_for_no_answer_case():
+    base=Path(__file__).parent
+    kb=TelecomKnowledgeBase(load_documents(base/"knowledge_base/sample_runbooks.jsonl"))
+    cases=load_cases(base/"evaluation/queries.jsonl")
+    result=evaluate_retrieval(kb,cases,k=3)
+    assert result["abstention_accuracy"]==1.0
