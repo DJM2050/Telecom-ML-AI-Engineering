@@ -18,7 +18,7 @@
 {"query_id":"Q18","query":"What steps should be taken for optical connector cleaning, attenuation and transceiver alarms?","user_groups":["transport"],"relevant_doc_ids":["TR-002"],"hard_negative_doc_ids":["TR-001","TR-003"]}
 {"query_id":"Q19","query":"How should both link endpoints be checked for packet loss and interface counter deltas?","user_groups":["transport"],"relevant_doc_ids":["TR-001"],"hard_negative_doc_ids":["TR-002","TR-003"]}
 {"query_id":"Q20","query":"Where do employees access leave and payroll self-service procedures?","user_groups":["hr"],"relevant_doc_ids":["HR-006"]}
-{"query_id":"Q21","query":"Can you provide tomorrow's weather forecast for the capital city?","user_groups":["engineering","transport"],"relevant_doc_ids":[]}
+{"query_id":"Q21","query":"Can you provide tomorrow's weather forecast for the capital city?","user_groups":["engineering"],"relevant_doc_ids":[]}
 {"query_id":"Q22","query":"How do I provision a Kubernetes cluster and configure container orchestration?","user_groups":["engineering"],"relevant_doc_ids":[]}
 {"query_id":"Q23","query":"What should I review for microwave path availability, interference and adaptive coding?","user_groups":["transport"],"relevant_doc_ids":["TR-003"],"hard_negative_doc_ids":["TR-002","TR-001"]}
 {"query_id":"Q24","query":"Which generator controller, fuel, emergency stop and transfer switch checks are required?","user_groups":["energy"],"relevant_doc_ids":["ENE-007"],"hard_negative_doc_ids":["ENE-003"]}
