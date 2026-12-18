@@ -16,7 +16,8 @@ on:
       - "11-integrated-network-assurance/**"
       - "12-telecom-data-integration/**"
       - "13-telecom-platform/**"
-      - "14-telecom-inventory-analytics/**"\n      - "15-ai-ran-kpi-forecasting-rapp/**"
+      - "14-telecom-inventory-analytics/**"
+      - "15-ai-ran-kpi-forecasting-rapp/**"
       - "requirements.txt"
       - "README.md"
       - "docs/**"
@@ -67,7 +68,8 @@ jobs:
           - 11-integrated-network-assurance
           - 12-telecom-data-integration
           - 13-telecom-platform
-          - 14-telecom-inventory-analytics\n          - 15-ai-ran-kpi-forecasting-rapp
+          - 14-telecom-inventory-analytics
+          - 15-ai-ran-kpi-forecasting-rapp
     name: Test ${{ matrix.project }}
     steps:
       - name: Check out repository
