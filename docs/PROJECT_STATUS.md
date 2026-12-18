@@ -7,7 +7,7 @@
 | 03 Traffic Forecasting | Baseline implemented | Passed | Seasonal series, lag features, chronological holdout |
 | 04 Predictive Maintenance | Baseline implemented | Passed | Synthetic telemetry failure-risk classifier |
 | 05 Energy Optimization | Baseline implemented | Passed | Synthetic site-energy regression |
-| 06 Anomaly Detection | Baseline implemented | Passed | Synthetic multivariate Isolation Forest |
+| 06 Network KPI Anomaly Detection | Leakage-aware benchmark implemented | Pending current CI | Robust MAD and Isolation Forest; chronological 60/20/20 split; normal-only training; validation threshold calibration; event recall and false-alert burden; 10 tests authored |
 | 07 QoS & Customer Experience | Baseline implemented | Passed | Synthetic aggregated QoS degradation classifier |
 | 08 Telecom RAG Copilot | Retrieval prototype implemented | Passed | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
 | 09 AI-Assisted Operations | Guardrail prototype implemented | Passed | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
@@ -15,7 +15,8 @@
 | 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Passed | Seven automated tests passed, including canonical CSV handoff |
 | 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Passed | Eleven automated tests passed, including sample-feed integration into Project 11 |
 | 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | Twelve API tests passed, including inventory routes and role-restricted exports; Docker smoke passed |
-| 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |\n| 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Pending CI | Chronological Ridge vs seasonal-naive holdout, versioned input/output contracts, nine tests authored; no live RIC integration |
+| 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
+| 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Passed | Chronological Ridge vs seasonal-naive holdout; nine tests passed; no live RIC integration |
 
 ## Validation evidence
 
@@ -32,6 +33,6 @@ Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not 
 
 ## External benchmark review
 
-A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). The next proposed release focus is an O-RAN-inspired KPI forecasting/advisory rApp pattern, followed by public-benchmark anomaly evaluation and a measured telecom RCA assistant.
+A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). Project 06 is now upgraded to a leakage-aware time-series benchmark. The next focus is integrating compatible public benchmark data through license-aware adapters, followed by a measured telecom RCA assistant.
 
-Project 15 is implemented and its first CI validation is pending. The 62-test baseline above refers to the previously verified 14-project release; update the totals only after the new workflow succeeds.
+Project 15's nine-test suite passed in workflow [50249928725](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50249928725). Project 06's expanded suite is awaiting a complete current workflow run.
