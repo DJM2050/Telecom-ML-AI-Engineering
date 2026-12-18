@@ -28,7 +28,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 16 | [Telecom Site & Equipment Visual Inspection](16-telecom-visual-inspection/) | PyTorch CNN, synthetic visual patterns, training/evaluation, inference, FastAPI and Streamlit | Validated prototype |
 | 17 | [Telecom Tower & Antenna Inspection](17-tower-antenna-inspection/) | Optional local YOLO detector, image-usability gate, human-observation checklist, conservative triage, JSON/CSV evidence and FastAPI | Validated software prototype; no field detector validation |
 
-**Latest verified baseline before Project 17:** 16 project suites, 163 automated tests, and 17 successful workflow jobs, including the restricted Project 13 Docker runtime smoke test. Project 17 is now implemented as an inspection-support prototype; its consolidated CI run is pending. It does not claim field detector accuracy or safety certification. Project 16's dedicated PyTorch CPU suite passed 7/7 tests in [CI run 116](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040). See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040).
+**Latest verified baseline:** 17 project suites, 195 automated tests, and 18 successful workflow jobs, including the restricted Project 13 Docker runtime smoke test. Project 17 passed 32 tests in [CI run 162](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50391155284). This validates the software prototype only; no field detector accuracy or safety certification is claimed. See the [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -52,7 +52,7 @@ This is a target architecture, not a claim that all components are deployed.
 
 ## Implemented technology
 
-Python, pandas, NumPy, scikit-learn, FastAPI, Pydantic, pytest, GitHub Actions, Docker, Power BI export integration, and an optional PyTorch vision module (Project 16).
+Python, pandas, NumPy, scikit-learn, FastAPI, Pydantic, pytest, GitHub Actions, Docker, Power BI export integration, an optional PyTorch vision module (Project 16), and an optional local YOLO inspection adapter (Project 17).
 
 ## Technology roadmap
 
@@ -89,6 +89,7 @@ Each project README contains its run and test commands. The GitHub Actions workf
 05-energy-optimization/          10-telecom-digital-twin/
 11-integrated-network-assurance/  12-telecom-data-integration/  13-telecom-platform/
 14-telecom-inventory-analytics/  16-telecom-visual-inspection/
+17-tower-antenna-inspection/
 datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 \`\`\`
