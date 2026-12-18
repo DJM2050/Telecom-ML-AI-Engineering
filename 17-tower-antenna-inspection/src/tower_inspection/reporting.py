@@ -43,6 +43,16 @@ def to_json(record: dict[str, Any]) -> str:
     return json.dumps(record, indent=2, sort_keys=True)
 
 
+def _safe_spreadsheet_text(value: Any) -> Any:
+    """Neutralize spreadsheet formula prefixes in user-controlled CSV text."""
+    if not isinstance(value, str):
+        return value
+    candidate = value.lstrip(" \\t\\r\\n")
+    if candidate.startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
 def to_csv(record: dict[str, Any]) -> str:
     buffer = io.StringIO()
     fields = ["asset_id", "capture_reference", "class_name", "confidence",
@@ -54,5 +64,5 @@ def to_csv(record: dict[str, Any]) -> str:
                "class_name": item["class_name"], "confidence": item["confidence"],
                **item["bbox"], "review_priority": item["review_priority"],
                "recommended_action": item["recommended_action"]}
-        writer.writerow(row)
+        writer.writerow({key: _safe_spreadsheet_text(value) for key, value in row.items()})
     return buffer.getvalue()
