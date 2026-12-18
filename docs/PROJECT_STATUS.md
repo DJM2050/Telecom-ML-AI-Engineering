@@ -12,11 +12,11 @@
 | 08 Telecom RAG Copilot | Retrieval prototype implemented | Passed | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
 | 09 AI-Assisted Operations | Guardrail prototype implemented | Passed | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
-| 11 Integrated Network Assurance | Rule-based integration prototype implemented | Passed | Six automated tests passed in GitHub Actions; synthetic multi-domain aggregation, explainable scoring, data dictionary, and model card |
+| 11 Integrated Network Assurance | Rule-based integration prototype implemented | Passed | Six automated tests passed in GitHub Actions; synthetic multi-domain aggregation, explainable scoring, data dictionary, and model card |\n| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |
 
 ## Validation evidence
 
-All eleven project suites passed in GitHub Actions on Python 3.11: 27 automated tests in total. The successful 11-job matrix run is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
+The eleven established project suites passed in GitHub Actions on Python 3.11: 27 automated tests. Project 12 has been added to the CI matrix and awaits its first run. The prior successful 11-job matrix is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
 
 ## Status definitions
 
