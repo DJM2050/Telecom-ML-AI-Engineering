@@ -25,7 +25,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Validated prototype |
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 
-**Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175) and [validation report](docs/VALIDATION_REPORT.md).
+**Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248783478) and [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -86,7 +86,7 @@ datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 ```
 
-See [Project 13 API and deployment guide](13-telecom-platform/README.md), [Project 14 inventory reconciliation](14-telecom-inventory-analytics/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
+See the [external benchmark review](docs/EXTERNAL_BENCHMARK_REVIEW.md) for a comparative gap analysis and prioritized roadmap. See [Project 13 API and deployment guide](13-telecom-platform/README.md), [Project 14 inventory reconciliation](14-telecom-inventory-analytics/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
 
 Maintained by **Dereje Jara** — technology strategy and governance, telecom systems, enterprise architecture, and applied AI/ML.
 
