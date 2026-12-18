@@ -3,8 +3,8 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 64](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089)
-- Verified commit: `30a5a81140efb86de299fedb90e8c09fa8d63e98`
+- Workflow: [Telecom Portfolio Tests — run 66](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254443932)
+- Verified commit: `df35e2872a07cbe9b024d06b7143efec15fe8ab2`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
 - Automated tests: 110 passed
@@ -34,9 +34,9 @@
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17207716135) — synthetic telemetry, test predictions, and model metrics.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17207686112) — curated query results and retrieval metrics.
-- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17208200329) — read-only simulation, proposal, approvals, anomaly evidence, RAG citations, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254443932/artifacts/17207009979) — synthetic telemetry, test predictions, and model metrics.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254443932/artifacts/17208190485) — curated query results and retrieval metrics.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254443932/artifacts/17208506168) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -57,4 +57,4 @@ The smoke test used synthetic sample feeds and CI-only credentials. No live oper
 
 ## Scope and limitations
 
-This report proves that the documented tests, benchmark execution, artifact uploads, and container smoke checks passed at the referenced commit. Project 06 metrics are generated from synthetic data. Project 08 retrieval metrics use a small curated sample corpus and query set. Project 09 verifies workflow policy, evidence traceability, approval controls, and simulation mechanics only. None establishes field accuracy, production answer quality, carrier-grade performance, business savings, or deployment into an operator environment. Project 09 has no live network executor. Production adoption requires authorized data, source-specific adapters, enterprise identity, managed secrets, TLS ingress, rate limiting, immutable audit storage, monitoring, operational ownership, and domain-owner approval.
+This report proves that the documented tests, benchmark execution, artifact uploads, cross-project simulation, and container smoke checks passed at the referenced commit. Project 06 metrics are generated from synthetic data. Project 08 retrieval metrics use a small curated sample corpus and query set. Project 09 verifies workflow policy, evidence traceability, approval controls, and simulation mechanics only. None establishes field accuracy, production answer quality, carrier-grade performance, business savings, or deployment into an operator environment. Project 09 has no live network executor. Production adoption requires authorized data, source-specific adapters, enterprise identity, managed secrets, TLS ingress, rate limiting, immutable audit storage, monitoring, operational ownership, and domain-owner approval.

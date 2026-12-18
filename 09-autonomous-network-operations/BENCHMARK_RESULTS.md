@@ -1,9 +1,9 @@
 # Project 09 — Governed Operations Workflow Validation
 
-**Execution:** GitHub Actions run [50254071089](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089)  
-**Commit:** `30a5a81140efb86de299fedb90e8c09fa8d63e98`  
+**Execution:** GitHub Actions run [50254443932](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254443932)  
+**Commit:** `df35e2872a07cbe9b024d06b7143efec15fe8ab2`  
 **Automated tests:** 20 passed  
-**Workflow artifact:** [Governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17208200329)
+**Workflow artifact:** [Governance and integrated evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254443932/artifacts/17208506168)
 
 ## Verified controls
 
@@ -17,7 +17,7 @@
 - Action-specific parameter allowlists.
 - Duplicate request prevention and idempotent simulation.
 - Hash-chain audit verification and tamper detection.
-- CI cross-project evidence flow from Project 06 anomaly event to Project 08 runbook citation to Project 09 approved simulation.
+- Cross-project evidence flow from Project 06 anomaly event to Project 08 runbook citation to Project 09 approved simulation.
 
 ## Cross-project demonstration
 
