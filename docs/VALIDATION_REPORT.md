@@ -3,13 +3,13 @@
 ## Verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247045984)
-- Verified commit: f3f5ebbde36fad2bbe2b31be8391be1b1db75ae2
+- Workflow: [Telecom Portfolio Tests](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247987210)
+- Verified commit: 8a491bc2154737de138de39f2af409fb69722cf8
 - Runtime: Python 3.11
-- Project test suites: 13/13 passed
-- Automated tests: 48 passed
+- Project test suites: 14/14 passed
+- Automated tests: 62 passed
 - Container job: passed
-- Workflow jobs: 14/14 passed
+- Workflow jobs: 15/15 passed
 
 ## Test counts by project
 
@@ -27,20 +27,22 @@
 | 10 Telecom Network Digital Twin | 4 |
 | 11 Integrated Network Assurance | 7 |
 | 12 Telecom Data Integration | 11 |
-| 13 Telecom Operations Intelligence API | 9 |
-| **Total** | **48** |
+| 13 Telecom Operations Intelligence API | 12 |
+| 14 Telecom Inventory & Site Readiness | 11 |
+| **Total** | **62** |
 
 ## Container verification
 
 The workflow completed all of the following successfully:
 
 1. Validated the Docker Compose configuration.
-2. Built the Project 13 Docker image from the repository root.
+2. Built the Project 13 Docker image, including Project 14 inventory reconciliation.
 3. Started the container as a non-root user with a read-only root filesystem, temporary writable /tmp, all Linux capabilities dropped, and no-new-privileges.
 4. Verified the public health endpoint.
-5. Verified authenticated access to the assurance summary using a viewer role.
-6. Verified authenticated Power BI CSV export using an analyst role.
-7. Collected container logs and removed the smoke-test container.
+5. Verified authenticated network assurance summary access.
+6. Verified authenticated inventory site-readiness access.
+7. Verified Power BI site-priority and inventory-position CSV exports.
+8. Collected container logs and removed the smoke-test container.
 
 The smoke test used synthetic sample feeds and CI-only credentials. No live operator systems or production data were accessed.
 
