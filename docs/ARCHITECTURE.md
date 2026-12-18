@@ -22,3 +22,24 @@ Source adapters -> schema validation -> curated datasets -> feature pipelines ->
 - Operations: alarms, incidents, work orders, spares, site readiness, and maintenance records.
 
 Metric definitions and vendor-specific counters must be explicitly documented per dataset; names and units are not assumed to be universal.
+
+
+## Integrated assurance reference pipeline (Project 11)
+
+Project 11 demonstrates a first cross-domain decision layer over a common synthetic site/day data contract:
+
+```text
+RAN indicators ─┐
+Transport KPIs ─┤
+Energy readings ├─> Schema/range checks -> Site aggregation -> Domain risk components
+Alarm/ticket data┘                                              |
+                                                    Weighted advisory score
+                                                               |
+                                                   Ranked site review queue
+                                                               |
+                                                    Engineer review / audit
+```
+
+The current implementation generates a single synthetic dataset with these domains represented as columns. It does not yet ingest outputs from Projects 01-10 or connect to OSS/BSS, vendor EMS/NMS, ticketing, inventory, or power systems. Those integrations require explicit source adapters, reconciled identifiers, timestamp alignment, vendor-specific metric dictionaries, and authorized data.
+
+The composite score is an explainable screening heuristic with illustrative weights (RAN 40%, transport 25%, operations 25%, energy 10%). Thresholds and weights must be approved by domain owners before any operational pilot. The queue is advisory and has no execution path to the network.
