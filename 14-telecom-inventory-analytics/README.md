@@ -42,3 +42,8 @@ python -m pytest 14-telecom-inventory-analytics -q
 ## Controls and limitations
 
 This is a batch CSV prototype, not a Nokia/other-vendor API integration or ERP/warehouse connector. It does not infer model-code equivalence, serial-number traceability, site acceptance, or goods-receipt evidence. A delivered-versus-current-position delta is a reconciliation signal, not proof of loss. Validate source cut-off dates, PO lifecycle semantics, unit of measure, currency, returns, transfers, reservations and deployment status before using real extracts. Use synthetic or explicitly authorized and sanitized data only.
+
+
+## API and Power BI integration
+
+Project 13 exposes the reconciled item position at /api/v1/inventory/reconciliation and site BOM readiness at /api/v1/inventory/site-readiness. Analyst and admin roles can export /api/v1/powerbi/inventory-position.csv and /api/v1/powerbi/site-readiness.csv. The API reads the same four input contracts described above; it does not mutate procurement, stock or network systems.
