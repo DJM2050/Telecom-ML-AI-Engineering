@@ -14,7 +14,7 @@
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
 | 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Passed | Seven automated tests passed, including canonical CSV handoff |
 | 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Passed | Eleven automated tests passed, including sample-feed integration into Project 11 |
-| 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | Twelve API tests passed, including inventory routes and role-restricted exports | FastAPI, environment-based bearer authentication, RBAC, audit metadata, Power BI exports, Docker |
+| 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | Twelve API tests passed, including inventory routes and role-restricted exports; Docker smoke passed |
 | 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
 
 ## Validation evidence
