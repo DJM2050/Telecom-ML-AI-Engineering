@@ -113,6 +113,10 @@ jobs:
         if: matrix.project == '09-autonomous-network-operations'
         working-directory: 09-autonomous-network-operations
         run: python operations_guardrails.py --output-dir reports/ci
+      - name: Run cross-project anomaly-to-evidence workflow
+        if: matrix.project == '09-autonomous-network-operations'
+        working-directory: 09-autonomous-network-operations
+        run: python end_to_end_workflow.py --output-dir reports/ci/integrated
       - name: Upload Project 09 governance evidence
         if: matrix.project == '09-autonomous-network-operations'
         uses: actions/upload-artifact@v4

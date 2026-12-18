@@ -163,3 +163,26 @@ def test_demo_writes_audit_and_workflow_artifacts(tmp_path):
     assert report["real_network_execution"] is False
     assert (tmp_path/"workflow_demo.json").exists()
     assert json.loads((tmp_path/"audit_chain.json").read_text())
+
+
+def test_cross_project_evidence_workflow_links_anomaly_rag_and_approval():
+    from end_to_end_workflow import run_integrated_demo
+    report=run_integrated_demo()
+    assert report["anomaly_evidence"]["event_type"]=="throughput_drop"
+    assert report["retrieved_citations"]
+    refs=report["proposal"]["evidence_refs"]
+    assert any(ref.startswith("ANOMALY:") for ref in refs)
+    assert any(ref.startswith("RAG:") for ref in refs)
+    assert report["change_selection_boundary"]=="human_selected_not_model_recommended"
+    assert report["proposal"]["status"]=="approved"
+    assert report["simulation"]["real_network_execution"] is False
+    assert report["audit_chain_valid"] is True
+
+
+def test_cross_project_workflow_publishes_traceable_artifacts(tmp_path):
+    from end_to_end_workflow import run_integrated_demo
+    report=run_integrated_demo(tmp_path)
+    saved=json.loads((tmp_path/"integrated_evidence_workflow.json").read_text(encoding="utf-8"))
+    audit=json.loads((tmp_path/"integrated_audit_chain.json").read_text(encoding="utf-8"))
+    assert saved["proposal"]["evidence_digest"]==report["proposal"]["evidence_digest"]
+    assert len(audit)>=3
