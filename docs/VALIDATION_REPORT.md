@@ -1,0 +1,49 @@
+# Portfolio Validation Report
+
+## Verified result
+
+- Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
+- Workflow: [Telecom Portfolio Tests](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247045984)
+- Verified commit: f3f5ebbde36fad2bbe2b31be8391be1b1db75ae2
+- Runtime: Python 3.11
+- Project test suites: 13/13 passed
+- Automated tests: 48 passed
+- Container job: passed
+- Workflow jobs: 14/14 passed
+
+## Test counts by project
+
+| Project | Automated tests |
+|---|---:|
+| 01 RAN Intelligence | 4 |
+| 02 Network Fault Prediction | 1 |
+| 03 Traffic Forecasting | 2 |
+| 04 Predictive Maintenance | 1 |
+| 05 Energy Optimization | 1 |
+| 06 Network Anomaly Detection | 1 |
+| 07 QoS & Customer Experience | 1 |
+| 08 Telecom RAG Copilot | 3 |
+| 09 AI-Assisted Network Operations | 3 |
+| 10 Telecom Network Digital Twin | 4 |
+| 11 Integrated Network Assurance | 7 |
+| 12 Telecom Data Integration | 11 |
+| 13 Telecom Operations Intelligence API | 9 |
+| **Total** | **48** |
+
+## Container verification
+
+The workflow completed all of the following successfully:
+
+1. Validated the Docker Compose configuration.
+2. Built the Project 13 Docker image from the repository root.
+3. Started the container as a non-root user with a read-only root filesystem, temporary writable /tmp, all Linux capabilities dropped, and no-new-privileges.
+4. Verified the public health endpoint.
+5. Verified authenticated access to the assurance summary using a viewer role.
+6. Verified authenticated Power BI CSV export using an analyst role.
+7. Collected container logs and removed the smoke-test container.
+
+The smoke test used synthetic sample feeds and CI-only credentials. No live operator systems or production data were accessed.
+
+## Scope and limitations
+
+This report proves that the documented tests and container smoke checks passed at the referenced commit. It does not prove carrier-grade accuracy, live vendor-counter compatibility, production security certification, operational availability, business savings, or deployment into an operator environment. The API is read-only and has no network-control endpoints. Production adoption still requires authorized data, source-specific adapters and identifier reconciliation, enterprise identity, managed secrets, TLS ingress, rate limiting, monitoring, operational ownership, and domain-owner approval of scoring thresholds.
