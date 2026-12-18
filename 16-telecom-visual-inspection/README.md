@@ -1,6 +1,6 @@
 # 16 — Telecom Site & Equipment Visual Inspection
 
-**Status: implementation branch; PyTorch CPU CI validation pending.**
+**Status: validated prototype — 7/7 automated tests passed in CI.**
 
 A telecom-domain adaptation of the image-classification pipeline from [Mohammad Jasim Uddin's medical-image-classification-pytorch](https://github.com/mohammad-jasim-uddin/medical-image-classification-pytorch). The upstream MIT-licensed project demonstrates a PyTorch CNN, synthetic image data, training/validation, inference, FastAPI, Streamlit, Docker and tests. This project retains the reusable engineering pattern while replacing clinical labels with telecom surface-pattern classes.
 

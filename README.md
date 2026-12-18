@@ -25,9 +25,9 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, strict RBAC configuration, request-ID validation, CSV formula-injection controls, Power BI exports, Docker packaging | Validated prototype |
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/  16-telecom-visual-inspection/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | Site/cell-isolated daily KPM forecasting, weekly baseline, Pydantic-validated advisory-only policy candidates | Validated prototype |
-| 16 | [Telecom Site & Equipment Visual Inspection](16-telecom-visual-inspection/) | PyTorch CNN, synthetic visual patterns, training/evaluation, inference, FastAPI and Streamlit | Integration branch; CI pending |
+| 16 | [Telecom Site & Equipment Visual Inspection](16-telecom-visual-inspection/) | PyTorch CNN, synthetic visual patterns, training/evaluation, inference, FastAPI and Streamlit | Validated prototype |
 
-**Latest verified baseline:** 15 project suites, 156 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. Project 16 is a new integration-branch addition and is not included in that baseline until its PyTorch CI run passes. See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50352172820).
+**Latest verified baseline:** 16 project suites, 163 automated tests, and 17 successful workflow jobs, including the restricted Project 13 Docker runtime smoke test. Project 16's dedicated PyTorch CPU suite passed 7/7 tests in [CI run 116](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040). See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -55,7 +55,7 @@ Python, pandas, NumPy, scikit-learn, FastAPI, Pydantic, pytest, GitHub Actions, 
 
 ## Technology roadmap
 
-PostgreSQL, DuckDB, XGBoost/LightGBM, PyTorch, TensorFlow, Spark, Kafka, MLflow, Qdrant, Grafana, and Kubernetes are candidate technologies for future extensions; their appearance here is not a claim that they are currently implemented across the portfolio.
+PostgreSQL, DuckDB, XGBoost/LightGBM, TensorFlow, Spark, Kafka, MLflow, Qdrant, Grafana, and Kubernetes are candidate technologies for future extensions; their appearance here is not a claim that they are currently implemented across the portfolio.
 
 ## Engineering and data safeguards
 
@@ -87,7 +87,7 @@ Each project README contains its run and test commands. The GitHub Actions workf
 04-predictive-maintenance/       09-autonomous-network-operations/
 05-energy-optimization/          10-telecom-digital-twin/
 11-integrated-network-assurance/  12-telecom-data-integration/  13-telecom-platform/
-14-telecom-inventory-analytics/
+14-telecom-inventory-analytics/  16-telecom-visual-inspection/
 datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 \`\`\`

@@ -17,11 +17,11 @@
 | 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | 20 tests passed; strict fail-closed credential parsing; request-ID validation; CSV formula-injection mitigation; Docker smoke passed |
 | 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
 | 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Passed | 12 tests passed; composite site/cell time-series isolation; daily cadence enforcement; Pydantic-validated advisory contract; chronological Ridge vs weekly seasonal-naive holdout; no live RIC integration |
-| 16 Telecom Site & Equipment Visual Inspection | PyTorch CNN adaptation; synthetic telecom visual-pattern dataset; inference API and UI | CI pending on integration branch | Adapted from an MIT-licensed upstream CNN pipeline with attribution. Synthetic classes only; no real telecom imagery or field defect validation. Human review required. |
+| 16 Telecom Site & Equipment Visual Inspection | PyTorch CNN adaptation; synthetic telecom visual-pattern dataset; inference API and UI | Passed | Seven tests passed in CI with CPU PyTorch; deterministic synthetic classes, training/evaluation, model persistence, inference preprocessing and invalid-image rejection. No real telecom imagery or field defect validation. Human review required. |
 
 ## Validation evidence
 
-The latest verified GitHub Actions run [50352172820](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50352172820) passed all 15 project suites, 156 automated tests, and all 16 workflow jobs, including the restricted Docker runtime smoke test. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
+The latest verified GitHub Actions run [50380391040](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040) passed all 16 project suites, 163 automated tests, and all 17 workflow jobs. Project 16's CPU PyTorch tests passed 7/7. The Project 13 restricted Docker runtime smoke test also passed. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
 
 ## Status definitions
 
@@ -31,7 +31,7 @@ The latest verified GitHub Actions run [50352172820](https://github.com/DJM2050/
 
 Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not establish carrier-grade model performance, business savings, or production readiness. Update statuses only with reproducible evidence.
 
-Project 16 is not included in the latest verified baseline above until its dedicated PyTorch CPU workflow completes successfully.
+Project 16 is included in the latest verified baseline. Its Dockerfile is included as a deployment path but has not yet had a dedicated container smoke test; the existing container smoke test validates Project 13.
 
 ## External portfolio review
 
