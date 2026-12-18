@@ -60,7 +60,7 @@ def load_source(path: str | Path, source: str) -> pd.DataFrame:
         frame[col] = pd.to_numeric(frame[col], errors="raise")
     if source == "ran":
         for col in ["availability_pct", "accessibility_pct", "retainability_pct", "prb_utilization_pct"]:
-            if not frame[col].between(0, 100).all():
+            if not frame[col].dropna().between(0, 100).all():
                 raise ValueError(f"{source}.{col} must be between 0 and 100")
     if source == "transport":
         if (frame[["latency_ms", "packet_loss_pct"]] < 0).any().any():
