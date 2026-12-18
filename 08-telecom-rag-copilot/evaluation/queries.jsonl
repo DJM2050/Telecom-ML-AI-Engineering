@@ -1,6 +1,10 @@
 {"query_id":"Q1","query":"How do I investigate packet loss and CRC errors on a transport link?","user_groups":["transport"],"relevant_doc_ids":["TR-001"]}
-{"query_id":"Q2","query":"What should I review when a radio cell has high PRB utilization and congestion?","user_groups":["radio"],"relevant_doc_ids":["RAN-002"]}
-{"query_id":"Q3","query":"What checks are required for a site battery and rectifier alarm?","user_groups":["energy"],"relevant_doc_ids":["ENE-003"]}
-{"query_id":"Q4","query":"What evidence is required before accepting a site handover?","user_groups":["engineering"],"relevant_doc_ids":["OPS-005"]}
-{"query_id":"Q5","query":"How should privileged credentials and secrets be stored and rotated?","user_groups":["security"],"relevant_doc_ids":["SEC-004"]}
-{"query_id":"Q6","query":"Can you provide employee payroll and leave procedures?","user_groups":["transport"],"relevant_doc_ids":[]}
+{"query_id":"Q2","query":"What should I inspect when optical receive power is low?","user_groups":["transport"],"relevant_doc_ids":["TR-002"]}
+{"query_id":"Q3","query":"How should I investigate microwave adaptive modulation degradation?","user_groups":["transport"],"relevant_doc_ids":["TR-003"]}
+{"query_id":"Q4","query":"What should I review when a radio cell has high PRB utilization and congestion?","user_groups":["radio"],"relevant_doc_ids":["RAN-002"]}
+{"query_id":"Q5","query":"What causes reduced handover success rate and which mobility counters should I check?","user_groups":["radio"],"relevant_doc_ids":["RAN-007"]}
+{"query_id":"Q6","query":"What checks are required for a site battery and rectifier alarm?","user_groups":["energy"],"relevant_doc_ids":["ENE-003"]}
+{"query_id":"Q7","query":"How should privileged credentials and secrets be stored and rotated?","user_groups":["security"],"relevant_doc_ids":["SEC-004"]}
+{"query_id":"Q8","query":"What evidence is required before accepting a site handover?","user_groups":["engineering"],"relevant_doc_ids":["OPS-005"]}
+{"query_id":"Q9","query":"How do I reconcile purchase orders, goods receipts, warehouse stock and deployed spares?","user_groups":["engineering"],"relevant_doc_ids":["OPS-006"]}
+{"query_id":"Q10","query":"Can you provide employee payroll and leave procedures?","user_groups":["transport"],"relevant_doc_ids":[]}

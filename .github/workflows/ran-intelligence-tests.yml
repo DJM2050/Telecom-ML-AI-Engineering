@@ -97,6 +97,18 @@ jobs:
           path: 06-network-anomaly-detection/reports/ci/
           if-no-files-found: error
           retention-days: 30
+      - name: Generate Project 08 retrieval evaluation
+        if: matrix.project == '08-telecom-rag-copilot'
+        working-directory: 08-telecom-rag-copilot
+        run: python evaluate_retrieval.py --output-dir reports/ci
+      - name: Upload Project 08 retrieval evidence
+        if: matrix.project == '08-telecom-rag-copilot'
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-08-rag-evaluation-${{ github.sha }}
+          path: 08-telecom-rag-copilot/reports/ci/
+          if-no-files-found: error
+          retention-days: 30
 
   container-smoke:
     name: Container build and runtime smoke test
