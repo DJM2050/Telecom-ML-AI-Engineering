@@ -12,6 +12,7 @@ def test_forecast_pipeline_uses_chronological_holdout():
     assert result["mae"] >= 0 and result["rmse"] >= 0
     assert len(result["predictions"]) > 0
     assert result["train_rows"] + result["test_rows"] == len(features)
+    assert result["data_classification"] == "synthetic demonstration data"
     assert "one-step-ahead" in result["evaluation_mode"]
 
 

@@ -10,6 +10,7 @@ def test_energy_baseline_runs_and_reports_error():
     assert result["measured_mean_kwh"] > 0
     assert result["predicted_mean_kwh"] > 0
     assert result["train_rows"] + result["test_rows"] == len(frame)
+    assert result["data_classification"] == "synthetic demonstration data"
     assert "random holdout" in result["evaluation_mode"]
 
 

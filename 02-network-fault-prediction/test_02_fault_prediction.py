@@ -11,6 +11,7 @@ def test_fault_pipeline_is_reproducible_and_trains():
     assert "1" in result["report"]
     assert set(result["feature_importance"]) == set(a.columns[:-1])
     assert result["train_rows"] + result["test_rows"] == len(a)
+    assert result["data_classification"] == "synthetic demonstration data"
 
 
 def test_generator_rejects_too_small_sample():

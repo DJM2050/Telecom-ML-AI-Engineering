@@ -179,6 +179,22 @@ def purged_temporal_split(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
     return train, validation, test, metadata
 
 
+def validate_download_manifest(manifest_path: str | Path, input_path: str | Path, revision: str) -> dict:
+    """Bind a benchmark input to the exact dataset revision and download manifest."""
+    with Path(manifest_path).open("r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    if manifest.get("dataset") != DATASET_ID:
+        raise ValueError("Download manifest dataset does not match TelecomTS")
+    if validate_hub_revision(manifest.get("dataset_revision", "")) != validate_hub_revision(revision):
+        raise ValueError("Download manifest revision does not match --dataset-revision")
+    input_file = Path(input_path)
+    if manifest.get("combined_file_bytes") != input_file.stat().st_size:
+        raise ValueError("Download manifest byte size does not match benchmark input")
+    if manifest.get("combined_file_sha256") != sha256_file(input_file):
+        raise ValueError("Download manifest SHA-256 does not match benchmark input")
+    return manifest
+
+
 def _feature_matrices(train_normal: pd.DataFrame, validation: pd.DataFrame, test: pd.DataFrame):
     names = sorted(set(train_normal.columns) | set(validation.columns) | set(test.columns))
     names = [name for name in names if "__" in name]
@@ -286,6 +302,7 @@ def main():
     parser.add_argument("--target-fpr", type=float, default=.01)
     parser.add_argument("--dataset-revision", required=True,
                         help="Full immutable 40-character Hugging Face dataset commit SHA")
+    parser.add_argument("--download-manifest", help="Optional manifest from download_telecomts.py; verifies revision and exact input bytes")
     args = parser.parse_args()
     try:
         revision = validate_hub_revision(args.dataset_revision)
@@ -293,10 +310,12 @@ def main():
         parser.error(str(exc))
     input_path = Path(args.input)
     frame = load_telecomts_jsonl(input_path)
+    download_manifest = validate_download_manifest(args.download_manifest, input_path, revision) if args.download_manifest else None
     summary, predictions = run_telecomts_benchmark(frame, args.target_fpr)
     summary["dataset_revision"] = revision
     summary["input_file_sha256"] = sha256_file(input_path)
     summary["input_file_bytes"] = input_path.stat().st_size
+    summary["download_manifest_verified"] = download_manifest is not None
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     (output / "benchmark_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

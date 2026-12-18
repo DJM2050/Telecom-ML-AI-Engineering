@@ -9,6 +9,7 @@ def test_qos_model_evaluates_aggregated_indicators():
     assert 0 <= result["roc_auc"] <= 1
     assert 0 <= result["average_precision"] <= 1
     assert result["train_rows"] + result["test_rows"] == len(frame)
+    assert result["data_classification"] == "synthetic demonstration data"
 
 
 def test_generator_rejects_small_dataset():

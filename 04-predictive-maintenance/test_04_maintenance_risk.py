@@ -10,6 +10,7 @@ def test_maintenance_model_returns_valid_metrics():
     assert 0 <= result["average_precision"] <= 1
     assert len(result["model"].feature_importances_) == 5
     assert result["train_rows"] + result["test_rows"] == len(frame)
+    assert result["data_classification"] == "synthetic demonstration data"
 
 
 def test_generator_rejects_small_dataset():

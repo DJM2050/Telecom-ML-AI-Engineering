@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,11 +34,12 @@ def combine_jsonl_files(source_files: list[Path], output_file: Path) -> dict:
     combined_hash = hashlib.sha256()
     combined_bytes = 0
     source_manifest = []
+    common_root = Path(os.path.commonpath([str(p.parent) for p in sources]))
     with output_file.open("wb") as output:
         for source in sources:
             source_hash, source_bytes = _hash_and_size(source)
             source_manifest.append({
-                "path": source.as_posix(), "bytes": source_bytes, "sha256": source_hash,
+                "path": source.relative_to(common_root).as_posix(), "bytes": source_bytes, "sha256": source_hash,
             })
             last_byte = None
             with source.open("rb") as handle:
@@ -46,7 +48,7 @@ def combine_jsonl_files(source_files: list[Path], output_file: Path) -> dict:
                     combined_hash.update(chunk)
                     combined_bytes += len(chunk)
                     last_byte = chunk[-1:]
-            if source_bytes and last_byte not in (b"\\n", b"\\r"):
+            if source_bytes and last_byte not in (b"\n", b"\r"):
                 output.write(b"\\n")
                 combined_hash.update(b"\\n")
                 combined_bytes += 1

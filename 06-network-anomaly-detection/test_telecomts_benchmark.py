@@ -7,7 +7,7 @@ import pytest
 
 from telecomts_benchmark import (
     convert_record, load_telecomts_jsonl, purged_temporal_split,
-    run_telecomts_benchmark, sha256_file, validate_hub_revision,
+    run_telecomts_benchmark, sha256_file, validate_hub_revision, validate_download_manifest,
 )
 
 
@@ -141,14 +141,15 @@ def test_revision_pinned_downloader_combines_sources_and_hashes_them(tmp_path):
     second = tmp_path / "anomalous" / "chunked.jsonl"
     first.parent.mkdir()
     second.parent.mkdir()
-    first.write_bytes(b'{"id":1}\\n')
+    first.write_bytes(b'{"id":1}\n')
     second.write_bytes(b'{"id":2}')
     output = tmp_path / "out" / "telecomts.jsonl"
     manifest = combine_jsonl_files([second, first], output)
-    assert output.read_bytes() == b'{"id":2}\\n{"id":1}\\n'
+    assert output.read_bytes() == b'{"id":2}\n{"id":1}\n'
     assert manifest["source_file_count"] == 2
+    assert [x["path"] for x in manifest["source_files"]] == ["anomalous/chunked.jsonl", "normal/chunked.jsonl"]
     assert manifest["combined_file_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
-    assert sum(item["bytes"] for item in manifest["source_files"]) == len(b'{"id":1}\\n{"id":2}')
+    assert sum(item["bytes"] for item in manifest["source_files"]) == len(b'{"id":1}\n{"id":2}')
 
 
 def test_revision_pinned_downloader_rejects_empty_snapshot(tmp_path):
@@ -156,3 +157,25 @@ def test_revision_pinned_downloader_rejects_empty_snapshot(tmp_path):
 
     with pytest.raises(ValueError, match="No chunked.jsonl"):
         combine_jsonl_files([], tmp_path / "empty.jsonl")
+
+
+
+def test_download_manifest_binds_revision_and_exact_input_hash(tmp_path):
+    import json
+
+    data = tmp_path / "telecomts.jsonl"
+    data.write_bytes(b'{"sample":true}\n')
+    manifest = {
+        "dataset": "AliMaatouk/TelecomTS",
+        "dataset_revision": "a" * 40,
+        "combined_file_sha256": hashlib.sha256(data.read_bytes()).hexdigest(),
+        "combined_file_bytes": data.stat().st_size,
+    }
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert validate_download_manifest(path, data, "a" * 40)["dataset"] == "AliMaatouk/TelecomTS"
+    with pytest.raises(ValueError, match="revision does not match"):
+        validate_download_manifest(path, data, "b" * 40)
+    data.write_bytes(b'changed')
+    with pytest.raises(ValueError, match="SHA-256"):
+        validate_download_manifest(path, data, "a" * 40)
