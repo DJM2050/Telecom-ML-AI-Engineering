@@ -90,3 +90,10 @@ The schemas are portfolio contracts, not normative O-RAN specifications. The mod
 Project 08 is a separate read-only retrieval service. Approved knowledge documents are validated, screened for prompt-injection patterns, and indexed for hybrid BM25 + TF-IDF retrieval. The caller's access groups are applied before constructing the scoring corpus. Draft, retired, future-effective, expired, and quarantined documents are excluded. Results expose source version, excerpt offsets, and source-text hash. The FastAPI endpoint uses bearer credentials mapped to document groups and logs metadata without recording raw queries or tokens.
 
 The current release is extractive and retrieval-only: no LLM generation, vector database, or network-control endpoint is present. A future semantic/generative layer must be independently evaluated and threat-modeled before integration.
+
+
+## Governed operations workflow and simulation (Project 09)
+
+Project 09 turns operational evidence references into a structured change proposal. It enforces an allowlisted action matrix, risk-tiered independent approvals, a requester/approver separation rule, an approved change window, rollback plan, evidence digest, and idempotency key. High-risk radio parameter proposals require two distinct administrator approvals. Every event is recorded in a SHA-256 hash chain.
+
+The current implementation is simulation-only. Read-only operations return mock data; approved changes produce a simulated result with `real_network_execution=false`. No OSS/NMS/RIC client, network socket, vendor adapter, or production change executor exists. A production integration would require signed approvals, enterprise IAM, persistent idempotency, immutable external audit storage, digital-twin validation, and formal operator change governance.

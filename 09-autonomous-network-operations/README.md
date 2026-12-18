@@ -44,7 +44,7 @@ python operations_guardrails.py --output-dir reports/latest
 python -m pytest -q
 ```
 
-The demo writes `workflow_demo.json` and `audit_chain.json`. CI executes the same workflow and publishes a 30-day evidence artifact.
+The demo writes `workflow_demo.json` and `audit_chain.json`. CI executes the same workflow and publishes a 30-day evidence artifact. [Download the latest governance simulation evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348/artifacts/17207830753).
 
 ## State model
 

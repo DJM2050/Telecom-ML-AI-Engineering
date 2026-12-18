@@ -5,7 +5,7 @@
 
 ## Executive assessment
 
-The portfolio already has a useful breadth advantage: fourteen connected, tested project modules spanning RAN analytics, forecasting, anomaly detection, RAG, operational guardrails, assurance, APIs, and inventory/site readiness. Its strongest differentiator is the integration path from source reconciliation through assurance and a read-only operations API.
+The portfolio already has a useful breadth advantage: fifteen connected, tested project modules spanning RAN analytics, forecasting, anomaly detection, RAG, operational guardrails, assurance, APIs, and inventory/site readiness. Its strongest differentiator is the integration path from source reconciliation through assurance and a read-only operations API.
 
 The most relevant external projects show where the next quality step lies. The opportunity is not to increase the project count indiscriminately. It is to move from a broad synthetic prototype collection toward a small number of evidence-rich, benchmarked, standards-aligned engineering systems.
 
@@ -15,7 +15,7 @@ This review is based on public repository descriptions and documentation. It is 
 
 | Reference | Relevant strengths | Lesson for this portfolio | Boundary |
 |---|---|---|---|
-| [GoogleCloudPlatform/ran-agent](https://github.com/GoogleCloudPlatform/ran-agent) | Multi-agent RAN analytics workflow; specialized agents for data retrieval, analysis, and ML | Introduce explicit agent/tool contracts and traceable task orchestration where they add operational value | BigQuery/Gemini-oriented example; do not imply compatibility with our current local CSV/API stack |
+| [GoogleCloudPlatform/ran-agent](https://github.com/GoogleCloudPlatform/ran-agent) | Multi-agent RAN analytics workflow; specialized agents for data retrieval, analysis, and ML | Introduce explicit agent/tool contracts and traceable task orchestration where they add operational value, but keep the execution boundary policy-enforced and simulation-first | BigQuery/Gemini-oriented example; do not imply compatibility with our current local CSV/API stack |
 | [nihal-tej/Telecom-RAG](https://github.com/nihal-tej/Telecom-RAG) | Hybrid dense/BM25 retrieval, reranking, KPI anomaly detection, LLM-assisted RCA, UI | Upgrade Project 08 from TF-IDF retrieval to evaluated hybrid retrieval, reranking, grounded RCA, and measurable abstention | Model and vector-store dependencies require evaluation, licensing review, and compute planning |
 | [obiedeh/ai-ran-kpi-forecasting](https://github.com/obiedeh/ai-ran-kpi-forecasting) | Non-RT RIC/rApp pattern, typed KPM-style input and A1 advisory output contracts, time-aware model comparison, reproducible evidence portal | Add a standards-inspired forecasting/advisory module with explicit contracts, temporal evaluation, reproducible artifacts, and human review | Its documented RIC integration boundary is advisory; do not claim live RIC deployment |
 | [ChimanSalavati/kac-telecom-anomaly-detection](https://github.com/ChimanSalavati/kac-telecom-anomaly-detection) | Public benchmark reproduction, multiple baselines, fixed seeds, ablations, data-availability documentation, research artefacts | Establish a public-data benchmark track with fixed splits/seeds, baseline comparisons, confidence intervals or repeated runs, and experiment manifests | Results are dataset-specific; production packet captures described by the project are not redistributed |
@@ -34,7 +34,7 @@ Additional useful references:
 | RAN forecasting | Project 03 is a baseline time-series forecast | KPM-style contracts, multiple baselines, advisory policy artefacts | **P0** |
 | Anomaly detection | Project 06 is a synthetic Isolation Forest prototype | Public datasets, model comparisons, ablations, operational alert budgets | **P0** |
 | Telecom RAG/RCA | Project 08 is TF-IDF with citations, access groups, and abstention | Hybrid retrieval, reranking, answer grounding, evaluated RCA | **P1** |
-| Agentic operations | Project 09 is a deny-by-default simulator with approval and audit | Specialized agents, typed tools, workflow traces, simulation-first control | **P1** |
+| Agentic operations | Project 09 is a deny-by-default state machine with independent approvals, risk tiers, idempotency, change-window enforcement, and hash-chained audit | Specialized agents, typed tools, workflow traces, simulation-first control | **P1** |
 | Integration and assurance | Projects 11–14 connect data feeds, assurance, API, inventory and site readiness | Strong portfolio-level integration already; improve source contracts and evidence | **P0** |
 | Research reproducibility | 62 automated tests and CI/container smoke checks | Public benchmark datasets, fixed seeds, model cards, experiment manifests, result artefacts | **P0** |
 | Presentation | Root README and project documentation | Published evidence portal, architecture diagrams, concise demo path, citations | **P1** |
@@ -61,11 +61,15 @@ The portfolio now includes leakage-safe chronological splits, normal-only traini
 
 Project 08 now has hybrid BM25 + TF-IDF retrieval, lexical reranking, pre-score access-group isolation, approval/effective-date filters, prompt-injection quarantine, source-hash citations, abstention, a bearer-authenticated FastAPI endpoint, and a curated retrieval evaluation set. It remains extractive and does not invoke an LLM. Next: add an independently evaluated semantic embedding retriever and, only after a threat model and generation evaluation, a grounded LLM answer layer.
 
-### 4. Strengthen integration contracts
+### 4. Integrate anomaly, retrieval, and governed operations evidence
+
+Project 09 now accepts evidence references and binds them to the proposal digest. The next step is a typed orchestration layer that consumes Project 06 alert IDs and Project 08 citation IDs, builds a reviewable change proposal, and passes it through Project 09 policy and approval controls. It must not infer that an anomaly or retrieved passage alone authorizes a network change.
+
+### 5. Strengthen integration contracts
 
 Add explicit canonical identifiers and vendor alias crosswalks with effective dates, provenance, and approval state. Add goods-receipt/transaction history only when the source data supports it. Preserve unresolved mappings as exceptions; never silently fuzzy-match inventory or financial records.
 
-### 5. Publish evidence, not adjectives
+### 6. Publish evidence, not adjectives
 
 For every model and service, publish:
 - Dataset provenance, license, schema, time coverage, and known limitations.
@@ -76,7 +80,7 @@ For every model and service, publish:
 
 ## Acceptance criteria for the next release
 
-- All existing 14 project suites remain green.
+- All 15 project suites remain green.
 - New modules have deterministic unit/integration tests and documented commands.
 - No temporal leakage; baseline metrics are reported beside model metrics.
 - Public dataset licenses and provenance are documented before data is committed.
