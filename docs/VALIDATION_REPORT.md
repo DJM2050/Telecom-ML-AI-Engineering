@@ -3,8 +3,8 @@
 ## Verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175)
-- Verified commit: fe07a1f84e8f1142d5a96beb1c5067486fd183cf
+- Workflow: [Telecom Portfolio Tests](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248783478)
+- Verified commit: 3d973d246df43d5dff2701d42a02cfba42ce359c
 - Runtime: Python 3.11
 - Project test suites: 14/14 passed
 - Automated tests: 62 passed
