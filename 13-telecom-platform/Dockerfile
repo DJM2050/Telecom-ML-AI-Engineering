@@ -1,0 +1,13 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /workspace
+COPY requirements.txt ./requirements.txt
+RUN python -m pip install --upgrade pip && pip install -r requirements.txt
+COPY 11-integrated-network-assurance ./11-integrated-network-assurance
+COPY 12-telecom-data-integration ./12-telecom-data-integration
+COPY 13-telecom-platform ./13-telecom-platform
+RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /workspace
+USER appuser
+WORKDIR /workspace/13-telecom-platform
+EXPOSE 8000
+CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000"]
