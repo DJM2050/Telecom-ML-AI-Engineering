@@ -14,13 +14,13 @@
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
 | 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Passed | Seven automated tests passed, including canonical CSV handoff |
 | 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Passed | Eleven automated tests passed, including sample-feed integration into Project 11 |
-| 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | Twelve API tests passed, including inventory routes and role-restricted exports; Docker smoke passed |
+| 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | 20 tests passed; strict fail-closed credential parsing; request-ID validation; CSV formula-injection mitigation; Docker smoke passed |
 | 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
 | 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Passed | Chronological Ridge vs seasonal-naive holdout; nine tests passed; no live RIC integration |
 
 ## Validation evidence
 
-The latest verified GitHub Actions run [50262050050](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262050050) passed all 15 project suites, 122 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
+The latest verified GitHub Actions run [50262966594](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594) passed all 15 project suites, 130 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
 
 ## Status definitions
 

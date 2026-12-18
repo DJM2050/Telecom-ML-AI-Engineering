@@ -22,11 +22,11 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; canonical Project 12 CSV handoff | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
-| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Validated prototype |
+| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, strict RBAC configuration, request-ID validation, CSV formula-injection controls, Power BI exports, Docker packaging | Validated prototype |
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Validated prototype |
 
-**Latest verified baseline:** 15 project suites, 122 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262050050).
+**Latest verified baseline:** 15 project suites, 130 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 

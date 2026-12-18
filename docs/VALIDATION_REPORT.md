@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 81](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262050050)
-- Verified commit: \`326e116d6a41535444b4438b05bb8e5a91b498b3\`
+- Workflow: [Telecom Portfolio Tests — run 83](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594)
+- Verified commit: \`a62cb4d0a5461fa0b1e6cb93e3fdf8ff91a31473\`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 122 passed
+- Automated tests: 130 passed
 - Container build and runtime smoke: passed
 - Workflow jobs: 16/16 passed
 
@@ -27,16 +27,16 @@
 | 10 Telecom Network Digital Twin | 4 |
 | 11 Integrated Network Assurance | 7 |
 | 12 Telecom Data Integration | 11 |
-| 13 Telecom Operations Intelligence API | 12 |
+| 13 Telecom Operations Intelligence API | 20 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 9 |
-| **Total** | **122** |
+| **Total** | **130** |
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262050050/artifacts/17210383191) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262050050/artifacts/17211186382) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
-- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262050050/artifacts/17209914586) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594/artifacts/17210099620) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594/artifacts/17210399010) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594/artifacts/17212110777) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -64,6 +64,12 @@ The 1.27 GB upstream dataset is not downloaded in CI or committed to this reposi
 ## Project 08 retrieval evaluation
 
 The expanded 28-query sample evaluation passed in the latest workflow: 25 answerable queries, three no-answer cases, recall@3 1.000, MRR 1.000, nDCG@3 1.000, answerable hit rate 1.000, abstention accuracy 1.000, hard-negative rank-1 rate 0.000, and zero unauthorized results. Precision@3 was 0.347 using a fixed denominator of three. These are deterministic results on a curated synthetic corpus and hand-authored labels, not independent telecom SME or operator validation. The system remains retrieval-only and does not invoke an LLM.
+
+## Project 13 API security validation
+
+The API's 20-test suite verifies public liveness, viewer/analyst/admin permissions, fail-closed handling of missing or malformed credential configuration, duplicate-token rejection, safe request-ID validation, audit-log secret exclusion, and spreadsheet formula-prefix sanitization in CSV output. The Docker smoke test independently confirms the read-only API, authenticated assurance and inventory endpoints, and Power BI exports.
+
+These controls improve the reference implementation but do not replace TLS ingress, a managed identity provider, short-lived credentials, rate limiting, gateway request-size controls, centralized immutable audit, or production security monitoring.
 
 ## Scope and limitations
 

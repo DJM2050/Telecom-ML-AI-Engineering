@@ -1,6 +1,6 @@
 # 13. Telecom Operations Intelligence API
 
-A read-only application layer connecting Project 12 source reconciliation, Project 11 assurance scoring, and Project 14 inventory analytics.
+A read-only application layer connecting Project 12 source reconciliation to Project 11 assurance scoring and Project 14 inventory analytics.
 
 ## Features
 - FastAPI service with public liveness and authenticated business endpoints.
@@ -48,45 +48,34 @@ API documentation: http://127.0.0.1:8000/docs
 | GET | /api/v1/powerbi/inventory-position.csv | analyst, admin |
 | GET | /api/v1/powerbi/site-readiness.csv | analyst, admin |
 
-Example:
-\`\`\`bash
-curl -H "Authorization: Bearer YOUR_VIEWER_TOKEN" http://127.0.0.1:8000/api/v1/assurance/priority-queue
-\`\`\`
-
 ## External CSV feeds
-
-By default the service loads the synthetic Project 12 and Project 14 sample feeds. To use authorized, sanitized extracts locally, set:
-
-- TELECOM_DATA_DIR to a directory containing ran.csv, transport.csv, energy.csv and operations.csv.
-- TELECOM_INVENTORY_DATA_DIR to a directory containing purchase_orders.csv, warehouse_stock.csv, site_deployment.csv and site_bom.csv.
-
-The required columns and validation rules are documented in the Project 12 and Project 14 READMEs. The service loads feeds at startup; restart it after replacing source files.
+By default the service loads synthetic Project 12 and Project 14 sample feeds. To use authorized, sanitized extracts locally, set \`TELECOM_DATA_DIR\` to a directory containing \`ran.csv\`, \`transport.csv\`, \`energy.csv\` and \`operations.csv\`; set \`TELECOM_INVENTORY_DATA_DIR\` to a directory containing \`purchase_orders.csv\`, \`warehouse_stock.csv\`, \`site_deployment.csv\` and \`site_bom.csv\`. The service loads feeds at startup; restart it after replacing source files.
 
 ## Docker
-Copy .env.example to .env and replace every API-key placeholder with unique secrets. For custom files, copy them into the ignored data and inventory-data folders, then set TELECOM_DATA_DIR=/data and TELECOM_INVENTORY_DATA_DIR=/inventory-data in .env. The compose file mounts both folders read-only. Then run:
+Copy \`.env.example\` to \`.env\` and replace every API-key placeholder with unique secrets. For custom files, copy them into the ignored data and inventory-data folders, then set \`TELECOM_DATA_DIR=/data\` and \`TELECOM_INVENTORY_DATA_DIR=/inventory-data\` in \`.env\`. The compose file mounts both folders read-only.
+
 \`\`\`bash
 docker compose -f compose.yaml up --build
 \`\`\`
-The service listens on port 8000. Never commit .env.
+
+The service listens on port 8000. Never commit \`.env\`.
 
 ## Security controls
-
-- The API key parser rejects the entire configuration if any entry is malformed, duplicated, oversized, or uses an unsupported role; this avoids partial configuration and duplicate-token role ambiguity.
+- The API key parser rejects the entire configuration if any entry is malformed, duplicated, oversized, or uses an unsupported role.
 - Caller-supplied request IDs must match a 1–64 character safe character set; invalid values are replaced with server-generated UUIDs.
 - CSV fields beginning with formula characters after whitespace/control-prefix normalization are prefixed as text before export.
 - Secrets and request bodies are excluded from application access logs.
 
-These are defense-in-depth controls, not a substitute for TLS, managed secrets, rate limiting, enterprise identity, network restrictions, and centralized security monitoring.
+See [SECURITY_MODEL.md](SECURITY_MODEL.md) for threat boundaries and remaining production controls.
 
 ## Container verification
-
 The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, inventory readiness and Power BI exports. See the [latest portfolio validation report](../docs/VALIDATION_REPORT.md).
 
 ## Tests
 \`\`\`bash
 python -m pytest -q
 \`\`\`
+The API suite contains 20 automated tests.
 
-## Security and operational boundaries
-
-This is a portfolio-grade reference implementation, not a production-secured carrier service. Use a managed secret store, TLS ingress, network restrictions, gateway rate limits, credential rotation/revocation, enterprise identity and scoped authorization before deployment. Logs omit credentials and payload bodies; protect log retention. The demo loads checked-in synthetic CSV feeds by default and can read authorized, sanitized CSV extracts from configured directories. It still has no live OSS/BSS, EMS/NMS, ERP, warehouse, ticketing or power-system API connector. All outputs are advisory; human review is required and the service cannot issue network commands.
+## Operational boundaries
+This is a portfolio-grade reference implementation, not a production-secured carrier service. Use a managed secret store, TLS ingress, network restrictions, gateway rate limits, credential rotation/revocation, enterprise identity and scoped authorization before deployment. The demo loads checked-in synthetic CSV feeds by default and can read authorized, sanitized CSV extracts from configured directories. It still has no live OSS/BSS, EMS/NMS, ERP, warehouse, ticketing or power-system API connector. All outputs are advisory; human review is required and the service cannot issue network commands.
