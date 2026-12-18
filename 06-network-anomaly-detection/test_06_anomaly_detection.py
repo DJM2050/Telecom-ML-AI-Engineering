@@ -60,3 +60,18 @@ def test_csv_adapter_supports_timestamp_and_label_aliases(tmp_path):
 def test_training_anomalies_are_rejected():
     f=make_synthetic_telemetry(1200); f.loc[5,"is_anomaly"]=1
     with pytest.raises(ValueError,match="normal samples only"): run_benchmark(f)
+
+
+def test_cli_runs_end_to_end_and_writes_benchmark_artifacts(tmp_path):
+    import json
+    import subprocess
+    import sys
+    result = subprocess.run(
+        [sys.executable, "anomaly_detection.py", "--output-dir", str(tmp_path)],
+        check=True, capture_output=True, text=True,
+    )
+    summary = json.loads((tmp_path / "benchmark_summary.json").read_text(encoding="utf-8"))
+    assert summary["methodology"]["test_usage"] == "final evaluation only"
+    assert (tmp_path / "test_predictions.csv").exists()
+    assert (tmp_path / "synthetic_telemetry.csv").exists()
+    assert '"models"' in result.stdout
