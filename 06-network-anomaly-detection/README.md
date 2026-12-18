@@ -29,10 +29,10 @@ See [TELECOMTS_BENCHMARK.md](TELECOMTS_BENCHMARK.md) for dataset provenance, lic
 ```bash
 python -m pip install huggingface_hub
 python download_telecomts.py --dataset-revision <40-character-commit-sha> --output-dir data/telecomts
-python telecomts_benchmark.py --input data/telecomts/telecomts.jsonl --dataset-revision <same-40-character-commit-sha> --download-manifest data/telecomts/download_manifest.json --output-dir reports/telecomts
+python telecomts_benchmark.py --input data/telecomts/telecomts.jsonl --dataset-revision <same-40-character-commit-sha> --download-manifest data/telecomts/download_manifest.json --output-dir reports/telecomts --seeds 53,101,202,303,404
 ```
 
-The immutable Hub revision is mandatory. The downloader records each source file's SHA-256 and byte size, then records the combined input file's SHA-256 and byte size. The manifest and benchmark summary must carry the same revision. The upstream dataset is not stored in this repository.
+The immutable Hub revision is mandatory. By default, five deterministic source-group holdout seeds are evaluated; use at least two unique seeds for a repeated-split sensitivity analysis. The downloader records each source file's SHA-256 and byte size, then records the combined input file's SHA-256 and byte size. The manifest and benchmark summary must carry the same revision. The upstream dataset is not stored in this repository.
 
 ## Public benchmark result
 

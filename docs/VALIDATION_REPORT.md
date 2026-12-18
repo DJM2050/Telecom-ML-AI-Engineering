@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 112](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50351511512)
-- Verified commit: `18e9bcc17d7e2829475af02f05cd63e0889ef6d1`
+- Workflow: [Telecom Portfolio Tests — run 114](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50352172820)
+- Verified commit: `4ac77639ea3fd4035d8be4fef1c5d993ccf84be5`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 154 passed
+- Automated tests: 156 passed
 - Workflow jobs: 16/16 passed
 - Container build and restricted runtime smoke: passed
 
@@ -20,7 +20,7 @@
 | 03 Traffic Forecasting | 5 |
 | 04 Predictive Maintenance | 4 |
 | 05 Energy Optimization | 4 |
-| 06 Network KPI Anomaly Detection | 26 |
+| 06 Network KPI Anomaly Detection | 28 |
 | 07 QoS & Customer Experience | 4 |
 | 08 Telecom RAG Copilot | 18 |
 | 09 Governed Telecom Operations Workflow | 20 |
@@ -30,7 +30,7 @@
 | 13 Telecom Operations Intelligence API | 20 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 12 |
-| **Total** | **154** |
+| **Total** | **156** |
 
 ## Reproducible evidence artifacts
 
