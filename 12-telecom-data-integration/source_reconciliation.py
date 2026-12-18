@@ -42,7 +42,10 @@ def load_source(path: str | Path, source: str) -> pd.DataFrame:
     frame = frame[required].copy()
     if frame[KEYS].isna().any().any():
         raise ValueError(f"{source} feed contains null join keys")
-    frame["date"] = pd.to_datetime(frame["date"], errors="raise").dt.strftime("%Y-%m-%d")
+    parsed_dates = pd.to_datetime(frame["date"], errors="coerce")
+    if parsed_dates.isna().any():
+        raise ValueError(f"{source} feed contains invalid or missing dates")
+    frame["date"] = parsed_dates.dt.strftime("%Y-%m-%d")
     frame["site_id"] = frame["site_id"].astype(str).str.strip()
     if (frame["site_id"] == "").any():
         raise ValueError(f"{source} feed contains blank site_id")
@@ -50,6 +53,10 @@ def load_source(path: str | Path, source: str) -> pd.DataFrame:
         duplicates = frame.loc[frame.duplicated(KEYS, keep=False), KEYS].to_dict("records")
         raise ValueError(f"{source} feed has duplicate site/day keys: {duplicates[:5]}")
     for col in SOURCES[source]["columns"]:
+        if col == "region":
+            if frame[col].isna().any() or (frame[col].astype(str).str.strip() == "").any():
+                raise ValueError("ran feed contains blank region values")
+            continue
         frame[col] = pd.to_numeric(frame[col], errors="raise")
     if source == "ran":
         for col in ["availability_pct", "accessibility_pct", "retainability_pct", "prb_utilization_pct"]:
