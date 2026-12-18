@@ -287,9 +287,9 @@ def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: 
         "models": results,
         "interpretation": [
             "Window-level evaluation; event recall and detection delay are not reported because stable event/session IDs are absent from the documented schema.",
-            "Global chronological holdout with boundary-crossing windows purged; not a site/session group holdout.",
+            "Deterministic stratified source-file scenario-group holdout; no source group appears in more than one partition.",
             "The dataset includes synthetic anomaly scenarios and a reported over-the-air jamming anomaly; metrics must not be described as carrier-wide or operator production performance.",
-            "The dataset's single published split is not treated as a predefined train/test split; this adapter creates its own time-ordered holdout.",
+            "The dataset's single published split is not treated as a predefined train/test split; this adapter creates a reproducible source-group holdout.",
         ],
     }
     return summary, predictions

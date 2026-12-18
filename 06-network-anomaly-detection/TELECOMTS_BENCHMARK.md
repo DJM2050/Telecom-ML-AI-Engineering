@@ -34,7 +34,7 @@ The downloaded snapshot remains in the Hugging Face cache. The dataset itself an
 Run the benchmark:
 
 ```bash
-python telecomts_benchmark.py --input data/telecomts/telecomts.jsonl --dataset-revision <same-40-character-commit-sha> --output-dir reports/telecomts
+python telecomts_benchmark.py --input data/telecomts/telecomts.jsonl --dataset-revision <same-40-character-commit-sha> --download-manifest data/telecomts/download_manifest.json --output-dir reports/telecomts
 ```
 
 The benchmark records the revision, combined input SHA-256 and byte size. Confirm that the revision in the download manifest matches the CLI argument before publishing results.
