@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DJM2050/Telecom-ML-AI-Engineering/blob/main/15-ai-ran-kpi-forecasting-rapp/schemas/kpm_input_v1.json",
+  "title": "Portfolio KPM-style RAN telemetry input",
+  "description": "A versioned portfolio contract inspired by common RAN KPI telemetry concepts; not a normative O-RAN or 3GPP schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "site_id", "cell_id", "timestamp", "prb_utilization_pct", "dl_throughput_mbps", "active_ues", "availability_pct"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "site_id": {"type": "string", "minLength": 1},
+    "cell_id": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "prb_utilization_pct": {"type": "number", "minimum": 0, "maximum": 100},
+    "dl_throughput_mbps": {"type": "number", "minimum": 0},
+    "active_ues": {"type": "integer", "minimum": 0},
+    "availability_pct": {"type": "number", "minimum": 0, "maximum": 100}
+  }
+}
