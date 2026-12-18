@@ -42,6 +42,7 @@ on:
       - "14-telecom-inventory-analytics/**"
       - "15-ai-ran-kpi-forecasting-rapp/**"
       - "16-telecom-visual-inspection/**"
+      - "17-tower-antenna-inspection/**"
       - "requirements.txt"
       - "README.md"
       - "docs/**"
