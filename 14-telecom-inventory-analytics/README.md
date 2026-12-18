@@ -46,4 +46,4 @@ This is a batch CSV prototype, not a Nokia/other-vendor API integration or ERP/w
 
 ## API and Power BI integration
 
-Project 13 exposes the reconciled item position at /api/v1/inventory/reconciliation and site BOM readiness at /api/v1/inventory/site-readiness. Analyst and admin roles can export /api/v1/powerbi/inventory-position.csv and /api/v1/powerbi/site-readiness.csv. The API reads the same four input contracts described above; it does not mutate procurement, stock or network systems.
+Project 13 exposes the reconciled item position at /api/v1/inventory/reconciliation and site BOM readiness at /api/v1/inventory/site-readiness. Analyst and admin roles can export /api/v1/powerbi/inventory-position.csv and /api/v1/powerbi/site-readiness.csv. The API reads the same four input contracts described above; it does not mutate procurement, stock or network systems. The combined 14-project test and container pipeline passed in [workflow run 50248407175](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175).
