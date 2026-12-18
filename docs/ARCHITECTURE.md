@@ -40,7 +40,7 @@ Alarm/ticket data┘                                              |
                                                     Engineer review / audit
 ```
 
-The current implementation generates a single synthetic dataset with these domains represented as columns. It does not yet ingest outputs from Projects 01-10 or connect to OSS/BSS, vendor EMS/NMS, ticketing, inventory, or power systems. Those integrations require explicit source adapters, reconciled identifiers, timestamp alignment, vendor-specific metric dictionaries, and authorized data.
+Project 11 can score both its own deterministic synthetic dataset and the canonical site/day output produced by Project 12. Project 12 currently ingests CSV extracts only; it does not yet connect to OSS/BSS, vendor EMS/NMS, ticketing, inventory, or power systems. Those integrations require explicit source adapters, reconciled identifiers, timestamp alignment, vendor-specific metric dictionaries, and authorized data.
 
 The composite score is an explainable screening heuristic with illustrative weights (RAN 40%, transport 25%, operations 25%, energy 10%). Thresholds and weights must be approved by domain owners before any operational pilot. The queue is advisory and has no execution path to the network.
 
@@ -66,3 +66,8 @@ Operations CSV ───┘             |
 ```
 
 The current adapter accepts CSV extracts only. It does not yet implement vendor APIs, streaming ingestion, source-specific site-ID crosswalks, timestamp-window alignment, schema registry, or scheduling. Project 12 deliberately preserves missing measurements and reports source coverage; downstream scoring must not interpret absent values as healthy measurements.
+
+
+## Read-only application service (Project 13)
+
+Project 13 exposes Project 12 reconciliation quality and Project 11 site-priority outputs through FastAPI. It includes environment-configured bearer credentials, coarse role checks, request metadata logging, and a Power BI-compatible CSV export. The API has no write endpoints or network-control capability. Docker packaging uses a non-root user, read-only container filesystem, dropped Linux capabilities, and no-new-privileges. This is a portfolio reference service, not a production carrier security boundary; TLS ingress, managed secrets, rate limiting, enterprise identity, and operational monitoring remain deployment requirements.
