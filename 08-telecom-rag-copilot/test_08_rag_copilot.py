@@ -67,7 +67,7 @@ def test_jsonl_knowledge_base_loader(tmp_path):
     assert docs[0].doc_id=="A"
 
 
-def test_retrieval_evaluation_reports_recall_mrr_and_abstention():
+def test_retrieval_evaluation_reports_ranking_and_abstention_metrics():
     kb=TelecomKnowledgeBase([
         Document("T","Transport packet loss","Check packet loss and interface counters.","transport"),
         Document("R","RAN congestion","Review PRB utilization and cell load.","radio")])
@@ -77,7 +77,25 @@ def test_retrieval_evaluation_reports_recall_mrr_and_abstention():
     result=evaluate_retrieval(kb,cases,k=3)
     assert result["recall_at_k"]==1.0
     assert result["mean_reciprocal_rank"]==1.0
+    assert result["ndcg_at_k"]==1.0
     assert result["abstention_accuracy"]==1.0
+    assert result["unauthorized_result_count"]==0
+
+
+def test_evaluation_rejects_relevant_document_outside_user_acl():
+    kb=TelecomKnowledgeBase([
+        Document("T","Transport runbook","Check packet loss and interface counters.","transport"),
+        Document("H","HR policy","Payroll and leave requests are handled by HR.","hr")])
+    cases=[{"query_id":"acl","query":"payroll leave","user_groups":["transport"],"relevant_doc_ids":["H"]}]
+    with pytest.raises(ValueError,match="not accessible"):
+        evaluate_retrieval(kb,cases)
+
+
+def test_evaluation_rejects_unknown_relevance_ids():
+    kb=TelecomKnowledgeBase([Document("T","Transport runbook","Check packet loss counters.","transport")])
+    cases=[{"query_id":"unknown","query":"packet loss","user_groups":["transport"],"relevant_doc_ids":["MISSING"]}]
+    with pytest.raises(ValueError,match="unknown document IDs"):
+        evaluate_retrieval(kb,cases)
 
 
 def test_api_health_authentication_and_group_scoping():
@@ -126,9 +144,24 @@ def test_stopwords_cannot_create_false_positive_retrieval():
         kb.retrieve("and the or",{"transport"})
 
 
+def test_sample_evaluation_has_acl_hard_negative_and_abstention_metrics():
+    base=Path(__file__).parent
+    kb=TelecomKnowledgeBase(load_documents(base/"knowledge_base/sample_runbooks.jsonl"))
+    cases=load_cases(base/"evaluation/queries.jsonl")
+    result=evaluate_retrieval(kb,cases,k=3)
+    assert result["query_count"]==28
+    assert result["answerable_query_count"]==25
+    assert result["no_answer_case_count"]==3
+    assert result["abstention_accuracy"]==1.0
+    assert result["unauthorized_result_count"]==0
+    assert result["hard_negative_query_count"]>0
+    assert 0 <= result["ndcg_at_k"] <= 1
+
+
 def test_sample_evaluation_abstains_for_no_answer_case():
     base=Path(__file__).parent
     kb=TelecomKnowledgeBase(load_documents(base/"knowledge_base/sample_runbooks.jsonl"))
     cases=load_cases(base/"evaluation/queries.jsonl")
     result=evaluate_retrieval(kb,cases,k=3)
-    assert result["abstention_accuracy"]==1.0
+    no_answer=[row for row in result["cases"] if row["query_id"] in {"Q10","Q21","Q22"}]
+    assert len(no_answer)==3 and all(row["abstained"] for row in no_answer)

@@ -1,10 +1,28 @@
-{"query_id":"Q1","query":"How do I investigate packet loss and CRC errors on a transport link?","user_groups":["transport"],"relevant_doc_ids":["TR-001"]}
-{"query_id":"Q2","query":"What should I inspect when optical receive power is low?","user_groups":["transport"],"relevant_doc_ids":["TR-002"]}
-{"query_id":"Q3","query":"How should I investigate microwave adaptive modulation degradation?","user_groups":["transport"],"relevant_doc_ids":["TR-003"]}
-{"query_id":"Q4","query":"What should I review when a radio cell has high PRB utilization and congestion?","user_groups":["radio"],"relevant_doc_ids":["RAN-002"]}
-{"query_id":"Q5","query":"What causes reduced handover success rate and which mobility counters should I check?","user_groups":["radio"],"relevant_doc_ids":["RAN-007"]}
-{"query_id":"Q6","query":"What checks are required for a site battery and rectifier alarm?","user_groups":["energy"],"relevant_doc_ids":["ENE-003"]}
-{"query_id":"Q7","query":"How should privileged credentials and secrets be stored and rotated?","user_groups":["security"],"relevant_doc_ids":["SEC-004"]}
-{"query_id":"Q8","query":"What evidence is required before accepting a site handover?","user_groups":["engineering"],"relevant_doc_ids":["OPS-005"]}
-{"query_id":"Q9","query":"How do I reconcile purchase orders, goods receipts, warehouse stock and deployed spares?","user_groups":["engineering"],"relevant_doc_ids":["OPS-006"]}
+{"query_id":"Q01","query":"How do I investigate packet loss and CRC errors on a transport link?","user_groups":["transport"],"relevant_doc_ids":["TR-001"],"hard_negative_doc_ids":["TR-002","TR-003"]}
+{"query_id":"Q02","query":"What should I inspect when optical receive power is low on a fiber link?","user_groups":["transport"],"relevant_doc_ids":["TR-002"],"hard_negative_doc_ids":["TR-001","TR-003"]}
+{"query_id":"Q03","query":"How should I investigate microwave adaptive modulation and path degradation?","user_groups":["transport"],"relevant_doc_ids":["TR-003"],"hard_negative_doc_ids":["TR-002","TR-001"]}
+{"query_id":"Q04","query":"What should I review when a radio cell has high PRB utilization and congestion?","user_groups":["radio"],"relevant_doc_ids":["RAN-002"],"hard_negative_doc_ids":["RAN-007","RAN-008"]}
+{"query_id":"Q05","query":"What causes reduced handover success rate and which mobility counters should I check?","user_groups":["radio"],"relevant_doc_ids":["RAN-007"],"hard_negative_doc_ids":["RAN-002","RAN-008"]}
+{"query_id":"Q06","query":"What checks are required for a site battery and rectifier alarm?","user_groups":["energy"],"relevant_doc_ids":["ENE-003"],"hard_negative_doc_ids":["ENE-007"]}
+{"query_id":"Q07","query":"How should privileged credentials and secrets be stored and rotated?","user_groups":["security"],"relevant_doc_ids":["SEC-004"],"hard_negative_doc_ids":["SEC-007"]}
+{"query_id":"Q08","query":"What evidence is required before accepting a site handover?","user_groups":["engineering"],"relevant_doc_ids":["OPS-005"],"hard_negative_doc_ids":["OPS-006"]}
+{"query_id":"Q09","query":"How do I reconcile purchase orders, goods receipts, warehouse stock and deployed spares?","user_groups":["engineering"],"relevant_doc_ids":["OPS-006"],"hard_negative_doc_ids":["OPS-005"]}
 {"query_id":"Q10","query":"Can you provide employee payroll and leave procedures?","user_groups":["transport"],"relevant_doc_ids":[]}
+{"query_id":"Q11","query":"How do I investigate high downlink and uplink BLER, SINR, CQI and MCS degradation?","user_groups":["radio"],"relevant_doc_ids":["RAN-008"],"hard_negative_doc_ids":["RAN-002","RAN-007"]}
+{"query_id":"Q12","query":"What is the procedure for a generator fail-to-start alarm?","user_groups":["energy"],"relevant_doc_ids":["ENE-007"],"hard_negative_doc_ids":["ENE-003"]}
+{"query_id":"Q13","query":"What should I do with a suspected phishing email or suspicious attachment?","user_groups":["security"],"relevant_doc_ids":["SEC-007"],"hard_negative_doc_ids":["SEC-004"]}
+{"query_id":"Q14","query":"Which BOQ, installation, asset and integration checks are required for site handover acceptance?","user_groups":["engineering"],"relevant_doc_ids":["OPS-005"],"hard_negative_doc_ids":["OPS-006"]}
+{"query_id":"Q15","query":"How can I compare warehouse balances and deployed serial numbers against a site bill of materials?","user_groups":["engineering"],"relevant_doc_ids":["OPS-006"],"hard_negative_doc_ids":["OPS-005"]}
+{"query_id":"Q16","query":"What runbooks cover radio cell congestion and elevated BLER?","user_groups":["radio"],"relevant_doc_ids":["RAN-002","RAN-008"],"hard_negative_doc_ids":["RAN-007"]}
+{"query_id":"Q17","query":"What is the approved process for using a secrets manager and rotating privileged API credentials?","user_groups":["security"],"relevant_doc_ids":["SEC-004"],"hard_negative_doc_ids":["SEC-007"]}
+{"query_id":"Q18","query":"What steps should be taken for optical connector cleaning, attenuation and transceiver alarms?","user_groups":["transport"],"relevant_doc_ids":["TR-002"],"hard_negative_doc_ids":["TR-001","TR-003"]}
+{"query_id":"Q19","query":"How should both link endpoints be checked for packet loss and interface counter deltas?","user_groups":["transport"],"relevant_doc_ids":["TR-001"],"hard_negative_doc_ids":["TR-002","TR-003"]}
+{"query_id":"Q20","query":"Where do employees access leave and payroll self-service procedures?","user_groups":["hr"],"relevant_doc_ids":["HR-006"]}
+{"query_id":"Q21","query":"Can you provide tomorrow's weather forecast for the capital city?","user_groups":["engineering","transport"],"relevant_doc_ids":[]}
+{"query_id":"Q22","query":"How do I provision a Kubernetes cluster and configure container orchestration?","user_groups":["engineering"],"relevant_doc_ids":[]}
+{"query_id":"Q23","query":"What should I review for microwave path availability, interference and adaptive coding?","user_groups":["transport"],"relevant_doc_ids":["TR-003"],"hard_negative_doc_ids":["TR-002","TR-001"]}
+{"query_id":"Q24","query":"Which generator controller, fuel, emergency stop and transfer switch checks are required?","user_groups":["energy"],"relevant_doc_ids":["ENE-007"],"hard_negative_doc_ids":["ENE-003"]}
+{"query_id":"Q25","query":"What is the busy-hour process for reviewing PRB utilization and neighboring-cell load?","user_groups":["radio"],"relevant_doc_ids":["RAN-002"],"hard_negative_doc_ids":["RAN-007","RAN-008"]}
+{"query_id":"Q26","query":"Which neighbor relations, A3 event parameters and mobility counters should be reviewed for handover problems?","user_groups":["radio"],"relevant_doc_ids":["RAN-007"],"hard_negative_doc_ids":["RAN-002","RAN-008"]}
+{"query_id":"Q27","query":"What should field support verify for battery backup voltage, mains availability and rectifier state?","user_groups":["energy"],"relevant_doc_ids":["ENE-003"],"hard_negative_doc_ids":["ENE-007"]}
+{"query_id":"Q28","query":"What is the safe procedure for suspected credential exposure in tickets or chat messages?","user_groups":["security"],"relevant_doc_ids":["SEC-004"],"hard_negative_doc_ids":["SEC-007"]}

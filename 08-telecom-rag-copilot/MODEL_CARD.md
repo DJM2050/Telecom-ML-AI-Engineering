@@ -20,7 +20,7 @@ Autonomous remediation, network configuration, subscriber-level decisions, secur
 Each result includes source ID, version, excerpt, character offsets, relevance components, and SHA-256 of source text. The response is extractive; no generated facts are added.
 
 ## Evaluation
-Curated sample queries measure recall@k, precision@k, MRR, and no-answer abstention accuracy. CI runs unit/security/API tests and the sample retrieval evaluation.
+A 28-query curated sample set includes answerable and no-answer questions, multi-document relevance, same-group hard negatives, paraphrases, and ACL-scoped cases. Metrics include recall@k, precision@k, MRR, nDCG@k, answerable hit rate, hard-negative rank-1 rate, unauthorized-result count, and no-answer abstention accuracy. The set is a deterministic engineering evaluation, not independent telecom SME validation.
 
 ## Limitations
 - Lexical retrieval has limited semantic paraphrase handling.
