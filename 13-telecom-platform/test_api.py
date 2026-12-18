@@ -1,7 +1,7 @@
 import logging
 import pytest
 from fastapi.testclient import TestClient
-from app.main import create_app
+from app.main import create_app, csv_safe
 
 @pytest.fixture
 def client(monkeypatch):
@@ -10,10 +10,10 @@ def client(monkeypatch):
     return TestClient(create_app())
 
 def test_health_is_public_and_reports_service(client):
-    response = client.get("/health")
+    response = client.get("/health", headers={"X-Request-ID":"trace-123"})
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
-    assert response.headers.get("X-Request-ID")
+    assert response.headers.get("X-Request-ID") == "trace-123"
 
 def test_assurance_summary_requires_bearer_token(client):
     assert client.get("/api/v1/assurance/summary").status_code == 401
@@ -51,10 +51,27 @@ def test_missing_auth_configuration_fails_closed(monkeypatch):
         headers={"Authorization":"Bearer any-token"})
     assert response.status_code == 503
 
+@pytest.mark.parametrize("invalid_config", [
+    "viewer-token:viewer,malformed-entry",
+    "same-token:viewer,same-token:admin",
+    "unknown-role-token:root",
+    "token with spaces:viewer",
+])
+def test_malformed_duplicate_or_unsupported_credentials_fail_closed(monkeypatch, invalid_config):
+    monkeypatch.setenv("TELECOM_API_KEYS", invalid_config)
+    response = TestClient(create_app()).get("/api/v1/assurance/summary",
+        headers={"Authorization":"Bearer any-token"})
+    assert response.status_code == 503
+
 def test_invalid_token_is_rejected(client):
     response = client.get("/api/v1/assurance/summary",
         headers={"Authorization":"Bearer wrong-token"})
     assert response.status_code == 401
+
+def test_admin_can_read_and_export(client):
+    headers = {"Authorization":"Bearer admin-test-token"}
+    assert client.get("/api/v1/assurance/summary", headers=headers).status_code == 200
+    assert client.get("/api/v1/powerbi/site-priority.csv", headers=headers).status_code == 200
 
 def test_audit_log_excludes_bearer_secret(client, caplog):
     caplog.set_level(logging.INFO, logger="telecom_platform")
@@ -63,6 +80,25 @@ def test_audit_log_excludes_bearer_secret(client, caplog):
     assert secret not in caplog.text
     assert '"event":"http_access"' in caplog.text
 
+def test_invalid_request_id_is_replaced(client):
+    response = client.get("/health", headers={"X-Request-ID":"x" * 65})
+    request_id = response.headers["X-Request-ID"]
+    assert request_id != "x" * 65
+    assert len(request_id) == 36
+
+def test_csv_safe_handles_formula_whitespace_and_control_prefixes():
+    unsafe = ["=1+1", "  =1+1", "\n=1+1", "\t+1", "@SUM(A1:A2)", "-1"]
+    assert all(csv_safe(value).startswith("'") for value in unsafe)
+    assert csv_safe("ordinary text") == "ordinary text"
+    assert csv_safe(-1) == -1
+
+def test_csv_export_escapes_formula_payloads(client):
+    app = create_app()
+    app.state.demo_state["queue"].loc[0, "recommended_action"] = " =HYPERLINK('https://example.invalid','open')"
+    response = TestClient(app).get("/api/v1/powerbi/site-priority.csv",
+        headers={"Authorization":"Bearer analyst-test-token"})
+    assert response.status_code == 200
+    assert "' =HYPERLINK" in response.text
 
 def test_inventory_api_exposes_item_position_and_site_readiness(client):
     headers = {"Authorization":"Bearer viewer-test-token"}

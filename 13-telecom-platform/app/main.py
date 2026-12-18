@@ -1,9 +1,9 @@
 """Read-only API for the synthetic telecom integration and assurance demo."""
 from __future__ import annotations
-import csv, io, json, logging, os, secrets, sys, uuid
+import csv, io, json, logging, os, re, secrets, sys, uuid
 from pathlib import Path
 from typing import Callable
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +18,9 @@ logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 logger = logging.getLogger("telecom_platform")
 bearer = HTTPBearer(auto_error=False)
 VALID_ROLES = {"viewer", "analyst", "admin"}
+REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+MAX_API_KEY_LENGTH = 256
+
 
 def build_demo_state() -> dict:
     sample_dir = Path(os.getenv("TELECOM_DATA_DIR", REPO_ROOT / "12-telecom-data-integration" / "sample_data")).expanduser()
@@ -36,22 +39,33 @@ def build_demo_state() -> dict:
             "summary": build_summary(queue), "inventory": inventory,
             "classification": "synthetic demonstration data"}
 
+
 def configured_tokens() -> list[tuple[str, str]]:
-    entries = []
-    for item in os.getenv("TELECOM_API_KEYS", "").split(","):
+    """Parse all API keys or fail closed; malformed and duplicate entries invalidate the set."""
+    raw = os.getenv("TELECOM_API_KEYS", "")
+    if not raw.strip():
+        return []
+    entries: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for item in raw.split(","):
         if ":" not in item:
-            continue
+            return []
         token, role = item.rsplit(":", 1)
         token, role = token.strip(), role.strip().lower()
-        if token and role in VALID_ROLES:
-            entries.append((token, role))
+        if (not token or len(token) > MAX_API_KEY_LENGTH
+                or any(character.isspace() for character in token)
+                or role not in VALID_ROLES or token in seen):
+            return []
+        seen.add(token)
+        entries.append((token, role))
     return entries
+
 
 def require_roles(*allowed_roles: str) -> Callable:
     async def dependency(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
         tokens = configured_tokens()
         if not tokens:
-            raise HTTPException(status_code=503, detail="API authentication is not configured")
+            raise HTTPException(status_code=503, detail="API authentication is not configured or contains invalid entries")
         supplied = credentials.credentials if credentials else ""
         matched_role = None
         for expected, role in tokens:
@@ -66,10 +80,16 @@ def require_roles(*allowed_roles: str) -> Callable:
         return matched_role
     return dependency
 
+
 def csv_safe(value):
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+    """Neutralize spreadsheet formula prefixes, including whitespace/control bypasses."""
+    if not isinstance(value, str):
+        return value
+    normalized = value.lstrip(" \t\r\n\ufeff\x00")
+    if value[:1] in ("\t", "\r", "\n") or (normalized and normalized[0] in ("=", "+", "-", "@")):
         return "'" + value
     return value
+
 
 def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI:
     app = FastAPI(title="Telecom Operations Intelligence API", version="1.0.0",
@@ -79,7 +99,8 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
 
     @app.middleware("http")
     async def audit_request(request: Request, call_next):
-        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        candidate = request.headers.get("X-Request-ID", "")
+        request_id = candidate if REQUEST_ID_PATTERN.fullmatch(candidate) else str(uuid.uuid4())
         request.state.actor_role = "anonymous"
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
@@ -164,5 +185,6 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
         return Response(content=output.getvalue(), media_type="text/csv",
             headers={"Content-Disposition": 'attachment; filename="telecom_site_readiness.csv"'})
     return app
+
 
 app = create_app()
