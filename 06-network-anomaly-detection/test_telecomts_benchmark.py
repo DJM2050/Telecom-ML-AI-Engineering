@@ -164,7 +164,7 @@ def test_download_manifest_binds_revision_and_exact_input_hash(tmp_path):
     import json
 
     data = tmp_path / "telecomts.jsonl"
-    data.write_bytes(b'{"sample":true}\n')
+    data.write_bytes(b'{"sample":nope}\n')
     manifest = {
         "dataset": "AliMaatouk/TelecomTS",
         "dataset_revision": "a" * 40,

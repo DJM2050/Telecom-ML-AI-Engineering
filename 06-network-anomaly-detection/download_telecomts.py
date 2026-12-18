@@ -50,7 +50,7 @@ def combine_jsonl_files(source_files: list[Path], output_file: Path) -> dict:
                     last_byte = chunk[-1:]
             if source_bytes and last_byte not in (b"\n", b"\r"):
                 output.write(b"\n")
-                combined_hash.update(b"\\n")
+                combined_hash.update(b"\n")
                 combined_bytes += 1
     return {
         "source_files": source_manifest,
