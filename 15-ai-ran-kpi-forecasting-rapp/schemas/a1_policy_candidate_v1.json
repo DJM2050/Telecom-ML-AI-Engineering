@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DJM2050/Telecom-ML-AI-Engineering/blob/main/15-ai-ran-kpi-forecasting-rapp/schemas/a1_policy_candidate_v1.json",
+  "title": "Advisory RAN policy candidate",
+  "description": "Portfolio advisory record inspired by A1 policy workflows. Not a normative A1 policy schema and not executable by a RIC.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "candidate_id", "site_id", "cell_id", "metric", "predicted_value", "threshold", "recommendation", "status", "approval_required", "source_window_end"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "candidate_id": {"type": "string", "minLength": 1},
+    "site_id": {"type": "string", "minLength": 1},
+    "cell_id": {"type": "string", "minLength": 1},
+    "metric": {"const": "prb_utilization_pct"},
+    "predicted_value": {"type": "number", "minimum": 0, "maximum": 100},
+    "threshold": {"type": "number", "minimum": 0, "maximum": 100},
+    "recommendation": {"type": "string", "minLength": 1},
+    "status": {"const": "advisory"},
+    "approval_required": {"const": true},
+    "source_window_end": {"type": "string", "format": "date-time"}
+  }
+}
