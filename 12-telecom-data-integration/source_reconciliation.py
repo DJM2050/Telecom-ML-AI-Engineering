@@ -40,12 +40,12 @@ def load_source(path: str | Path, source: str) -> pd.DataFrame:
     if missing:
         raise ValueError(f"{source} feed missing columns: {missing}")
     frame = frame[required].copy()
-    if frame[KEYS].isna().any().any():
-        raise ValueError(f"{source} feed contains null join keys")
     parsed_dates = pd.to_datetime(frame["date"], errors="coerce")
     if parsed_dates.isna().any():
         raise ValueError(f"{source} feed contains invalid or missing dates")
     frame["date"] = parsed_dates.dt.strftime("%Y-%m-%d")
+    if frame[KEYS].isna().any().any():
+        raise ValueError(f"{source} feed contains null join keys")
     frame["site_id"] = frame["site_id"].astype(str).str.strip()
     if (frame["site_id"] == "").any():
         raise ValueError(f"{source} feed contains blank site_id")
