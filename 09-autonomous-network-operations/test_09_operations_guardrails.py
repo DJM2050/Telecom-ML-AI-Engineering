@@ -100,10 +100,11 @@ def test_approval_expiry_blocks_late_approval():
 
 
 def test_simulation_must_occur_inside_approved_change_window():
-    agent=MockOperationsAgent(); p=proposal(agent)
+    agent=MockOperationsAgent(approval_ttl=timedelta(hours=2))
+    p=proposal(agent,change_window_end=(NOW+timedelta(minutes=5)).isoformat())
     agent.approve(p["proposal_id"],"change-manager","admin",now=NOW)
     with pytest.raises(PermissionError,match="change window"):
-        agent.simulate(p["proposal_id"],now=NOW+timedelta(hours=2))
+        agent.simulate(p["proposal_id"],now=NOW+timedelta(minutes=10))
 
 
 def test_rejected_change_cannot_be_simulated():
@@ -124,7 +125,9 @@ def test_idempotency_prevents_duplicate_proposals_and_conflicting_reuse():
 
 
 def test_duplicate_approval_is_rejected():
-    agent=MockOperationsAgent(); p=proposal(agent)
+    agent=MockOperationsAgent()
+    p=proposal(agent,action="modify_radio_parameters",key="change-radio-dup",
+               params={"parameter_set_id":"PARAM-SET-18"})
     agent.approve(p["proposal_id"],"change-manager","admin",now=NOW)
     with pytest.raises(PermissionError,match="already"):
         agent.approve(p["proposal_id"],"change-manager","admin",now=NOW)
