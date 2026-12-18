@@ -53,9 +53,9 @@ Build a standalone module with:
 - Reproducible CLI, fixed seeds, tests, model card, and generated evidence artefacts.
 - Explicit O-RAN alignment notes and a clear statement that no RIC integration is exercised.
 
-### 2. Upgrade Project 06 into a benchmarked anomaly-detection study
+### 2. Upgrade Project 06 into a benchmarked anomaly-detection study — initial milestone delivered
 
-Keep the existing lightweight detector. Add public, license-compatible data adapters, leakage-safe splits, baseline comparisons, precision/recall/AUPRC, false alerts per time window, threshold analysis, and a reproducible experiment report. Do not compare synthetic and public-dataset scores as if they were directly equivalent.
+The portfolio now includes leakage-safe chronological splits, normal-only training, validation-only threshold calibration, robust MAD and Isolation Forest comparisons, precision/recall/AUPRC, false-alert burden, event recall, detection delay, model/data cards, and CI-generated benchmark artifacts. The current evidence is synthetic. Next: add a separately validated adapter and reproducible public-data run for a license-compatible Open RAN/KPI dataset. Do not compare synthetic and public-dataset scores as if they were directly equivalent.
 
 ### 3. Upgrade Project 08 into an evaluated telecom RCA assistant
 
