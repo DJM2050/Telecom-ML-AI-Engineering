@@ -120,7 +120,7 @@ def build_features(frame: pd.DataFrame) -> pd.DataFrame:
     data["lag_1"] = groups.shift(1)
     data["lag_7"] = groups.shift(7)
     data["rolling_mean_7"] = groups.transform(lambda series: series.shift(1).rolling(7).mean())
-    data["day_of_week"] = data["timestamp"].dt.dayofweek
+    data["day_of_week"] = data["timestamp"].dt.day_of_week
     return data.dropna(subset=FEATURES).reset_index(drop=True)
 
 
