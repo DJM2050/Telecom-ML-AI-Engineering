@@ -128,12 +128,13 @@ def build_summary(priorities: pd.DataFrame) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, help="Optional canonical site/day CSV from Project 12")
     parser.add_argument("--sites", type=int, default=30)
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--seed", type=int, default=111)
     parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
     args = parser.parse_args()
-    raw = generate_dataset(args.sites, args.days, args.seed)
+    raw = pd.read_csv(args.input) if args.input else generate_dataset(args.sites, args.days, args.seed)
     priorities = prioritize_sites(raw)
     summary = build_summary(priorities)
     args.output_dir.mkdir(parents=True, exist_ok=True)
