@@ -15,7 +15,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 03 | [Traffic Forecasting](03-traffic-forecasting/) | Seasonal series, lag features, chronological Ridge baseline | Validated |
 | 04 | [Predictive Maintenance](04-predictive-maintenance/) | Synthetic telemetry and failure-risk classifier | Validated |
 | 05 | [Energy Optimization](05-energy-optimization/) | Site energy regression baseline | Validated |
-| 06 | [Network KPI Anomaly Detection](06-network-anomaly-detection/) | Robust MAD and Isolation Forest; chronological evaluation, event metrics, reproducible benchmark artifact | Validated prototype |
+| 06 | [Network KPI Anomaly Detection](06-network-anomaly-detection/) | Canonical KPI benchmark plus native TelecomTS JSONL adapter; purged temporal holdout and window-level metrics | Validated prototype; public-data run pending |
 | 07 | [QoS & Customer Experience](07-qos-customer-experience/) | Aggregated QoS degradation classifier | Validated |
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | BM25 + TF-IDF retrieval, pre-score ACLs, injection quarantine, cited evidence, FastAPI RBAC, evaluation | Validated prototype |
 | 09 | [Governed Telecom Operations Workflow](09-autonomous-network-operations/) | Independent approvals, risk-tiered policy, evidence-bound proposals, change windows, hash-chained audit, cross-project simulation | Validated prototype |
@@ -26,13 +26,13 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Validated prototype |
 
-**Validation evidence:** All 15 project suites passed on Python 3.11: 110 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [16-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089) and [validation report](docs/VALIDATION_REPORT.md).
+**Last verified baseline:** 15 project suites, 110 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. The latest adapter changes are being revalidated; see the [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
 ## Target architecture
 
-```text
+\`\`\`text
 OSS/BSS • RAN • Transport • Core • Sites • Inventory • Tickets
                          |
              Ingestion + Data Quality
@@ -44,7 +44,7 @@ OSS/BSS • RAN • Transport • Core • Sites • Inventory • Tickets
              APIs • Dashboards • Alerts
                          |
               Human review + audit
-```
+\`\`\`
 
 This is a target architecture, not a claim that all components are deployed.
 
@@ -63,19 +63,19 @@ Python, SQL, pandas, NumPy, scikit-learn, XGBoost/LightGBM, PyTorch, TensorFlow 
 
 ## Run locally
 
-```bash
+\`\`\`bash
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
 # Linux/macOS: source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
+\`\`\`
 
 Each project README contains its run and test commands. The GitHub Actions workflow runs all project suites independently on Python 3.11, followed by a container build and runtime smoke test.
 
 ## Repository structure
 
-```text
+\`\`\`text
 01-ran-intelligence/             06-network-anomaly-detection/
 02-network-fault-prediction/     07-qos-customer-experience/
 03-traffic-forecasting/          08-telecom-rag-copilot/
@@ -85,7 +85,7 @@ Each project README contains its run and test commands. The GitHub Actions workf
 14-telecom-inventory-analytics/
 datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
-```
+\`\`\`
 
 See the [external benchmark review](docs/EXTERNAL_BENCHMARK_REVIEW.md) for a comparative gap analysis and prioritized roadmap. See [Project 13 API and deployment guide](13-telecom-platform/README.md), [Project 14 inventory reconciliation](14-telecom-inventory-analytics/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
 

@@ -5,9 +5,7 @@ import pandas as pd
 import pytest
 
 from telecomts_benchmark import (
-    convert_record,
-    load_telecomts_jsonl,
-    purged_temporal_split,
+    convert_record, load_telecomts_jsonl, purged_temporal_split,
     run_telecomts_benchmark,
 )
 
@@ -34,7 +32,6 @@ def make_record(index, anomaly=False, start=None, end=None):
 def make_frame():
     rows = []
     for i in range(300):
-        # Keep the earliest 60% normal; place anomalies in both later partitions.
         anomaly = 125 <= i < 155 or 225 <= i < 255
         rows.append(convert_record(make_record(i, anomaly), i + 1))
     return pd.DataFrame(rows).sample(frac=1, random_state=13).reset_index(drop=True)
@@ -69,33 +66,34 @@ def test_adapter_rejects_insufficient_numeric_kpis():
         convert_record(record, 1)
 
 
-def test_jsonl_loader_sorts_shuffled_rows_and_rejects_duplicates(tmp_path):
+def test_jsonl_loader_sorts_rows_and_retains_same_time_windows(tmp_path):
     path = tmp_path / "sample.jsonl"
-    records = [make_record(2), make_record(0), make_record(1)]
-    path.write_text("\n".join(json.dumps(x) for x in records), encoding="utf-8")
-    with pytest.raises(ValueError, match="At least 100"):
-        load_telecomts_jsonl(path)
     records = [make_record(i) for i in range(100)]
     records.append(make_record(99))
     path.write_text("\n".join(json.dumps(x) for x in records), encoding="utf-8")
-    with pytest.raises(ValueError, match="Duplicate"):
+    loaded = load_telecomts_jsonl(path)
+    assert len(loaded) == 101
+    assert loaded.start_time.is_monotonic_increasing
+    with pytest.raises(ValueError, match="Invalid JSON"):
+        path.write_text('{"broken":\n', encoding="utf-8")
         load_telecomts_jsonl(path)
 
 
-def test_purged_split_is_chronological_and_non_overlapping():
-    frame = make_frame()
-    train, validation, test, metadata = purged_temporal_split(frame)
+def test_purged_split_is_chronological_and_excludes_training_anomalies_from_fit():
+    train, validation, test, metadata = purged_temporal_split(make_frame())
     assert train.end_time.max() < validation.start_time.min()
     assert validation.end_time.max() < test.start_time.min()
     assert metadata["purged_window_count"] >= 0
-    assert train.is_anomaly.sum() == 0
+    assert train.is_anomaly.sum() == 30
+    assert len(train[train.is_anomaly == 0]) == metadata["train_fit_rows"]
     assert validation.is_anomaly.sum() > 0 and test.is_anomaly.sum() > 0
 
 
 def test_benchmark_fits_only_normal_training_windows_and_reports_window_metrics():
     summary, predictions = run_telecomts_benchmark(make_frame())
     assert set(summary["models"]) == {"robust_window_mad", "isolation_forest"}
-    assert summary["train_anomalies_not_used_for_fit"] == 0
+    assert summary["train_anomalies_excluded_from_fit"] == 30
+    assert summary["normal_training_windows"] == 150
     assert summary["split"]["group_holdout"] is False
     assert summary["features"]["selected_feature_count"] > 0
     assert "false_alerts_per_1000_normal_windows" in summary["models"]["robust_window_mad"]
@@ -108,9 +106,13 @@ def test_benchmark_rejects_invalid_target_fpr():
         run_telecomts_benchmark(make_frame(), target_fpr=1.0)
 
 
-def test_split_rejects_overlapping_windows_across_boundaries():
+def test_split_purges_windows_that_cross_temporal_boundaries():
     frame = make_frame()
-    # Force one long train window to cross the train/validation boundary.
-    frame.loc[frame.index[0], "end_time"] = frame.start_time.max() + pd.Timedelta(hours=1)
-    with pytest.raises(ValueError, match="overlap across partitions|too small"):
-        purged_temporal_split(frame)
+    first_boundary = frame.start_time.drop_duplicates().sort_values().iloc[180]
+    earliest_index = frame.start_time.idxmin()
+    frame.loc[earliest_index, "end_time"] = first_boundary + pd.Timedelta(seconds=1)
+    train, validation, test, metadata = purged_temporal_split(frame)
+    assert metadata["purged_window_count"] >= 1
+    assert not (train.start_time == frame.loc[earliest_index, "start_time"]).any()
+    assert train.end_time.max() < validation.start_time.min()
+    assert validation.end_time.max() < test.start_time.min()

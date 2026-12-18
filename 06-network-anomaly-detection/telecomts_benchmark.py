@@ -9,18 +9,14 @@ import argparse
 import json
 from datetime import date
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import (
-    average_precision_score,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
+    average_precision_score, confusion_matrix, f1_score,
+    precision_score, recall_score, roc_auc_score,
 )
 
 DATASET_ID = "AliMaatouk/TelecomTS"
@@ -64,16 +60,13 @@ def _summarize_kpis(kpis: Any) -> dict[str, float]:
         usable += 1
         prefix = name.replace(" ", "_")
         x = np.arange(len(series), dtype=float)
-        slope = float(np.polyfit(x, series, 1)[0]) if len(series) > 1 else 0.0
         stats = {
-            "mean": float(np.mean(series)),
-            "std": float(np.std(series)),
-            "min": float(np.min(series)),
-            "max": float(np.max(series)),
+            "mean": float(np.mean(series)), "std": float(np.std(series)),
+            "min": float(np.min(series)), "max": float(np.max(series)),
             "q10": float(np.quantile(series, .10)),
             "q50": float(np.quantile(series, .50)),
             "q90": float(np.quantile(series, .90)),
-            "trend": slope,
+            "trend": float(np.polyfit(x, series, 1)[0]),
         }
         for stat, number in stats.items():
             features[f"{prefix}__{stat}"] = number
@@ -93,9 +86,7 @@ def convert_record(record: dict[str, Any], line_number: int = 0) -> dict[str, An
         raise ValueError(f"Record {line_number} has invalid start_time/end_time") from exc
     if pd.isna(start) or pd.isna(end) or end <= start:
         raise ValueError(f"Record {line_number} must have end_time after start_time")
-
-    anomalies = record.get("anomalies")
-    labels = record.get("labels")
+    anomalies, labels = record.get("anomalies"), record.get("labels")
     if not isinstance(anomalies, dict) or "exists" not in anomalies:
         raise ValueError(f"Record {line_number} is missing anomalies.exists")
     label = _parse_yes_no(anomalies["exists"], f"record {line_number} anomalies.exists")
@@ -104,18 +95,15 @@ def convert_record(record: dict[str, Any], line_number: int = 0) -> dict[str, An
         if contextual != label:
             raise ValueError(f"Record {line_number} has conflicting anomaly labels")
     event_type = str(anomalies.get("type") or ("anomaly" if label else "normal"))
-    row = {
-        "start_time": start,
-        "end_time": end,
-        "is_anomaly": label,
+    return {
+        "start_time": start, "end_time": end, "is_anomaly": label,
         "event_type": event_type if label else "normal",
         **_summarize_kpis(record.get("KPIs")),
     }
-    return row
 
 
 def load_telecomts_jsonl(path: str | Path) -> pd.DataFrame:
-    """Load JSONL without downloading or redistributing the upstream dataset."""
+    """Load JSONL locally; identical time windows are retained and kept in one split."""
     rows = []
     with Path(path).open("r", encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
@@ -128,24 +116,21 @@ def load_telecomts_jsonl(path: str | Path) -> pd.DataFrame:
             rows.append(convert_record(record, line_number))
     if len(rows) < 100:
         raise ValueError("At least 100 TelecomTS windows are required for a meaningful time holdout")
-    frame = pd.DataFrame(rows).sort_values(["start_time", "end_time"]).reset_index(drop=True)
-    if frame.duplicated(["start_time", "end_time"]).any():
-        raise ValueError("Duplicate TelecomTS time windows found; resolve duplicates before evaluation")
-    return frame
+    return pd.DataFrame(rows).sort_values(["start_time", "end_time"]).reset_index(drop=True)
 
 
 def purged_temporal_split(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     """Split by start time and purge windows crossing either temporal boundary.
 
-    TelecomTS does not expose a stable site/session identifier in its documented
-    schema. This is therefore a global chronological holdout, not a site holdout.
+    Identical start times are never divided between partitions. TelecomTS does not
+    expose a stable site/session identifier in its documented schema; this is a
+    global chronological holdout, not a site/session holdout.
     """
     data = frame.sort_values(["start_time", "end_time"]).reset_index(drop=True)
     starts = data.start_time.drop_duplicates().sort_values().reset_index(drop=True)
     if len(starts) < 10:
         raise ValueError("Insufficient distinct window start times for temporal splitting")
-    first = starts.iloc[int(len(starts) * .60)]
-    second = starts.iloc[int(len(starts) * .80)]
+    first, second = starts.iloc[int(len(starts) * .60)], starts.iloc[int(len(starts) * .80)]
     train = data[(data.start_time < first) & (data.end_time < first)].copy()
     validation = data[(data.start_time >= first) & (data.start_time < second) & (data.end_time < second)].copy()
     test = data[data.start_time >= second].copy()
@@ -163,11 +148,9 @@ def purged_temporal_split(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
         raise ValueError("At least 20 normal windows are required in train and validation")
     metadata = {
         "strategy": "chronological 60/20/20 by distinct start_time with boundary-crossing windows purged",
-        "train_boundary_utc": first.isoformat(),
-        "test_boundary_utc": second.isoformat(),
+        "train_boundary_utc": first.isoformat(), "test_boundary_utc": second.isoformat(),
         "train_rows_after_purge": int(len(train)),
-        "validation_rows_after_purge": int(len(validation)),
-        "test_rows": int(len(test)),
+        "validation_rows_after_purge": int(len(validation)), "test_rows": int(len(test)),
         "purged_window_count": int(len(data) - len(train) - len(validation) - len(test)),
         "train_fit_rows": int(len(normal_train)),
         "validation_normal_rows": int(len(normal_validation)),
@@ -178,11 +161,11 @@ def purged_temporal_split(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
 
 
 def _feature_matrices(train_normal: pd.DataFrame, validation: pd.DataFrame, test: pd.DataFrame):
-    feature_names = sorted(set(train_normal.columns) | set(validation.columns) | set(test.columns))
-    feature_names = [name for name in feature_names if "__" in name]
-    if not feature_names:
+    names = sorted(set(train_normal.columns) | set(validation.columns) | set(test.columns))
+    names = [name for name in names if "__" in name]
+    if not names:
         raise ValueError("No numeric KPI summary features were extracted")
-    train_raw = train_normal.reindex(columns=feature_names).replace([np.inf, -np.inf], np.nan)
+    train_raw = train_normal.reindex(columns=names).replace([np.inf, -np.inf], np.nan)
     keep = train_raw.columns[train_raw.isna().mean() <= .50].tolist()
     if not keep:
         raise ValueError("No KPI feature is sufficiently populated in normal training windows")
@@ -191,7 +174,7 @@ def _feature_matrices(train_normal: pd.DataFrame, validation: pd.DataFrame, test
     def transform(frame):
         raw = frame.reindex(columns=keep).replace([np.inf, -np.inf], np.nan)
         return raw.fillna(medians).to_numpy(dtype=float)
-    return train_x, transform(validation), transform(test), keep, medians.to_dict()
+    return train_x, transform(validation), transform(test), keep
 
 
 class RobustWindowDetector:
@@ -211,7 +194,7 @@ def _metrics(frame: pd.DataFrame, scores: np.ndarray, threshold: float) -> tuple
     y = frame.is_anomaly.to_numpy(dtype=int)
     predictions = (scores >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y, predictions, labels=[0, 1]).ravel()
-    result = {
+    return {
         "threshold": float(threshold),
         "precision": float(precision_score(y, predictions, zero_division=0)),
         "recall": float(recall_score(y, predictions, zero_division=0)),
@@ -222,8 +205,7 @@ def _metrics(frame: pd.DataFrame, scores: np.ndarray, threshold: float) -> tuple
         "true_negatives": int(tn), "false_negatives": int(fn),
         "false_alerts_per_1000_normal_windows": float(fp / (y == 0).sum() * 1000),
         "evaluation_unit": "window",
-    }
-    return result, predictions
+    }, predictions
 
 
 def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: int = 53):
@@ -231,8 +213,7 @@ def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: 
         raise ValueError("target_fpr must be between 0 and 0.5")
     train, validation, test, split = purged_temporal_split(frame)
     normal_train = train[train.is_anomaly == 0]
-    normal_validation = validation[validation.is_anomaly == 0]
-    x_train, x_validation, x_test, features, medians = _feature_matrices(normal_train, validation, test)
+    x_train, x_validation, x_test, features = _feature_matrices(normal_train, validation, test)
     models = {
         "robust_window_mad": RobustWindowDetector().fit(x_train),
         "isolation_forest": IsolationForest(
@@ -245,19 +226,19 @@ def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: 
         test_scores = model.score_samples(x_test) if name == "robust_window_mad" else -model.score_samples(x_test)
         normal_scores = val_scores[validation.is_anomaly.to_numpy() == 0]
         threshold = float(np.quantile(normal_scores, 1 - target_fpr, method="higher"))
-        metrics, predicted = _metrics(test, test_scores, threshold)
-        results[name] = metrics
+        results[name], predicted = _metrics(test, test_scores, threshold)
         predictions[f"{name}_score"] = test_scores
         predictions[f"{name}_prediction"] = predicted
     summary = {
-        "dataset": DATASET_ID,
-        "license": DATASET_LICENSE,
+        "dataset": DATASET_ID, "license": DATASET_LICENSE,
         "dataset_revision": "user-supplied; pin an immutable Hub revision for publication",
         "evaluation_date_utc": date.today().isoformat(),
         "input_windows": int(len(frame)),
         "anomalous_windows": int(frame.is_anomaly.sum()),
         "normal_windows": int((frame.is_anomaly == 0).sum()),
-        "train_anomalies_not_used_for_fit": int(train.is_anomaly.sum()),
+        "train_partition_windows": int(len(train)),
+        "train_anomalies_excluded_from_fit": int(train.is_anomaly.sum()),
+        "normal_training_windows": int(len(normal_train)),
         "validation_anomalies": int(validation.is_anomaly.sum()),
         "test_anomalies": int(test.is_anomaly.sum()),
         "target_validation_false_positive_rate": target_fpr,
@@ -265,8 +246,7 @@ def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: 
         "features": {
             "source": "numeric arrays in raw KPIs only; no description, labels, statistics, QnA, or troubleshooting text",
             "summary_statistics": list(STATISTICS),
-            "selected_feature_count": len(features),
-            "selected_features": features,
+            "selected_feature_count": len(features), "selected_features": features,
             "missing_value_imputation": "per-feature median calculated from normal training windows only",
         },
         "models": results,
