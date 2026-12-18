@@ -96,3 +96,27 @@ def test_missing_required_columns_are_rejected(tmp_path):
 def test_empty_source_set_is_rejected():
     with pytest.raises(ValueError, match="At least one source"):
         reconcile_sources({})
+
+
+def test_sample_feeds_flow_into_project_11_assurance(tmp_path):
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    sample = root / "12-telecom-data-integration" / "sample_data"
+    paths = {
+        "ran": sample / "ran.csv",
+        "transport": sample / "transport.csv",
+        "energy": sample / "energy.csv",
+        "operations": sample / "operations.csv",
+    }
+    canonical, report = reconcile_sources(paths)
+    assert report["complete_source_rows"] == 2
+    spec = importlib.util.spec_from_file_location(
+        "assurance_pipeline",
+        root / "11-integrated-network-assurance" / "assurance_pipeline.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    queue = module.prioritize_sites(canonical)
+    assert len(queue) == 2
+    assert queue.priority_score.between(0, 100).all()
