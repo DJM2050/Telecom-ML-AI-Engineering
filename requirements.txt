@@ -1,0 +1,8 @@
+# Shared baseline. Pin project-specific dependencies in each project as it matures.
+numpy>=1.26,<3
+pandas>=2.2,<4
+scikit-learn>=1.5,<2
+pydantic>=2.8,<3
+pytest>=8,<10
+jupyterlab>=4,<5
+matplotlib>=3.9,<4
