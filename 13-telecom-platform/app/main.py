@@ -9,8 +9,10 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "12-telecom-data-integration"))
 sys.path.insert(0, str(REPO_ROOT / "11-integrated-network-assurance"))
+sys.path.insert(0, str(REPO_ROOT / "14-telecom-inventory-analytics"))
 from source_reconciliation import reconcile_sources
 from assurance_pipeline import build_summary, prioritize_sites
+from inventory_reconciliation import reconcile_inventory
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 logger = logging.getLogger("telecom_platform")
@@ -18,12 +20,21 @@ bearer = HTTPBearer(auto_error=False)
 VALID_ROLES = {"viewer", "analyst", "admin"}
 
 def build_demo_state() -> dict:
-    sample_dir = REPO_ROOT / "12-telecom-data-integration" / "sample_data"
+    sample_dir = Path(os.getenv("TELECOM_DATA_DIR", REPO_ROOT / "12-telecom-data-integration" / "sample_data")).expanduser()
     paths = {name: sample_dir / f"{name}.csv" for name in ("ran", "transport", "energy", "operations")}
     canonical, quality = reconcile_sources(paths)
     queue = prioritize_sites(canonical)
+    inventory_dir = Path(os.getenv("TELECOM_INVENTORY_DATA_DIR", REPO_ROOT / "14-telecom-inventory-analytics" / "sample_data")).expanduser()
+    inventory_paths = {
+        "purchase_orders": inventory_dir / "purchase_orders.csv",
+        "warehouse_stock": inventory_dir / "warehouse_stock.csv",
+        "site_deployment": inventory_dir / "site_deployment.csv",
+        "site_bom": inventory_dir / "site_bom.csv",
+    }
+    inventory = reconcile_inventory(inventory_paths)
     return {"canonical": canonical, "quality": quality, "queue": queue,
-            "summary": build_summary(queue), "classification": "synthetic demonstration data"}
+            "summary": build_summary(queue), "inventory": inventory,
+            "classification": "synthetic demonstration data"}
 
 def configured_tokens() -> list[tuple[str, str]]:
     entries = []
@@ -111,6 +122,47 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
             writer.writerow([csv_safe(value) for value in row])
         return Response(content=output.getvalue(), media_type="text/csv",
             headers={"Content-Disposition": 'attachment; filename="telecom_site_priority.csv"'})
+
+    @app.get("/api/v1/inventory/reconciliation", tags=["inventory"])
+    async def inventory_reconciliation(_: str = Depends(require_roles("viewer","analyst","admin"))):
+        inventory = app.state.demo_state["inventory"]
+        return json.loads(inventory["items"].to_json(orient="records"))
+
+    @app.get("/api/v1/inventory/site-readiness", tags=["inventory"])
+    async def inventory_site_readiness(_: str = Depends(require_roles("viewer","analyst","admin"))):
+        inventory = app.state.demo_state["inventory"]
+        return json.loads(inventory["site_readiness"].to_json(orient="records"))
+
+    @app.get("/api/v1/inventory/data-quality", tags=["inventory"])
+    async def inventory_data_quality(_: str = Depends(require_roles("viewer","analyst","admin"))):
+        return app.state.demo_state["inventory"]["quality"]
+
+    @app.get("/api/v1/powerbi/inventory-position.csv", tags=["exports"])
+    async def powerbi_inventory_export(_: str = Depends(require_roles("analyst","admin"))):
+        frame = app.state.demo_state["inventory"]["items"].copy()
+        columns = ["item_code","ordered_qty","delivered_qty","open_order_qty","on_hand_qty",
+                   "reserved_qty","available_qty","deployed_qty","current_position_qty",
+                   "delivered_not_in_current_position_qty","estimated_inventory_position_value_usd"]
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(columns)
+        for row in frame[columns].itertuples(index=False, name=None):
+            writer.writerow([csv_safe(value) for value in row])
+        return Response(content=output.getvalue(), media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="telecom_inventory_position.csv"'})
+
+    @app.get("/api/v1/powerbi/site-readiness.csv", tags=["exports"])
+    async def powerbi_site_readiness_export(_: str = Depends(require_roles("analyst","admin"))):
+        frame = app.state.demo_state["inventory"]["site_readiness"].copy()
+        columns = ["site_id","nominal_site_id","required_qty","deployed_qty","shortfall_qty",
+                   "excess_qty","required_item_lines","fully_ready_item_lines","readiness_pct"]
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(columns)
+        for row in frame[columns].itertuples(index=False, name=None):
+            writer.writerow([csv_safe(value) for value in row])
+        return Response(content=output.getvalue(), media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="telecom_site_readiness.csv"'})
     return app
 
 app = create_app()
