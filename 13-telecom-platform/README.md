@@ -40,6 +40,11 @@ API documentation: http://127.0.0.1:8000/docs
 | GET | /api/v1/assurance/priority-queue | viewer, analyst, admin |
 | GET | /api/v1/data-quality | viewer, analyst, admin |
 | GET | /api/v1/powerbi/site-priority.csv | analyst, admin |
+| GET | /api/v1/inventory/reconciliation | viewer, analyst, admin |
+| GET | /api/v1/inventory/site-readiness | viewer, analyst, admin |
+| GET | /api/v1/inventory/data-quality | viewer, analyst, admin |
+| GET | /api/v1/powerbi/inventory-position.csv | analyst, admin |
+| GET | /api/v1/powerbi/site-readiness.csv | analyst, admin |
 
 Example:
 \`\`\`bash
