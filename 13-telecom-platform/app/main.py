@@ -40,21 +40,46 @@ def build_demo_state() -> dict:
             "classification": "synthetic demonstration data"}
 
 
+def canonical_site_key(value: str) -> str:
+    """Normalize SITE numeric suffix zero-padding without fuzzy matching."""
+    raw = str(value).strip().upper()
+    match = re.fullmatch(r"SITE-(\\d+)", raw)
+    return f"SITE-{int(match.group(1))}" if match else raw
+
+
+def _site_key_map(frame, source_name: str):
+    """Build an unambiguous source-ID to canonical-ID map; reject collisions."""
+    mapped = frame[["site_id"]].copy()
+    mapped["site_key"] = mapped["site_id"].map(canonical_site_key)
+    collisions = mapped.groupby("site_key")["site_id"].nunique()
+    if (collisions > 1).any():
+        keys = collisions[collisions > 1].index.tolist()
+        raise ValueError(f"{source_name} has colliding site identifiers after canonical normalization: {keys}")
+    return mapped
+
+
 def build_site_operational_readiness(state: dict):
-    """Join network assurance and inventory readiness by exact canonical site ID."""
+    """Join domains on deterministic canonical site keys, retaining original IDs."""
     import pandas as pd
 
-    network = state["queue"]
-    inventory = state["inventory"]["site_readiness"]
+    network = state["queue"].copy()
+    inventory = state["inventory"]["site_readiness"].copy()
     if network["site_id"].duplicated().any() or inventory["site_id"].duplicated().any():
-        raise ValueError("Site-level integration requires unique site_id values in both source datasets")
-    network_columns = ["site_id", "region", "priority_score", "priority", "recommended_action"]
-    inventory_columns = ["site_id", "nominal_site_id", "required_qty", "deployed_qty",
+        raise ValueError("Site-level integration requires unique source site_id values in both datasets")
+
+    network_map = _site_key_map(network, "network assurance")
+    inventory_map = _site_key_map(inventory, "inventory readiness")
+    network["site_key"] = network_map["site_key"].values
+    inventory["site_key"] = inventory_map["site_key"].values
+
+    network_columns = ["site_key", "site_id", "region", "priority_score", "priority", "recommended_action"]
+    inventory_columns = ["site_key", "site_id", "nominal_site_id", "required_qty", "deployed_qty",
                          "shortfall_qty", "excess_qty", "readiness_pct"]
-    combined = network[network_columns].merge(
-        inventory[inventory_columns], on="site_id", how="outer",
-        validate="one_to_one", indicator=True,
-    )
+    network = network[network_columns].rename(columns={"site_id": "assurance_site_id"})
+    inventory = inventory[inventory_columns].rename(columns={"site_id": "inventory_site_id"})
+    combined = network.merge(inventory, on="site_key", how="outer",
+                             validate="one_to_one", indicator=True)
+    combined["site_id"] = combined["site_key"]
     combined["network_assurance_status"] = combined["_merge"].map(
         {"both": "assessed", "left_only": "assessed", "right_only": "not_assessed"}
     )
@@ -66,7 +91,7 @@ def build_site_operational_readiness(state: dict):
         "both": "matched", "left_only": "missing_inventory_mapping",
         "right_only": "missing_network_assurance",
     })
-    combined = combined.drop(columns=["_merge"])
+    combined = combined.drop(columns=["_merge", "site_key"])
     return combined.sort_values(
         ["priority_score", "readiness_pct", "site_id"],
         ascending=[False, True, True], na_position="last",
