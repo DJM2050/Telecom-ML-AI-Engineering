@@ -16,7 +16,7 @@
 
 ## Validation evidence
 
-The original ten project suites passed on Python 3.11 (21 tests), and Project 11's six-test suite has now passed in GitHub Actions. A full 11-project matrix rerun is still in progress. See the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
+All eleven project suites passed in GitHub Actions on Python 3.11: 27 automated tests in total. The successful 11-job matrix run is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
 
 ## Status definitions
 
