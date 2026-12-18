@@ -1,6 +1,9 @@
 name: TelecomTS Public Dataset Benchmark
 
 on:
+  push:
+    branches:
+      - benchmark/telecomts-public-2026-12-18-v3
   workflow_dispatch:
     inputs:
       dataset_revision:
@@ -8,6 +11,9 @@ on:
         required: true
         type: string
         default: 1c2e38b09b1719eb31f85fab5a1dc5afdbf0b674
+
+env:
+  TELECOMTS_DATASET_REVISION: ${{ inputs.dataset_revision || '1c2e38b09b1719eb31f85fab5a1dc5afdbf0b674' }}
 
 permissions:
   contents: read
@@ -34,13 +40,13 @@ jobs:
           python -m pip install numpy pandas scikit-learn huggingface_hub
       - name: Download immutable dataset snapshot and create provenance manifest
         working-directory: 06-network-anomaly-detection
-        run: python download_telecomts.py --dataset-revision '${{ inputs.dataset_revision }}' --output-dir data/telecomts
+        run: python download_telecomts.py --dataset-revision "$TELECOMTS_DATASET_REVISION" --output-dir data/telecomts
       - name: Run leakage-aware public-data benchmark
         working-directory: 06-network-anomaly-detection
         run: >-
           python telecomts_benchmark.py
           --input data/telecomts/telecomts.jsonl
-          --dataset-revision '${{ inputs.dataset_revision }}'
+          --dataset-revision "$TELECOMTS_DATASET_REVISION"
           --download-manifest data/telecomts/download_manifest.json
           --output-dir reports/telecomts
       - name: Add benchmark summary to workflow run
@@ -55,8 +61,8 @@ jobs:
               f"- Dataset revision: `{report['dataset_revision']}`",
               f"- Input SHA-256: `{report['input_file_sha256']}`",
               f"- Windows: {report['input_windows']:,} ({report['anomalous_windows']:,} anomalous)",
-              f"- Temporal split: {report['split']['strategy']}",
-              f"- Purged windows: {report['split']['purged_window_count']:,}",
+              f"- Split strategy: {report['split']['strategy']}",
+              f"- Source groups: {report['split']['source_group_count']} (train={report['split']['train_source_groups']}, validation={report['split']['validation_source_groups']}, test={report['split']['test_source_groups']})",
           ]
           for name, metrics in report['models'].items():
               lines.append(f"- {name}: precision={metrics['precision']:.4f}, recall={metrics['recall']:.4f}, F1={metrics['f1']:.4f}, ROC-AUC={metrics['roc_auc']:.4f}")
@@ -66,7 +72,7 @@ jobs:
       - name: Upload benchmark report and provenance
         uses: actions/upload-artifact@v7
         with:
-          name: telecomts-public-benchmark-${{ inputs.dataset_revision }}
+          name: telecomts-public-benchmark-${{ env.TELECOMTS_DATASET_REVISION }}
           path: |
             06-network-anomaly-detection/reports/telecomts/
             06-network-anomaly-detection/data/telecomts/download_manifest.json
