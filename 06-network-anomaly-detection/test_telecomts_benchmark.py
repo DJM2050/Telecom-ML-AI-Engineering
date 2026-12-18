@@ -46,6 +46,13 @@ def test_native_adapter_extracts_numeric_kpi_statistics_only():
     assert not any("description" in key.lower() or "qna" in key.lower() for key in row)
 
 
+def test_kpi_trend_uses_least_squares_slope():
+    features = _summarize_kpis({"A": [0, 1, 2, 3], "B": [2, 4, 6, 8], "C": [5, 5, 5, 5]})
+    assert features["A__trend"] == pytest.approx(1.0)
+    assert features["B__trend"] == pytest.approx(2.0)
+    assert features["C__trend"] == pytest.approx(0.0)
+
+
 def test_adapter_rejects_conflicting_label_fields():
     record = make_record(0, True)
     record["labels"]["anomaly_present"] = "No"
