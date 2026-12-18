@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import IsolationForest
+from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import (
     average_precision_score, confusion_matrix, f1_score,
@@ -82,12 +82,22 @@ def _summarize_kpis(kpis: Any) -> dict[str, float]:
         x = np.arange(len(series), dtype=float)
         q10, q50, q90 = np.quantile(series, [.10, .50, .90])
         centered_x = x - x.mean()
+        q10, q50, q90 = np.quantile(series, [.10, .50, .90])
+        centered_x = x - x.mean()
         stats = {
             "mean": float(np.mean(series)), "std": float(np.std(series)),
             "min": float(np.min(series)), "max": float(np.max(series)),
             "q10": float(q10), "q50": float(q50), "q90": float(q90),
             "trend": float(np.dot(centered_x, series - series.mean()) / np.dot(centered_x, centered_x)),
+            "zero_fraction": float(np.mean(np.isclose(series, 0.0))),
+            "diff_abs_mean": float(np.mean(np.abs(np.diff(series)))),
+            "diff_std": float(np.std(np.diff(series))),
         }
+        for segment_index, segment in enumerate(np.array_split(series, 4)):
+            stats[f"segment_{segment_index}_mean"] = float(np.mean(segment))
+            stats[f"segment_{segment_index}_std"] = float(np.std(segment))
+            stats[f"segment_{segment_index}_min"] = float(np.min(segment))
+            stats[f"segment_{segment_index}_max"] = float(np.max(segment))
         for stat, number in stats.items():
             features[f"{prefix}__{stat}"] = number
     if usable < 3:
@@ -221,22 +231,20 @@ def validate_download_manifest(manifest_path: str | Path, input_path: str | Path
     return manifest
 
 
-def _feature_matrices(train_normal: pd.DataFrame, validation: pd.DataFrame, test: pd.DataFrame):
-    names = sorted(set(train_normal.columns) | set(validation.columns) | set(test.columns))
-    names = [name for name in names if "__" in name]
+def _feature_matrices(train_normal: pd.DataFrame, *frames: pd.DataFrame):
+    names = sorted(set(train_normal.columns).union(*(set(frame.columns) for frame in frames)))
+    names = [name for name in names if '__' in name]
     if not names:
-        raise ValueError("No numeric KPI summary features were extracted")
+        raise ValueError('No numeric KPI summary features were extracted')
     train_raw = train_normal.reindex(columns=names).replace([np.inf, -np.inf], np.nan)
     keep = train_raw.columns[train_raw.isna().mean() <= .50].tolist()
     if not keep:
-        raise ValueError("No KPI feature is sufficiently populated in normal training windows")
+        raise ValueError('No KPI feature is sufficiently populated in normal training windows')
     medians = train_raw[keep].median()
-    train_x = train_raw[keep].fillna(medians).to_numpy(dtype=float)
     def transform(frame):
         raw = frame.reindex(columns=keep).replace([np.inf, -np.inf], np.nan)
         return raw.fillna(medians).to_numpy(dtype=float)
-    return train_x, transform(validation), transform(test), keep
-
+    return tuple(transform(frame) for frame in frames) + (keep,)
 
 class RobustWindowDetector:
     """Robust maximum absolute z-score over training-normal KPI summaries."""
@@ -271,55 +279,69 @@ def _metrics(frame: pd.DataFrame, scores: np.ndarray, threshold: float) -> tuple
 
 def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: int = 53):
     if not 0 < target_fpr < .5:
-        raise ValueError("target_fpr must be between 0 and 0.5")
+        raise ValueError('target_fpr must be between 0 and 0.5')
     train, validation, test, split = stratified_source_group_split(frame, seed=seed)
     normal_train = train[train.is_anomaly == 0]
-    x_train, x_validation, x_test, features = _feature_matrices(normal_train, validation, test)
-    models = {
-        "robust_window_mad": RobustWindowDetector().fit(x_train),
-        "isolation_forest": IsolationForest(
-            n_estimators=300, contamination="auto", random_state=seed, n_jobs=-1
-        ).fit(x_train),
+    x_normal_train, x_train_all, x_validation, x_test, features = _feature_matrices(normal_train, normal_train, train, validation, test)
+    unsupervised_models = {
+        'robust_window_mad': RobustWindowDetector().fit(x_normal_train),
+        'isolation_forest': IsolationForest(n_estimators=300, contamination='auto', random_state=seed, n_jobs=-1).fit(x_normal_train),
     }
-    results, predictions = {}, test[["start_time", "end_time", "is_anomaly", "event_type"]].copy()
-    for name, model in models.items():
-        val_scores = model.score_samples(x_validation) if name == "robust_window_mad" else -model.score_samples(x_validation)
-        test_scores = model.score_samples(x_test) if name == "robust_window_mad" else -model.score_samples(x_test)
+    results, predictions = {}, test[['start_time', 'end_time', 'source_group', 'is_anomaly', 'event_type']].copy()
+    for name, model in unsupervised_models.items():
+        val_scores = model.score_samples(x_validation) if name == 'robust_window_mad' else -model.score_samples(x_validation)
+        test_scores = model.score_samples(x_test) if name == 'robust_window_mad' else -model.score_samples(x_test)
         normal_scores = val_scores[validation.is_anomaly.to_numpy() == 0]
-        threshold = float(np.quantile(normal_scores, 1 - target_fpr, method="higher"))
+        threshold = float(np.quantile(normal_scores, 1 - target_fpr, method='higher'))
         results[name], predicted = _metrics(test, test_scores, threshold)
-        predictions[f"{name}_score"] = test_scores
-        predictions[f"{name}_prediction"] = predicted
+        predictions[f'{name}_score'] = test_scores
+        predictions[f'{name}_prediction'] = predicted
+    supervised = HistGradientBoostingClassifier(
+        max_iter=200, learning_rate=.05, max_leaf_nodes=15, min_samples_leaf=30,
+        l2_regularization=1.0, class_weight='balanced', early_stopping=False, random_state=seed,
+    )
+    supervised.fit(x_train_all, train.is_anomaly.to_numpy(dtype=int))
+    positive_class = int(np.where(supervised.classes_ == 1)[0][0])
+    supervised_val_scores = supervised.predict_proba(x_validation)[:, positive_class]
+    supervised_test_scores = supervised.predict_proba(x_test)[:, positive_class]
+    supervised_normal_scores = supervised_val_scores[validation.is_anomaly.to_numpy() == 0]
+    supervised_threshold = float(np.quantile(supervised_normal_scores, 1 - target_fpr, method='higher'))
+    results['hist_gradient_boosting_supervised'], supervised_predicted = _metrics(test, supervised_test_scores, supervised_threshold)
+    predictions['hist_gradient_boosting_supervised_score'] = supervised_test_scores
+    predictions['hist_gradient_boosting_supervised_prediction'] = supervised_predicted
     summary = {
-        "dataset": DATASET_ID, "license": DATASET_LICENSE,
-        "dataset_revision": "set by CLI using a pinned 40-character Hub commit SHA",
-        "evaluation_date_utc": datetime.now(timezone.utc).date().isoformat(),
-        "input_windows": int(len(frame)),
-        "anomalous_windows": int(frame.is_anomaly.sum()),
-        "normal_windows": int((frame.is_anomaly == 0).sum()),
-        "train_partition_windows": int(len(train)),
-        "train_anomalies_excluded_from_fit": int(train.is_anomaly.sum()),
-        "normal_training_windows": int(len(normal_train)),
-        "validation_anomalies": int(validation.is_anomaly.sum()),
-        "test_anomalies": int(test.is_anomaly.sum()),
-        "target_validation_false_positive_rate": target_fpr,
-        "split": split,
-        "features": {
-            "source": "numeric arrays in raw KPIs only; no description, labels, statistics, QnA, or troubleshooting text",
-            "summary_statistics": list(STATISTICS),
-            "selected_feature_count": len(features), "selected_features": features,
-            "missing_value_imputation": "per-feature median calculated from normal training windows only",
+        'dataset': DATASET_ID, 'license': DATASET_LICENSE,
+        'dataset_revision': 'set by CLI using a pinned 40-character Hub commit SHA',
+        'evaluation_date_utc': datetime.now(timezone.utc).date().isoformat(),
+        'input_windows': int(len(frame)), 'anomalous_windows': int(frame.is_anomaly.sum()),
+        'normal_windows': int((frame.is_anomaly == 0).sum()),
+        'train_partition_windows': int(len(train)),
+        'train_anomalies_excluded_from_unsupervised_fit': int(train.is_anomaly.sum()),
+        'supervised_training_windows': int(len(train)),
+        'supervised_training_anomalies': int(train.is_anomaly.sum()),
+        'normal_training_windows': int(len(normal_train)),
+        'validation_anomalies': int(validation.is_anomaly.sum()),
+        'test_anomalies': int(test.is_anomaly.sum()),
+        'test_anomaly_type_counts': test.loc[test.is_anomaly == 1, 'event_type'].value_counts().to_dict(),
+        'target_validation_false_positive_rate': target_fpr,
+        'split': split,
+        'features': {
+            'source': 'numeric arrays in raw KPIs only; no descriptions, labels, statistics, QnA, or troubleshooting text used as features',
+            'summary_statistics': list(STATISTICS),
+            'temporal_features': ['zero_fraction', 'diff_abs_mean', 'diff_std', 'four ordered segment mean/std/min/max sets'],
+            'selected_feature_count': len(features), 'selected_features': features,
+            'missing_value_imputation': 'per-feature median calculated from normal training windows only',
         },
-        "models": results,
-        "interpretation": [
-            "Window-level evaluation; event recall and detection delay are not reported because stable event/session IDs are absent from the documented schema.",
-            "Deterministic stratified source-file scenario-group holdout; no source group appears in more than one partition.",
-            "The dataset includes synthetic anomaly scenarios and a reported over-the-air jamming anomaly; metrics must not be described as carrier-wide or operator production performance.",
-            "The dataset's single published split is not treated as a predefined train/test split; this adapter creates its own time-ordered holdout.",
+        'models': results,
+        'interpretation': [
+            'Window-level evaluation; event recall and detection delay are not reported because stable event/session IDs are absent from the documented schema.',
+            'Deterministic stratified source-file scenario-group holdout; no source group appears in more than one partition.',
+            'Unsupervised models are fitted on normal training windows only; the supervised classifier is fitted on labeled training groups only.',
+            'Source-file scenario groups are not independently identified sites or sessions; site/session or future-time generalization is not established.',
+            'The dataset includes synthetic anomaly scenarios and a reported over-the-air jamming anomaly; metrics are not carrier-wide or operator production performance.',
         ],
     }
     return summary, predictions
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

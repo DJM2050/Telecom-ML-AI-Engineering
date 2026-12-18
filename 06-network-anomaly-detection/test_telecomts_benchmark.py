@@ -48,7 +48,7 @@ def test_native_adapter_extracts_numeric_kpi_statistics_only():
 
 
 def test_kpi_trend_uses_least_squares_slope():
-    features = _summarize_kpis({'A': [0, 1, 2, 3], 'B': [2, 4, 6, 8], 'C': [5, 5, 5, 5]})
+    features = _summarize_kpis({'A': list(range(8)), 'B': [2 * x for x in range(8)], 'C': [5] * 8})
     assert features['A__trend'] == pytest.approx(1.0)
     assert features['B__trend'] == pytest.approx(2.0)
     assert features['C__trend'] == pytest.approx(0.0)
@@ -104,8 +104,11 @@ def test_source_group_split_is_stratified_and_prevents_scenario_leakage():
 def test_benchmark_fits_only_normal_training_windows_and_reports_window_metrics():
     summary, predictions = run_telecomts_benchmark(make_frame())
     assert set(summary["models"]) == {"robust_window_mad", "isolation_forest"}
-    assert summary["train_anomalies_excluded_from_fit"] == 60
+    assert summary["train_anomalies_excluded_from_unsupervised_fit"] == 60
     assert summary["normal_training_windows"] == 120
+    assert summary["supervised_training_windows"] == summary["train_partition_windows"]
+    assert summary["supervised_training_anomalies"] == 60
+    assert "hist_gradient_boosting_supervised" in summary["models"]
     assert summary["split"]["group_holdout"] is True
     assert summary["features"]["selected_feature_count"] > 0
     assert "false_alerts_per_1000_normal_windows" in summary["models"]["robust_window_mad"]
