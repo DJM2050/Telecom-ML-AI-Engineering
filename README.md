@@ -20,7 +20,9 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
 | 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
-| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Baseline validated; integration update pending CI |\n| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Pending full CI |\n| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI CSV export and Docker packaging | Pending CI |
+| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Baseline validated; integration update pending CI |
+| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Pending full CI |
+| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI CSV export and Docker packaging | Pending CI |
 
 **Validation evidence:** The previous 11-project baseline passed on Python 3.11 (27 tests). Projects 11-13 have since received integration and API changes; the expanded 13-project workflow is not yet verified. See the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
 
@@ -77,7 +79,7 @@ Each project README contains its run and test commands. The GitHub Actions workf
 03-traffic-forecasting/          08-telecom-rag-copilot/
 04-predictive-maintenance/       09-autonomous-network-operations/
 05-energy-optimization/          10-telecom-digital-twin/
-11-integrated-network-assurance/
+11-integrated-network-assurance/  12-telecom-data-integration/  13-telecom-platform/
 datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 ```
