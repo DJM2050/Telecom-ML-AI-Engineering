@@ -3,12 +3,13 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 116](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040)
-- Verified commit: `4149e4c8fe626f76f645a53e48c06874a3b3cb9e`
+- Workflow: [Telecom Portfolio Tests — run 162](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50391155284)
+- CI-verified PR head commit: `bc6c305e4ffb49ee0fcb747c28ae3d77861a86a1`
+- Merged main commit: `c60c863dc8c92c01b1648fccabd690b0d417a59f`
 - Runtime: Python 3.11
-- Project test suites: 16/16 passed
-- Automated tests: 163 passed
-- Workflow jobs: 17/17 passed
+- Project test suites: 17/17 passed
+- Automated tests: 195 passed
+- Workflow jobs: 18/18 passed
 - Container build and restricted runtime smoke: passed
 
 ## Test counts by project
@@ -102,7 +103,7 @@ Project 17 consolidates the previously separate detector/evidence and photo-usab
 
 The detector does not bundle or silently download weights. Configure `TOWER_INSPECTION_MODEL_PATH` with trusted compatible weights before calling `POST /inspect`. `POST /photo-quality` reports image resolution, luminance and contrast flags only; it does not infer asset condition. Human observations are explicitly separate from model detections.
 
-The two predecessor pull requests passed their independent CI runs (PR #8 run 131 and PR #9 run 136). The consolidated implementation adds the photo-quality endpoint to the detector API and extends the test suite; its consolidated CI run is pending and Project 17 is not included in the 16-suite / 163-test baseline above until that run passes.
+The two predecessor pull requests passed their independent CI runs (PR #8 run 131 and PR #9 run 136). The consolidated implementation adds the photo-quality endpoint to the detector API and extends the test suite. Consolidated CI run 162 passed all 32 Project 17 tests; the full repository passed 17/17 project suites, 195 tests, and 18/18 workflow jobs including the restricted Project 13 container smoke test.
 
 No detector accuracy, field readiness, structural integrity, electrical safety, RF compliance, climbing safety or maintenance efficacy is claimed. Field validation requires authorized site imagery, independent expert labels, site/tower-held-out evaluation and competent-person acceptance.
 
