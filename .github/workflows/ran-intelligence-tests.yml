@@ -19,6 +19,7 @@ on:
       - "14-telecom-inventory-analytics/**"
       - "15-ai-ran-kpi-forecasting-rapp/**"
       - "16-telecom-visual-inspection/**"
+      - "17-tower-antenna-inspection/**"
       - "requirements.txt"
       - "README.md"
       - "docs/**"
@@ -41,6 +42,7 @@ on:
       - "14-telecom-inventory-analytics/**"
       - "15-ai-ran-kpi-forecasting-rapp/**"
       - "16-telecom-visual-inspection/**"
+      - "17-tower-antenna-inspection/**"
       - "requirements.txt"
       - "README.md"
       - "docs/**"
@@ -73,6 +75,7 @@ jobs:
           - 14-telecom-inventory-analytics
           - 15-ai-ran-kpi-forecasting-rapp
           - 16-telecom-visual-inspection
+          - 17-tower-antenna-inspection
     name: Test ${{ matrix.project }}
     steps:
       - name: Check out repository
@@ -90,6 +93,9 @@ jobs:
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install Pillow
+      - name: Install Project 17 image dependencies
+        if: matrix.project == '17-tower-antenna-inspection'
+        run: python -m pip install -r 17-tower-antenna-inspection/requirements.txt
       - name: Run project tests
         working-directory: ${{ matrix.project }}
         run: python -m pytest -q
