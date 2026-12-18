@@ -37,7 +37,10 @@ on:
       - "12-telecom-data-integration/**"
       - "13-telecom-platform/**"
       - "14-telecom-inventory-analytics/**"
+      - "15-ai-ran-kpi-forecasting-rapp/**"
       - "requirements.txt"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/ran-intelligence-tests.yml"
 
 concurrency:
