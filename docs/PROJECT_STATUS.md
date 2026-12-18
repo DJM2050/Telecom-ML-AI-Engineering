@@ -19,7 +19,7 @@
 
 ## Validation evidence
 
-All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built, Compose configuration validated, and the restricted container passed health, assurance API, inventory readiness and Power BI export checks. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175) and [validation report](VALIDATION_REPORT.md).
+All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built, Compose configuration validated, and the restricted container passed health, assurance API, inventory readiness and Power BI export checks. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248783478) and [validation report](VALIDATION_REPORT.md).
 
 ## Status definitions
 
@@ -28,3 +28,8 @@ All 14 project suites passed on Python 3.11: 62 automated tests. The Docker imag
 - **Deployed:** repeatable deployment and operational checks have been verified.
 
 Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not establish carrier-grade model performance, business savings, or production readiness. Update statuses only with reproducible evidence.
+
+
+## External benchmark review
+
+A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). The next proposed release focus is an O-RAN-inspired KPI forecasting/advisory rApp pattern, followed by public-benchmark anomaly evaluation and a measured telecom RCA assistant.
