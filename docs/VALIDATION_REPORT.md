@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 60](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348)
-- Verified commit: `c3bbb3d88f88b313f0f5099f0602b4573c63820f`
+- Workflow: [Telecom Portfolio Tests — run 64](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089)
+- Verified commit: `30a5a81140efb86de299fedb90e8c09fa8d63e98`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 108 passed
+- Automated tests: 110 passed
 - Container build and runtime smoke: passed
 - Workflow jobs: 16/16 passed
 
@@ -23,20 +23,20 @@
 | 06 Network KPI Anomaly Detection | 11 |
 | 07 QoS & Customer Experience | 1 |
 | 08 Telecom RAG Copilot | 15 |
-| 09 Governed Telecom Operations Workflow | 18 |
+| 09 Governed Telecom Operations Workflow | 20 |
 | 10 Telecom Network Digital Twin | 4 |
 | 11 Integrated Network Assurance | 7 |
 | 12 Telecom Data Integration | 11 |
 | 13 Telecom Operations Intelligence API | 12 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 9 |
-| **Total** | **108** |
+| **Total** | **110** |
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348/artifacts/17207830710) — synthetic telemetry, test predictions, and model metrics.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348/artifacts/17206554075) — curated query results and retrieval metrics.
-- [Project 09 governed operations simulation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348/artifacts/17207830753) — read-only simulation, approved proposal, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17207716135) — synthetic telemetry, test predictions, and model metrics.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17207686112) — curated query results and retrieval metrics.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089/artifacts/17208200329) — read-only simulation, proposal, approvals, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -57,4 +57,4 @@ The smoke test used synthetic sample feeds and CI-only credentials. No live oper
 
 ## Scope and limitations
 
-This report proves that the documented tests, benchmark execution, artifact uploads, and container smoke checks passed at the referenced commit. Project 06 metrics are generated from synthetic data. Project 08 retrieval metrics use a small curated sample corpus and query set. Project 09 verifies workflow policy and simulation mechanics only. None establishes field accuracy, production answer quality, carrier-grade performance, business savings, or deployment into an operator environment. Project 09 has no live network executor. Production adoption requires authorized data, source-specific adapters, enterprise identity, managed secrets, TLS ingress, rate limiting, immutable audit storage, monitoring, operational ownership, and domain-owner approval.
+This report proves that the documented tests, benchmark execution, artifact uploads, and container smoke checks passed at the referenced commit. Project 06 metrics are generated from synthetic data. Project 08 retrieval metrics use a small curated sample corpus and query set. Project 09 verifies workflow policy, evidence traceability, approval controls, and simulation mechanics only. None establishes field accuracy, production answer quality, carrier-grade performance, business savings, or deployment into an operator environment. Project 09 has no live network executor. Production adoption requires authorized data, source-specific adapters, enterprise identity, managed secrets, TLS ingress, rate limiting, immutable audit storage, monitoring, operational ownership, and domain-owner approval.

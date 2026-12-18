@@ -34,7 +34,7 @@ Additional useful references:
 | RAN forecasting | Project 03 is a baseline time-series forecast | KPM-style contracts, multiple baselines, advisory policy artefacts | **P0** |
 | Anomaly detection | Project 06 is a synthetic Isolation Forest prototype | Public datasets, model comparisons, ablations, operational alert budgets | **P0** |
 | Telecom RAG/RCA | Project 08 is TF-IDF with citations, access groups, and abstention | Hybrid retrieval, reranking, answer grounding, evaluated RCA | **P1** |
-| Agentic operations | Project 09 is a deny-by-default state machine with independent approvals, risk tiers, idempotency, change-window enforcement, and hash-chained audit | Specialized agents, typed tools, workflow traces, simulation-first control | **P1** |
+| Agentic operations | Project 09 is a deny-by-default state machine with independent approvals, risk tiers, idempotency, change-window enforcement, hash-chained audit, and a cross-project anomaly-to-runbook evidence workflow | Specialized agents, typed tools, workflow traces, simulation-first control | **P1** |
 | Integration and assurance | Projects 11–14 connect data feeds, assurance, API, inventory and site readiness | Strong portfolio-level integration already; improve source contracts and evidence | **P0** |
 | Research reproducibility | 62 automated tests and CI/container smoke checks | Public benchmark datasets, fixed seeds, model cards, experiment manifests, result artefacts | **P0** |
 | Presentation | Root README and project documentation | Published evidence portal, architecture diagrams, concise demo path, citations | **P1** |
@@ -63,7 +63,7 @@ Project 08 now has hybrid BM25 + TF-IDF retrieval, lexical reranking, pre-score 
 
 ### 4. Integrate anomaly, retrieval, and governed operations evidence
 
-Project 09 now accepts evidence references and binds them to the proposal digest. The next step is a typed orchestration layer that consumes Project 06 alert IDs and Project 08 citation IDs, builds a reviewable change proposal, and passes it through Project 09 policy and approval controls. It must not infer that an anomaly or retrieved passage alone authorizes a network change.
+Project 09 now accepts evidence references and binds them to the proposal digest. Its CI demonstration consumes a Project 06 throughput-drop event and Project 08 radio-runbook citation, builds a reviewable change proposal, and passes it through independent approval and simulation controls. The action is explicitly human-selected; an anomaly or retrieved passage alone never authorizes a network change.
 
 ### 5. Strengthen integration contracts
 

@@ -18,7 +18,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 06 | [Network KPI Anomaly Detection](06-network-anomaly-detection/) | Robust MAD and Isolation Forest; chronological evaluation, event metrics, reproducible benchmark artifact | Validated prototype |
 | 07 | [QoS & Customer Experience](07-qos-customer-experience/) | Aggregated QoS degradation classifier | Validated |
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | BM25 + TF-IDF retrieval, pre-score ACLs, injection quarantine, cited evidence, FastAPI RBAC, evaluation | Validated prototype |
-| 09 | [Governed Telecom Operations Workflow](09-autonomous-network-operations/) | Scoped approvals, risk-tiered policy, change windows, idempotency, simulation-only execution, hash-chained audit | Validated prototype |
+| 09 | [Governed Telecom Operations Workflow](09-autonomous-network-operations/) | Independent approvals, risk-tiered policy, evidence-bound proposals, change windows, hash-chained audit, cross-project simulation | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
@@ -26,7 +26,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Validated prototype |
 
-**Validation evidence:** All 15 project suites passed on Python 3.11: 108 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [16-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50253409348) and [validation report](docs/VALIDATION_REPORT.md).
+**Validation evidence:** All 15 project suites passed on Python 3.11: 110 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [16-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50254071089) and [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
