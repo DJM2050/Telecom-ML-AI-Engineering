@@ -32,6 +32,7 @@ on:
       - "10-telecom-digital-twin/**"
       - "11-integrated-network-assurance/**"
       - "12-telecom-data-integration/**"
+      - "13-telecom-platform/**"
       - "requirements.txt"
       - ".github/workflows/ran-intelligence-tests.yml"
 
