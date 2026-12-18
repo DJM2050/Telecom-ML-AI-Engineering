@@ -53,6 +53,10 @@ docker compose -f compose.yaml up --build
 \`\`\`
 The service listens on port 8000. Never commit .env.
 
+## Container verification
+
+The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, and CSV export.
+
 ## Tests
 \`\`\`bash
 python -m pytest -q
