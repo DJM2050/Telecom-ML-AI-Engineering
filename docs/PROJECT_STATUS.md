@@ -12,7 +12,9 @@
 | 08 Telecom RAG Copilot | Retrieval prototype implemented | Passed | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
 | 09 AI-Assisted Operations | Guardrail prototype implemented | Passed | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
-| 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Baseline passed; new handoff test pending | Six baseline tests passed previously; one new CSV-ingestion test awaits the current CI run |\n| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending full CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |\n| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Pending CI | FastAPI endpoints, environment-based bearer authentication, RBAC, audit metadata, Power BI CSV export, Docker packaging |
+| 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Baseline passed; new handoff test pending | Six baseline tests passed previously; one new CSV-ingestion test awaits the current CI run |
+| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending full CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |
+| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Pending CI | FastAPI endpoints, environment-based bearer authentication, RBAC, audit metadata, Power BI CSV export, Docker packaging |
 
 ## Validation evidence
 
