@@ -96,6 +96,16 @@ The API's 20-test suite verifies public liveness, viewer/analyst/admin permissio
 
 These controls improve the reference implementation but do not replace TLS ingress, a managed identity provider, short-lived credentials, rate limiting, gateway request-size controls, centralized immutable audit, or production security monitoring.
 
+## Project 17 tower and antenna inspection
+
+Project 17 consolidates the previously separate detector/evidence and photo-usability/checklist prototypes. Its implementation includes a local-only YOLO adapter, validated bounding-box and class schema, conservative human-review triage, JSON/CSV detection reports, image-usability checks, reviewer-entered observations, a read-only FastAPI interface and upload/image-dimension controls.
+
+The detector does not bundle or silently download weights. Configure `TOWER_INSPECTION_MODEL_PATH` with trusted compatible weights before calling `POST /inspect`. `POST /photo-quality` reports image resolution, luminance and contrast flags only; it does not infer asset condition. Human observations are explicitly separate from model detections.
+
+The two predecessor pull requests passed their independent CI runs (PR #8 run 131 and PR #9 run 136). The consolidated implementation adds the photo-quality endpoint to the detector API and extends the test suite; its consolidated CI run is pending and Project 17 is not included in the 16-suite / 163-test baseline above until that run passes.
+
+No detector accuracy, field readiness, structural integrity, electrical safety, RF compliance, climbing safety or maintenance efficacy is claimed. Field validation requires authorized site imagery, independent expert labels, site/tower-held-out evaluation and competent-person acceptance.
+
 ## Project 16 visual-inspection validation
 
 The new project adapts the MIT-licensed upstream PyTorch CNN pattern to a deterministic synthetic telecom visual-pattern dataset. CI installed CPU PyTorch and Pillow and passed all seven tests: dataset shape/labels, train/validation split cardinality, invalid dataset arguments, CNN output shape, one-epoch training/model persistence, image tensor preprocessing, and invalid-image rejection. These tests validate pipeline mechanics only; they do not establish performance on real telecom imagery. The included Project 16 Dockerfile has not yet had a dedicated container smoke test.
