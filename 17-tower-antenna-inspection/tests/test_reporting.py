@@ -35,9 +35,8 @@ def test_asset_id_is_mandatory():
 
 
 def test_csv_neutralizes_formula_injection_in_user_metadata():
-    record = build_inspection_record([], 100, 100, asset_id="=HYPERLINK(\"https://example.invalid\")", capture_reference="@SUM(1,1)")
+    record = build_inspection_record([Detection("panel_antenna", 0.9, BoundingBox(1, 1, 10, 10))], 100, 100, asset_id="=HYPERLINK(\"https://example.invalid\")", capture_reference="@SUM(1,1)")
     rows = list(csv.DictReader(io.StringIO(to_csv(record))))
-    assert rows == []
-    exported = to_csv(record)
-    assert "'=HYPERLINK" in exported
-    assert "'@SUM" in exported
+    assert len(rows) == 1
+    assert rows[0]["asset_id"].startswith("'=HYPERLINK")
+    assert rows[0]["capture_reference"].startswith("'@SUM")
