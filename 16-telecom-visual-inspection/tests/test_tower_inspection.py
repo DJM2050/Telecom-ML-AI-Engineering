@@ -9,7 +9,7 @@ from telecom_vision.tower_inspection import validate_inspection_record
 def test_tower_dataset_has_six_balanced_pattern_classes():
     dataset = SyntheticTowerAntennaDataset(n_samples=60)
     assert len(TOWER_CLASS_NAMES) == 6
-    assert {dataset[i][1] for i in range(len(dataset))} == set(range(6))
+    assert {int(dataset[i][1]) for i in range(len(dataset))} == set(range(6))
     assert dataset[0][0].shape == (1, 64, 64)
 
 
