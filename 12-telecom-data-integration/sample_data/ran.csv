@@ -1,0 +1,3 @@
+date,site_id,region,availability_pct,accessibility_pct,retainability_pct,prb_utilization_pct
+2026-10-01,SITE-0001,North,97.8,97.2,98.1,82.5
+2026-10-01,SITE-0002,South,99.6,99.4,99.5,61.2
