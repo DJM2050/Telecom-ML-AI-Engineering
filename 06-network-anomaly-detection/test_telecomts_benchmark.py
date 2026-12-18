@@ -7,7 +7,7 @@ import pytest
 
 from telecomts_benchmark import (
     convert_record, load_telecomts_jsonl, stratified_source_group_split, _summarize_kpis,
-    run_telecomts_benchmark, sha256_file, validate_hub_revision, validate_download_manifest,
+    run_telecomts_benchmark, run_repeated_benchmarks, sha256_file, validate_hub_revision, validate_download_manifest,
 )
 
 
@@ -189,3 +189,19 @@ def test_download_manifest_binds_revision_and_exact_input_hash(tmp_path):
     data.write_bytes(b'{"sample":null}\n')
     with pytest.raises(ValueError, match="SHA-256"):
         validate_download_manifest(path, data, "a" * 40)
+
+
+def test_repeated_seed_evaluation_reports_per_split_and_aggregate_metrics():
+    summary, predictions = run_repeated_benchmarks(make_frame(), target_fpr=.01, seeds=[53, 101])
+    repeated = summary["repeated_seed_evaluation"]
+    assert repeated["repeat_count"] == 2
+    assert repeated["requested_seeds"] == [53, 101]
+    assert len(repeated["per_seed"]) == 2
+    assert repeated["aggregate"]["hist_gradient_boosting_supervised"]["f1"]["mean"] >= 0
+    assert repeated["aggregate"]["hist_gradient_boosting_supervised"]["f1"]["sample_std"] >= 0
+    assert "robust_window_mad_prediction" in predictions
+
+
+def test_repeated_seed_evaluation_rejects_duplicate_or_single_seed():
+    with pytest.raises(ValueError, match="two unique seeds"):
+        run_repeated_benchmarks(make_frame(), target_fpr=.01, seeds=[53, 53])

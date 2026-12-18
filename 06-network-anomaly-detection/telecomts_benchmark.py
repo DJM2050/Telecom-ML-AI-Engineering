@@ -341,11 +341,50 @@ def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: 
     }
     return summary, predictions
 
+def run_repeated_benchmarks(frame: pd.DataFrame, target_fpr: float, seeds: list[int]):
+    """Evaluate fixed models over multiple source-group holdout seeds."""
+    if len(seeds) < 2 or len(set(seeds)) != len(seeds):
+        raise ValueError('At least two unique seeds are required for repeated evaluation')
+    runs = []
+    primary_summary = primary_predictions = None
+    metric_names = ('precision', 'recall', 'f1', 'average_precision', 'roc_auc', 'false_alerts_per_1000_normal_windows')
+    for index, seed in enumerate(seeds):
+        summary, predictions = run_telecomts_benchmark(frame, target_fpr=target_fpr, seed=int(seed))
+        runs.append({
+            'requested_seed': int(seed),
+            'selected_split_seed': summary['split']['random_seed'],
+            'split': summary['split'],
+            'models': summary['models'],
+        })
+        if index == 0:
+            primary_summary, primary_predictions = summary, predictions
+    model_names = list(runs[0]['models'])
+    aggregate = {}
+    for model_name in model_names:
+        aggregate[model_name] = {}
+        for metric in metric_names:
+            values = np.asarray([run['models'][model_name][metric] for run in runs], dtype=float)
+            aggregate[model_name][metric] = {
+                'mean': float(values.mean()),
+                'sample_std': float(values.std(ddof=1)),
+                'min': float(values.min()),
+                'max': float(values.max()),
+            }
+    primary_summary['repeated_seed_evaluation'] = {
+        'requested_seeds': [int(seed) for seed in seeds],
+        'repeat_count': len(runs),
+        'primary_seed': int(seeds[0]),
+        'per_seed': runs,
+        'aggregate': aggregate,
+        'interpretation': 'Each seed creates a different deterministic source-scenario group holdout. Repeated splits quantify sensitivity to group assignment, not independent site/session or operator generalization. Test groups may recur across different seeds; each individual split remains group-disjoint.',
+    }
+    return primary_summary, primary_predictions
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, help="Path to the upstream TelecomTS chunked JSONL file")
     parser.add_argument("--output-dir", default="reports/telecomts")
     parser.add_argument("--target-fpr", type=float, default=.01)
+    parser.add_argument("--seeds", default="53,101,202,303,404", help="Comma-separated unique seeds for repeated source-group holdout evaluation (minimum two)")
     parser.add_argument("--dataset-revision", required=True,
                         help="Full immutable 40-character Hugging Face dataset commit SHA")
     parser.add_argument("--download-manifest", help="Optional manifest from download_telecomts.py; verifies revision and exact input bytes")
@@ -357,7 +396,13 @@ def main():
     input_path = Path(args.input)
     frame = load_telecomts_jsonl(input_path)
     download_manifest = validate_download_manifest(args.download_manifest, input_path, revision) if args.download_manifest else None
-    summary, predictions = run_telecomts_benchmark(frame, args.target_fpr)
+    try:
+        seeds = [int(value.strip()) for value in args.seeds.split(",") if value.strip()]
+        if len(seeds) < 2 or len(set(seeds)) != len(seeds):
+            raise ValueError("provide at least two unique integer seeds")
+    except ValueError as exc:
+        parser.error(f"invalid --seeds: {exc}")
+    summary, predictions = run_repeated_benchmarks(frame, args.target_fpr, seeds)
     summary["dataset_revision"] = revision
     summary["input_file_sha256"] = sha256_file(input_path)
     summary["input_file_bytes"] = input_path.stat().st_size

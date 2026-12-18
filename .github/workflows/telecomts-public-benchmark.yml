@@ -3,6 +3,11 @@ name: TelecomTS Public Dataset Benchmark
 on:
   workflow_dispatch:
     inputs:
+      seeds:
+        description: Comma-separated unique seeds for repeated source-group holdout evaluation
+        required: true
+        type: string
+        default: "53,101,202,303,404"
       dataset_revision:
         description: Full immutable Hugging Face dataset commit SHA
         required: true
@@ -43,6 +48,7 @@ jobs:
           --dataset-revision '${{ inputs.dataset_revision }}'
           --download-manifest data/telecomts/download_manifest.json
           --output-dir reports/telecomts
+          --seeds '${{ inputs.seeds }}'
       - name: Add benchmark summary to workflow run
         working-directory: 06-network-anomaly-detection
         run: |
@@ -56,6 +62,7 @@ jobs:
               f"- Input SHA-256: `{report['input_file_sha256']}`",
               f"- Windows: {report['input_windows']:,} ({report['anomalous_windows']:,} anomalous)",
               f"- Split strategy: {report['split']['strategy']}",
+              f"- Repeated seeds: {report['repeated_seed_evaluation']['requested_seeds']}",
               f"- Source groups: {report['split']['source_group_count']} (train={report['split']['train_source_groups']}, validation={report['split']['validation_source_groups']}, test={report['split']['test_source_groups']})",
           ]
           for name, metrics in report['models'].items():
