@@ -109,6 +109,18 @@ jobs:
           path: 08-telecom-rag-copilot/reports/ci/
           if-no-files-found: error
           retention-days: 30
+      - name: Generate Project 09 operations simulation
+        if: matrix.project == '09-autonomous-network-operations'
+        working-directory: 09-autonomous-network-operations
+        run: python operations_guardrails.py --output-dir reports/ci
+      - name: Upload Project 09 governance evidence
+        if: matrix.project == '09-autonomous-network-operations'
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-09-governance-simulation-${{ github.sha }}
+          path: 09-autonomous-network-operations/reports/ci/
+          if-no-files-found: error
+          retention-days: 30
 
   container-smoke:
     name: Container build and runtime smoke test
