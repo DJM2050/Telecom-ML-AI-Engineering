@@ -42,3 +42,15 @@ Any subset of the four source arguments can be supplied. Outputs default to the 
 ## Limitations and controls
 
 This is a CSV-based integration prototype, not a live OSS/BSS connector or streaming ingestion service. It has no vendor-specific API adapters, schema registry, identity mapping service, scheduling, secrets management, or production observability. Use synthetic, public, or explicitly authorized and sanitized data. Missingness is intentionally preserved for downstream policy decisions; do not treat a partial record as a healthy site.
+
+
+## End-to-end sample
+
+From the repository root, run the bundled sample feeds through reconciliation and then Project 11:
+
+```bash
+python 12-telecom-data-integration/source_reconciliation.py --ran 12-telecom-data-integration/sample_data/ran.csv --transport 12-telecom-data-integration/sample_data/transport.csv --energy 12-telecom-data-integration/sample_data/energy.csv --operations 12-telecom-data-integration/sample_data/operations.csv --output-dir outputs
+python 11-integrated-network-assurance/assurance_pipeline.py --input outputs/canonical_site_day.csv --output-dir outputs/assurance
+```
+
+The integration test exercises this handoff in-process. Project 11 rejects rows with missing required measurements, so inspect the reconciliation report and resolve source gaps before scoring.
