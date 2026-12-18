@@ -19,7 +19,7 @@
 
 ## Validation evidence
 
-All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built, Compose configuration validated, and the restricted container passed health, assurance API, inventory readiness and Power BI export checks. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247987210) and [validation report](VALIDATION_REPORT.md).
+All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built, Compose configuration validated, and the restricted container passed health, assurance API, inventory readiness and Power BI export checks. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175) and [validation report](VALIDATION_REPORT.md).
 
 ## Status definitions
 
