@@ -20,11 +20,11 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
 | 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
-| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Baseline validated; integration update pending CI |
-| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Pending full CI |
-| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI CSV export and Docker packaging | Pending CI |
+| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Validated prototype |
+| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
+| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI CSV export and Docker packaging | Validated prototype |
 
-**Validation evidence:** The previous 11-project baseline passed on Python 3.11 (27 tests). Projects 11-13 have since received integration and API changes; the expanded 13-project workflow is not yet verified. See the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
+**Validation evidence:** **Validation evidence:** 48 automated tests passed across all 13 project suites on Python 3.11. The Docker image built, Compose configuration validated, and a restricted container passed health, authenticated API, and Power BI CSV smoke tests. See the [successful 14-job workflow](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247045984) and [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
