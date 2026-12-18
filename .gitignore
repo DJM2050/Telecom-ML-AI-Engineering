@@ -32,3 +32,6 @@ data/interim/*
 *.onnx
 *.h5
 *.keras
+
+13-telecom-platform/data/
+13-telecom-platform/inventory-data/
