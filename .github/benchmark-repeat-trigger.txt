@@ -1,1 +1,1 @@
-Temporary one-shot trigger for repeated-seed TelecomTS source-group benchmark.
+Trigger commit 2: run the repeated-seed TelecomTS benchmark from the pinned dataset snapshot.
