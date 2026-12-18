@@ -25,7 +25,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Validated prototype |
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 
-**Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247987210) and [validation report](docs/VALIDATION_REPORT.md).
+**Validation evidence:** All 14 project suites passed on Python 3.11: 62 automated tests. The Docker image built successfully, Compose configuration validated, and a restricted container passed health, authenticated network-assurance, inventory-readiness, and Power BI export smoke tests. See the [15-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50248407175) and [validation report](docs/VALIDATION_REPORT.md).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
