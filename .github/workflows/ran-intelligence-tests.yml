@@ -85,6 +85,18 @@ jobs:
       - name: Run project tests
         working-directory: ${{ matrix.project }}
         run: python -m pytest -q
+      - name: Generate Project 06 benchmark evidence
+        if: matrix.project == '06-network-anomaly-detection'
+        working-directory: 06-network-anomaly-detection
+        run: python anomaly_detection.py --output-dir reports/ci
+      - name: Upload Project 06 benchmark evidence
+        if: matrix.project == '06-network-anomaly-detection'
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-06-anomaly-benchmark-${{ github.sha }}
+          path: 06-network-anomaly-detection/reports/ci/
+          if-no-files-found: error
+          retention-days: 30
 
   container-smoke:
     name: Container build and runtime smoke test
