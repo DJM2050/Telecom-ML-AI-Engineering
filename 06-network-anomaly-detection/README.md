@@ -21,7 +21,7 @@ python anomaly_detection.py
 python -m pytest -q
 ```
 
-Outputs: `reports/latest/benchmark_summary.json`, `test_predictions.csv`, and deterministic `synthetic_telemetry.csv`.
+Outputs: `reports/latest/benchmark_summary.json`, `test_predictions.csv`, and deterministic `synthetic_telemetry.csv`. CI also runs the full CLI benchmark and publishes these files as the `project-06-anomaly-benchmark-*` workflow artifact for 30 days.
 
 ## Bring a labeled KPI CSV
 
