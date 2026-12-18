@@ -76,3 +76,10 @@ Project 13 exposes Project 12 reconciliation quality and Project 11 site-priorit
 ## Procurement and site-readiness reconciliation (Project 14)
 
 Project 14 adds an exact-key batch reconciliation layer for purchase orders, warehouse stock, deployed assets, and site bills of materials. It calculates open-order quantities, available warehouse stock, current deployed/on-hand position, delivered-versus-current-position deltas, and BOM-weighted site readiness. Project 13 exposes the resulting item and site datasets through read-only endpoints and Power BI-compatible exports. Model-code aliases, unit conversions, serial-number traceability, goods-receipt confirmation, and vendor ERP/warehouse adapters remain explicit integration requirements.
+
+
+## AI-RAN forecasting and advisory rApp pattern (Project 15)
+
+Project 15 demonstrates a simulation-first, non-real-time forecasting pattern over a versioned KPM-style cell telemetry contract. It uses chronological feature construction, a Ridge model, a seasonal-naive baseline, and future-window evaluation. The output is an A1-inspired advisory candidate with explicit source-window metadata and mandatory human approval.
+
+The schemas are portfolio contracts, not normative O-RAN specifications. The module has no A1/E2 interface, RIC connection, vendor integration, or network write path. Its purpose is to establish testable telemetry and advisory boundaries before any authorized operator integration is considered.
