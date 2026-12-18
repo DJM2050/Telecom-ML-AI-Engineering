@@ -20,9 +20,9 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | Local TF-IDF retrieval, access-group filter, citations, abstention | Validated prototype |
 | 09 | [AI-Assisted Network Operations](09-autonomous-network-operations/) | Deny-by-default policy simulator and audit trail | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
-| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Baseline validated; integration update pending CI |\n| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | New prototype |
+| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Baseline validated; integration update pending CI |\n| 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Pending full CI |\n| 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI CSV export and Docker packaging | Pending CI |
 
-**Validation evidence:** The previous 11-project baseline passed on Python 3.11 (27 tests). Project 12 and the new Project 11 CSV handoff test have since been added; the updated 12-project CI run is queued and not yet verified. See the [successful 11-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50245431376).
+**Validation evidence:** The previous 11-project baseline passed on Python 3.11 (27 tests). Projects 11-13 have since received integration and API changes; the expanded 13-project workflow is not yet verified. See the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -67,7 +67,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Each project README contains its run and test commands. The GitHub Actions workflow runs each project test suite independently on Python 3.11.
+Each project README contains its run and test commands. The GitHub Actions workflow runs all 13 project suites independently on Python 3.11.
 
 ## Repository structure
 
@@ -82,7 +82,7 @@ datasets/ notebooks/ src/ models/ pipelines/
 dashboards/ tests/ deployment/ docs/ .github/workflows/
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
+See [Project 13 API and deployment guide](13-telecom-platform/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), and [project status register](docs/PROJECT_STATUS.md).
 
 Maintained by **Dereje Jara** — technology strategy and governance, telecom systems, enterprise architecture, and applied AI/ML.
 
