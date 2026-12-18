@@ -19,13 +19,13 @@ python -m pip install datasets
 python -c "from datasets import load_dataset; d=load_dataset('AliMaatouk/TelecomTS', data_files={'full':'**/chunked.jsonl'})['full']; d.to_json('telecomts.jsonl')"
 \`\`\`
 
-Then run from this directory:
+Then run from this directory. The revision must be the full 40-character commit SHA from the Hugging Face dataset history, not \`main\` or a movable tag:
 
 \`\`\`bash
-python telecomts_benchmark.py --input /path/to/telecomts.jsonl --dataset-revision <immutable-hub-commit> --output-dir reports/telecomts
+python telecomts_benchmark.py --input /path/to/telecomts.jsonl --dataset-revision <40-character-commit-sha> --output-dir reports/telecomts
 \`\`\`
 
-The loader is local-file only. It accepts JSONL and does not silently download large data.
+The loader is local-file only. It accepts JSONL and does not silently download large data. The output records the immutable Hub revision, input-file byte size, and a streaming SHA-256 digest so results can be tied to the exact local data file without loading 1.27 GB into memory.
 
 ## Feature and label policy
 
@@ -43,6 +43,6 @@ The documented schema does not provide a stable site/session identifier. Consequ
 
 ## Interpretation boundaries
 
-TelecomTS is valuable public testbed evidence, but it is not a representative multi-operator carrier dataset. Its card describes synthetic anomaly scenarios as well as a real jamming anomaly. Report sample counts, the exact dataset revision, label prevalence, temporal coverage, purged-window count, and metrics together. Do not claim carrier-grade accuracy, production deployment, or operator-wide generalization from this benchmark.
+TelecomTS is valuable public testbed evidence, but it is not a representative multi-operator carrier dataset. Its card describes synthetic anomaly scenarios as well as a real jamming anomaly. Report sample counts, the exact dataset revision, input file SHA-256, label prevalence, temporal coverage, purged-window count, and metrics together. Do not claim carrier-grade accuracy, production deployment, or operator-wide generalization from this benchmark.
 
 This benchmark is separate from Project 06's five-minute synthetic KPI benchmark. The two tasks use different KPI channels, feature spaces, sampling intervals, and anomaly definitions; their scores must not be compared directly.

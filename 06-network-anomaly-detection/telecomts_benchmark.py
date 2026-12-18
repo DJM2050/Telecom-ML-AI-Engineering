@@ -6,8 +6,10 @@ It does not coerce radio KPIs into unrelated CPU, memory, or packet-loss fields.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-from datetime import date
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +24,23 @@ from sklearn.metrics import (
 DATASET_ID = "AliMaatouk/TelecomTS"
 DATASET_LICENSE = "MIT"
 STATISTICS = ("mean", "std", "min", "max", "q10", "q50", "q90", "trend")
+HUB_COMMIT_PATTERN = re.compile(r"^[0-9a-fA-F]{40}$")
+
+
+def validate_hub_revision(revision: str) -> str:
+    """Require a full immutable 40-character Hugging Face Git commit SHA."""
+    if not isinstance(revision, str) or not HUB_COMMIT_PATTERN.fullmatch(revision):
+        raise ValueError("dataset_revision must be a full 40-character hexadecimal Hub commit SHA, not a branch or tag")
+    return revision.lower()
+
+
+def sha256_file(path: str | Path, chunk_size: int = 1024 * 1024) -> str:
+    """Compute a streaming SHA-256 without loading the full dataset into memory."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _parse_yes_no(value: Any, field: str) -> int:
@@ -231,8 +250,8 @@ def run_telecomts_benchmark(frame: pd.DataFrame, target_fpr: float = .01, seed: 
         predictions[f"{name}_prediction"] = predicted
     summary = {
         "dataset": DATASET_ID, "license": DATASET_LICENSE,
-        "dataset_revision": "user-supplied; pin an immutable Hub revision for publication",
-        "evaluation_date_utc": date.today().isoformat(),
+        "dataset_revision": "set by CLI using a pinned 40-character Hub commit SHA",
+        "evaluation_date_utc": datetime.now(timezone.utc).date().isoformat(),
         "input_windows": int(len(frame)),
         "anomalous_windows": int(frame.is_anomaly.sum()),
         "normal_windows": int((frame.is_anomaly == 0).sum()),
@@ -265,11 +284,19 @@ def main():
     parser.add_argument("--input", required=True, help="Path to the upstream TelecomTS chunked JSONL file")
     parser.add_argument("--output-dir", default="reports/telecomts")
     parser.add_argument("--target-fpr", type=float, default=.01)
-    parser.add_argument("--dataset-revision", default="main", help="Record the exact Hugging Face revision used")
+    parser.add_argument("--dataset-revision", required=True,
+                        help="Full immutable 40-character Hugging Face dataset commit SHA")
     args = parser.parse_args()
-    frame = load_telecomts_jsonl(args.input)
+    try:
+        revision = validate_hub_revision(args.dataset_revision)
+    except ValueError as exc:
+        parser.error(str(exc))
+    input_path = Path(args.input)
+    frame = load_telecomts_jsonl(input_path)
     summary, predictions = run_telecomts_benchmark(frame, args.target_fpr)
-    summary["dataset_revision"] = args.dataset_revision
+    summary["dataset_revision"] = revision
+    summary["input_file_sha256"] = sha256_file(input_path)
+    summary["input_file_bytes"] = input_path.stat().st_size
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     (output / "benchmark_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

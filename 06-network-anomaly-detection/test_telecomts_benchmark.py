@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import numpy as np
@@ -6,7 +7,7 @@ import pytest
 
 from telecomts_benchmark import (
     convert_record, load_telecomts_jsonl, purged_temporal_split,
-    run_telecomts_benchmark,
+    run_telecomts_benchmark, sha256_file, validate_hub_revision,
 )
 
 
@@ -116,3 +117,17 @@ def test_split_purges_windows_that_cross_temporal_boundaries():
     assert not (train.start_time == frame.loc[earliest_index, "start_time"]).any()
     assert train.end_time.max() < validation.start_time.min()
     assert validation.end_time.max() < test.start_time.min()
+
+
+def test_dataset_revision_requires_full_immutable_commit_sha():
+    assert validate_hub_revision("A" * 40) == "a" * 40
+    for revision in ("main", "1b3a88a", "g" * 40, ""):
+        with pytest.raises(ValueError, match="40-character"):
+            validate_hub_revision(revision)
+
+
+def test_input_file_sha256_is_streamed_and_reproducible(tmp_path):
+    path = tmp_path / "telecomts.jsonl"
+    payload = b"window-one\nwindow-two\n"
+    path.write_bytes(payload)
+    assert sha256_file(path, chunk_size=5) == hashlib.sha256(payload).hexdigest()
