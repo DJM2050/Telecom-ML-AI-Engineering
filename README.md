@@ -23,7 +23,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; canonical Project 12 CSV handoff | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, strict RBAC configuration, request-ID validation, CSV formula-injection controls, Power BI exports, Docker packaging | Validated prototype |
-| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/  16-telecom-visual-inspection/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
+| 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | Site/cell-isolated daily KPM forecasting, weekly baseline, Pydantic-validated advisory-only policy candidates | Validated prototype |
 | 16 | [Telecom Site & Equipment Visual Inspection](16-telecom-visual-inspection/) | PyTorch CNN, synthetic visual patterns, training/evaluation, inference, FastAPI and Streamlit | Validated prototype |
 
