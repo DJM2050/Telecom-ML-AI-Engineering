@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 87](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50264716281)
-- Verified commit: \`ea7fd4a4514f698588e6336e60e6430b802fdd49\`
+- Workflow: [Telecom Portfolio Tests — run 90](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618)
+- Verified commit: \`1e26b7d8475565293a39168f15fbe221212cc8ee\`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 134 passed
+- Automated tests: 135 passed
 - Container build and runtime smoke: passed
 - Workflow jobs: 16/16 passed
 
@@ -29,14 +29,14 @@
 | 12 Telecom Data Integration | 11 |
 | 13 Telecom Operations Intelligence API | 20 |
 | 14 Telecom Inventory & Site Readiness | 11 |
-| 15 AI-RAN KPI Forecasting & Advisory | 11 |
-| **Total** | **134** |
+| 15 AI-RAN KPI Forecasting & Advisory | 12 |
+| **Total** | **135** |
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50264716281/artifacts/17212467343) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50264716281/artifacts/17212341190) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
-- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50264716281/artifacts/17211647473) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618/artifacts/17211463603) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618/artifacts/17213081119) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50265862618/artifacts/17213270448) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -73,7 +73,7 @@ These controls improve the reference implementation but do not replace TLS ingre
 
 ## Project 15 forecasting validation
 
-The 11-test suite verifies input schema/range validation, duplicate rejection, exact daily cadence, prior-observation-only feature engineering, chronological holdout evaluation, advisory approval flags, and isolation of time series by the composite \`site_id\` + \`cell_id\` key. Reused cell identifiers across sites no longer share lag history or candidate IDs. The baseline is explicitly daily; higher-frequency KPM feeds must be aggregated to daily observations before using its weekly seasonal-naive comparator.
+The 12-test suite verifies input schema/range validation, duplicate rejection, exact daily cadence, prior-observation-only feature engineering, chronological holdout evaluation, site/cell isolation, advisory approval flags, and runtime Pydantic validation of the versioned advisory output contract. The contract rejects executable status, missing approval, out-of-range predictions, and timestamps without timezone information. The baseline is explicitly daily; higher-frequency KPM feeds must be aggregated to daily observations before using its weekly seasonal-naive comparator.
 
 ## Scope and limitations
 
