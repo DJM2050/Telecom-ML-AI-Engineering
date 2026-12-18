@@ -43,7 +43,7 @@ def build_demo_state() -> dict:
 def canonical_site_key(value: str) -> str:
     """Normalize SITE numeric suffix zero-padding without fuzzy matching."""
     raw = str(value).strip().upper()
-    match = re.fullmatch(r"SITE-(\\d+)", raw)
+    match = re.fullmatch(r"SITE-(\d+)", raw)
     return f"SITE-{int(match.group(1))}" if match else raw
 
 
