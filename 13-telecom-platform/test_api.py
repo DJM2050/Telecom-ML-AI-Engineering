@@ -133,9 +133,12 @@ def test_site_operational_readiness_combines_exact_site_keys(client):
     rows = response.json()
     assert len(rows) == 2
     assert all(row["integration_status"] == "matched" for row in rows)
+    assert {row["site_id"] for row in rows} == {"SITE-1", "SITE-2"}
+    assert all(row["assurance_site_id"].startswith("SITE-000") for row in rows)
+    assert all(row["inventory_site_id"].startswith("SITE-00") for row in rows)
     assert all(row["network_assurance_status"] == "assessed" for row in rows)
     assert {row["inventory_readiness_status"] for row in rows} <= {"ready", "gaps"}
-    site_two = next(row for row in rows if row["site_id"] == "SITE-002")
+    site_two = next(row for row in rows if row["site_id"] == "SITE-2")
     assert site_two["readiness_pct"] == pytest.approx(71.43, abs=.01)
     assert site_two["priority"] in {"Routine", "Monitor", "High", "Critical"}
 
@@ -154,6 +157,25 @@ def test_site_operational_readiness_rejects_ambiguous_site_mapping(client):
         app.state.demo_state["inventory"]["site_readiness"],
         app.state.demo_state["inventory"]["site_readiness"].iloc[[0]],
     ], ignore_index=True)
+    response = TestClient(app).get("/api/v1/sites/operational-readiness",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    assert response.status_code == 409
+
+def test_site_operational_readiness_preserves_unmatched_sites(client):
+    app = create_app()
+    app.state.demo_state["inventory"]["site_readiness"].loc[0, "site_id"] = "SITE-999"
+    response = TestClient(app).get("/api/v1/sites/operational-readiness",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    assert response.status_code == 200
+    rows = response.json()
+    assert len(rows) == 3
+    assert {row["integration_status"] for row in rows} == {
+        "matched", "missing_inventory_mapping", "missing_network_assurance"
+    }
+
+def test_site_operational_readiness_rejects_canonical_key_collisions(client):
+    app = create_app()
+    app.state.demo_state["queue"].loc[1, "site_id"] = "SITE-00001"
     response = TestClient(app).get("/api/v1/sites/operational-readiness",
         headers={"Authorization":"Bearer viewer-test-token"})
     assert response.status_code == 409
