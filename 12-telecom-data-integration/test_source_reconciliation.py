@@ -128,3 +128,11 @@ def test_invalid_or_missing_date_is_rejected(tmp_path):
     ])
     with pytest.raises(ValueError, match="invalid or missing dates"):
         load_source(path, "energy")
+
+
+def test_missing_measurements_are_preserved_for_quality_reporting(tmp_path):
+    path = write_csv(tmp_path, "energy", [
+        {"date": "2026-10-01", "site_id": "A", "energy_kwh_day": float("nan")},
+    ])
+    frame = load_source(path, "energy")
+    assert pd.isna(frame.loc[0, "energy_kwh_day"])
