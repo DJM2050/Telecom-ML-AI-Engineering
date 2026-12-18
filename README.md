@@ -4,7 +4,7 @@
 
 An evidence-led engineering portfolio applying machine learning, GenAI, data engineering, and operational analytics to RAN, transport, core/service assurance, site infrastructure, energy, QoS, and network operations.
 
-> **Implementation integrity:** Every project is a runnable synthetic-data prototype or documented roadmap. No carrier data, confidential configuration, or customer-identifiable information is included. Synthetic evaluation is not evidence of field performance.
+> **Implementation integrity:** Every project is a runnable prototype or documented roadmap. Synthetic evaluation is not evidence of field performance. No carrier data, confidential configuration, or customer-identifiable information is included.
 
 ## Project portfolio
 
@@ -20,13 +20,13 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | BM25 + TF-IDF retrieval, pre-score ACLs, injection quarantine, cited evidence, FastAPI RBAC, evaluation | Validated prototype |
 | 09 | [Governed Telecom Operations Workflow](09-autonomous-network-operations/) | Independent approvals, risk-tiered policy, evidence-bound proposals, change windows, hash-chained audit, cross-project simulation | Validated prototype |
 | 10 | [Telecom Network Digital Twin](10-telecom-digital-twin/) | Capacity, outage, utilization, and energy scenario simulator | Validated prototype |
-| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; now accepts Project 12 canonical CSV | Validated prototype |
+| 11 | [Integrated Network Assurance](11-integrated-network-assurance/) | Multi-domain site risk aggregation and explainable priority queue; canonical Project 12 CSV handoff | Validated prototype |
 | 12 | [Telecom Data Integration](12-telecom-data-integration/) | RAN, transport, energy and operations CSV reconciliation with data-quality reporting | Validated prototype |
 | 13 | [Telecom Operations Intelligence API](13-telecom-platform/) | Read-only FastAPI, RBAC, audit metadata, Power BI network and inventory exports, Docker packaging | Validated prototype |
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Validated prototype |
 
-**Last verified baseline:** 15 project suites, 110 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. The latest adapter changes are being revalidated; see the [validation report](docs/VALIDATION_REPORT.md).
+**Latest verified baseline:** 15 project suites, 119 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50260950556).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
@@ -48,9 +48,13 @@ OSS/BSS • RAN • Transport • Core • Sites • Inventory • Tickets
 
 This is a target architecture, not a claim that all components are deployed.
 
-## Technology
+## Implemented technology
 
-Python, SQL, pandas, NumPy, scikit-learn, XGBoost/LightGBM, PyTorch, TensorFlow where justified, statsmodels, PostgreSQL, DuckDB, Spark, Kafka, MLflow, FastAPI, Pydantic, Qdrant, Grafana, Power BI, pytest, GitHub Actions, Docker, and Kubernetes where appropriate.
+Python, pandas, NumPy, scikit-learn, FastAPI, Pydantic, pytest, GitHub Actions, Docker, and Power BI export integration.
+
+## Technology roadmap
+
+PostgreSQL, DuckDB, XGBoost/LightGBM, PyTorch, TensorFlow, Spark, Kafka, MLflow, Qdrant, Grafana, and Kubernetes are candidate technologies for future extensions; their appearance here is not a claim that they are currently implemented across the portfolio.
 
 ## Engineering and data safeguards
 
