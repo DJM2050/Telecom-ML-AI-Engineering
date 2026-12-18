@@ -1,9 +1,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+from pydantic import ValidationError
 
 from rapp_forecasting import (
-    build_features, create_advisory_candidates, evaluate_forecaster,
+    AdvisoryCandidate, build_features, create_advisory_candidates, evaluate_forecaster,
     make_synthetic_kpm_data, run_demo, validate_kpm_data,
 )
 
@@ -59,6 +60,7 @@ def test_candidates_are_advisory_and_require_human_approval():
     candidates = create_advisory_candidates(frame, result["model"], threshold=0)
     assert len(candidates) == 2
     assert all(c["status"] == "advisory" and c["approval_required"] is True for c in candidates)
+    assert all(AdvisoryCandidate.model_validate(candidate) for candidate in candidates)
 
 
 def test_invalid_threshold_is_rejected():
@@ -100,3 +102,13 @@ def test_schema_validation_rejects_missing_daily_observation():
     frame = make_synthetic_kpm_data(days=40, sites=1).drop(index=10).reset_index(drop=True)
     with pytest.raises(ValueError, match="one daily observation"):
         validate_kpm_data(frame)
+
+
+def test_advisory_contract_rejects_executable_or_unapproved_output():
+    frame = make_synthetic_kpm_data(days=60, sites=1)
+    model = evaluate_forecaster(frame)["model"]
+    candidate = create_advisory_candidates(frame, model)[0]
+    for patch in ({"status": "execute"}, {"approval_required": False},
+                  {"predicted_value": 101}, {"source_window_end": "2026-01-01T00:00:00"}):
+        with pytest.raises(ValidationError):
+            AdvisoryCandidate.model_validate({**candidate, **patch})

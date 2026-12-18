@@ -6,7 +6,11 @@ capability are implemented. Input observations are daily per site/cell.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 import numpy as np
 import pandas as pd
@@ -19,6 +23,30 @@ REQUIRED = {
 }
 FEATURES = ["lag_1", "lag_7", "rolling_mean_7", "day_of_week"]
 DAILY_INTERVAL = pd.Timedelta(days=1)
+
+
+class AdvisoryCandidate(BaseModel):
+    """Runtime-validated, non-executable advisory output contract."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: Literal["1.0"]
+    candidate_id: str = Field(min_length=1)
+    site_id: str = Field(min_length=1)
+    cell_id: str = Field(min_length=1)
+    metric: Literal["prb_utilization_pct"]
+    predicted_value: float = Field(ge=0, le=100)
+    threshold: float = Field(ge=0, le=100)
+    recommendation: str = Field(min_length=1)
+    status: Literal["advisory"]
+    approval_required: Literal[True]
+    source_window_end: datetime
+
+    @field_validator("source_window_end")
+    @classmethod
+    def require_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("source_window_end must include a timezone")
+        return value
 
 
 def make_synthetic_kpm_data(days: int = 120, sites: int = 3, seed: int = 51) -> pd.DataFrame:
@@ -136,23 +164,24 @@ def create_advisory_candidates(frame: pd.DataFrame, model: Ridge, threshold: flo
     candidates = []
     for row in latest.sort_values(["site_id", "cell_id"]).itertuples(index=False):
         value = round(float(row.predicted), 3)
-        candidates.append({
-            "schema_version": "1.0",
-            "candidate_id": f"advisory-{row.site_id}-{row.cell_id}-{row.timestamp.strftime('%Y%m%d')}",
-            "site_id": row.site_id,
-            "cell_id": row.cell_id,
-            "metric": "prb_utilization_pct",
-            "predicted_value": value,
-            "threshold": float(threshold),
-            "recommendation": (
+        candidate = AdvisoryCandidate(
+            schema_version="1.0",
+            candidate_id=f"advisory-{row.site_id}-{row.cell_id}-{row.timestamp.strftime('%Y%m%d')}",
+            site_id=row.site_id,
+            cell_id=row.cell_id,
+            metric="prb_utilization_pct",
+            predicted_value=value,
+            threshold=float(threshold),
+            recommendation=(
                 "Review capacity, traffic distribution, and neighbor-cell options."
                 if value >= threshold else
                 "Continue monitoring; no threshold-based review is indicated."
             ),
-            "status": "advisory",
-            "approval_required": True,
-            "source_window_end": row.timestamp.isoformat(),
-        })
+            status="advisory",
+            approval_required=True,
+            source_window_end=row.timestamp.to_pydatetime(),
+        )
+        candidates.append(candidate.model_dump(mode="json"))
     return candidates
 
 

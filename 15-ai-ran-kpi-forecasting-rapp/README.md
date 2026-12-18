@@ -38,7 +38,7 @@ The current forecasting baseline requires exactly one observation per site/cell 
 
 ## Output contract
 
-See [advisory policy candidate schema](schemas/a1_policy_candidate_v1.json). Each candidate includes the source window, predicted metric, threshold, recommendation, advisory status, and mandatory human approval. It is not an executable A1 policy.
+See [advisory policy candidate schema](schemas/a1_policy_candidate_v1.json). Each candidate is validated at runtime against a Pydantic model aligned with the versioned JSON Schema. It includes the source window, predicted metric, threshold, recommendation, advisory status, and mandatory human approval. The contract rejects executable status, missing approval, out-of-range predictions, and timestamps without timezone information. It is not an executable A1 policy.
 
 ## Run
 
