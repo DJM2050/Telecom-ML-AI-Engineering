@@ -30,6 +30,7 @@ on:
       - "09-autonomous-network-operations/**"
       - "10-telecom-digital-twin/**"
       - "11-integrated-network-assurance/**"
+      - "12-telecom-data-integration/**"
       - "requirements.txt"
       - ".github/workflows/ran-intelligence-tests.yml"
 
