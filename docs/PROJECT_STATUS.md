@@ -12,13 +12,13 @@
 | 08 Telecom RAG Copilot | Retrieval prototype implemented | Passed | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
 | 09 AI-Assisted Operations | Guardrail prototype implemented | Passed | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
 | 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
-| 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Baseline passed; new handoff test pending | Six baseline tests passed previously; one new CSV-ingestion test awaits the current CI run |
-| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Pending full CI | Source schemas, outer joins, duplicate-key checks, source-coverage flags, and missingness report |
-| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Python tests passed; container smoke pending | FastAPI endpoints, environment-based bearer authentication, RBAC, audit metadata, Power BI CSV export, Docker packaging |
+| 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Passed | Seven automated tests passed, including canonical CSV handoff |
+| 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Passed | Eleven automated tests passed, including sample-feed integration into Project 11 |
+| 13 Telecom Operations Intelligence API | Read-only API and container prototype implemented | Passed | Nine API tests plus successful Docker build and restricted-container runtime smoke |
 
 ## Validation evidence
 
-The previous 11-project baseline passed in GitHub Actions on Python 3.11: 27 automated tests. Projects 11-13 have since received integration, API, and deployment changes. The expanded 13-project matrix is not yet verified. Follow the [workflow history](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions) for current evidence.
+All 13 project suites passed on Python 3.11: 48 automated tests. The Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated API, and CSV export checks. See the [14-job workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50247045984) and [validation report](VALIDATION_REPORT.md).
 
 ## Status definitions
 
