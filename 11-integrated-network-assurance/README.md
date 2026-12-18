@@ -50,3 +50,15 @@ Priority bands: Routine (below 20), Monitor (20-40), High (40-60), Critical (60+
 - Vendor-specific KPI definitions, sampling windows, topology, and alarm taxonomies require adapter-specific validation.
 - The queue is advisory. It does not create tickets, change configuration, or execute network actions.
 - Before operational use, validate with authorized data, engineering owners, agreed thresholds, temporal/site-aware testing, and a controlled pilot.
+
+
+## Consume Project 12 output
+
+After reconciling source feeds in Project 12, pass the canonical CSV into this scoring pipeline:
+
+```bash
+python 12-telecom-data-integration/source_reconciliation.py --ran 12-telecom-data-integration/sample_data/ran.csv --transport 12-telecom-data-integration/sample_data/transport.csv --energy 12-telecom-data-integration/sample_data/energy.csv --operations 12-telecom-data-integration/sample_data/operations.csv --output-dir outputs
+python 11-integrated-network-assurance/assurance_pipeline.py --input outputs/canonical_site_day.csv --output-dir outputs/assurance
+```
+
+The assurance scorer rejects incomplete measurement rows. Review Project 12's coverage and missingness report first; do not fill missing network measurements with assumed healthy values.
