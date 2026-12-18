@@ -2,16 +2,20 @@
 
 | Project | Implementation status | Validation status | Evidence / boundary |
 |---|---|---|---|
-| 01 RAN Intelligence | Baseline implemented | Passed (initial CI run) | Synthetic KPI generator, validation, heuristic risk score, unit tests |
-| 02 Fault Prediction | Baseline implemented | Pending portfolio CI | Synthetic alarm classifier and holdout metrics |
-| 03 Traffic Forecasting | Baseline implemented | Pending portfolio CI | Seasonal series, lag features, chronological holdout |
-| 04 Predictive Maintenance | Baseline implemented | Pending portfolio CI | Synthetic telemetry failure-risk classifier |
-| 05 Energy Optimization | Baseline implemented | Pending portfolio CI | Synthetic site-energy regression |
-| 06 Anomaly Detection | Baseline implemented | Pending portfolio CI | Synthetic multivariate Isolation Forest |
-| 07 QoS & Customer Experience | Baseline implemented | Pending portfolio CI | Synthetic aggregated QoS degradation classifier |
-| 08 Telecom RAG Copilot | Retrieval prototype implemented | Pending portfolio CI | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
-| 09 AI-Assisted Operations | Guardrail prototype implemented | Pending portfolio CI | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
-| 10 Network Digital Twin | Simulation prototype implemented | Pending portfolio CI | Deterministic capacity/outage/energy scenarios; not a live twin |
+| 01 RAN Intelligence | Baseline implemented | Passed | Synthetic KPI generator, validation, heuristic risk score, unit tests |
+| 02 Fault Prediction | Baseline implemented | Passed | Synthetic alarm classifier and holdout metrics |
+| 03 Traffic Forecasting | Baseline implemented | Passed | Seasonal series, lag features, chronological holdout |
+| 04 Predictive Maintenance | Baseline implemented | Passed | Synthetic telemetry failure-risk classifier |
+| 05 Energy Optimization | Baseline implemented | Passed | Synthetic site-energy regression |
+| 06 Anomaly Detection | Baseline implemented | Passed | Synthetic multivariate Isolation Forest |
+| 07 QoS & Customer Experience | Baseline implemented | Passed | Synthetic aggregated QoS degradation classifier |
+| 08 Telecom RAG Copilot | Retrieval prototype implemented | Passed | TF-IDF retrieval, access-group filtering, citations, abstention; no LLM |
+| 09 AI-Assisted Operations | Guardrail prototype implemented | Passed | Mock tools, deny-by-default policy, approval gate, audit events; no network integration |
+| 10 Network Digital Twin | Simulation prototype implemented | Passed | Deterministic capacity/outage/energy scenarios; not a live twin |
+
+## Validation evidence
+
+The GitHub Actions matrix completed the test step successfully for all ten project directories on Python 3.11. The portfolio currently contains 21 automated tests. See the [latest workflow run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions).
 
 ## Status definitions
 
