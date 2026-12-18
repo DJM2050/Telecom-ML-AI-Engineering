@@ -120,3 +120,11 @@ def test_sample_feeds_flow_into_project_11_assurance(tmp_path):
     queue = module.prioritize_sites(canonical)
     assert len(queue) == 2
     assert queue.priority_score.between(0, 100).all()
+
+
+def test_invalid_or_missing_date_is_rejected(tmp_path):
+    path = write_csv(tmp_path, "energy", [
+        {"date": "", "site_id": "A", "energy_kwh_day": 12},
+    ])
+    with pytest.raises(ValueError, match="invalid or missing dates"):
+        load_source(path, "energy")
