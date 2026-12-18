@@ -18,10 +18,11 @@
 | 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
 | 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Passed | 12 tests passed; composite site/cell time-series isolation; daily cadence enforcement; Pydantic-validated advisory contract; chronological Ridge vs weekly seasonal-naive holdout; no live RIC integration |
 | 16 Telecom Site & Equipment Visual Inspection | PyTorch CNN adaptation; synthetic telecom visual-pattern dataset; inference API and UI | Passed | Seven tests passed in CI with CPU PyTorch; deterministic synthetic classes, training/evaluation, model persistence, inference preprocessing and invalid-image rejection. No real telecom imagery or field defect validation. Human review required. |
+| 17 Tower & Antenna Inspection Evidence | Image-usability checks, structured human-observation taxonomy, evidence-bound report, read-only FastAPI | CI pending | Conservative JPEG/PNG/WEBP validation and exposure/contrast/resolution flags; no automatic defect detection or engineering certification. Human review and competent-person escalation required. |
 
 ## Validation evidence
 
-The latest verified GitHub Actions run [50380391040](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040) passed all 16 project suites, 163 automated tests, and all 17 workflow jobs. Project 16's CPU PyTorch tests passed 7/7. The Project 13 restricted Docker runtime smoke test also passed. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
+The previous verified GitHub Actions run [50380391040](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50380391040) passed all 16 project suites, 163 automated tests, and all 17 workflow jobs. Project 16's CPU PyTorch tests passed 7/7. The Project 13 restricted Docker runtime smoke test also passed. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
 
 ## Status definitions
 
