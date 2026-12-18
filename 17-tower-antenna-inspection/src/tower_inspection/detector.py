@@ -34,9 +34,10 @@ class LocalYoloDetector:
             return detections
         result = results[0]
         names = result.names
-        for box in result.boxes or []:
+        for box in (result.boxes if result.boxes is not None else []):
             class_id = int(box.cls[0].item())
-            label = str(names.get(class_id, "unknown_visible_anomaly")).strip().lower()
+            raw_label = names[class_id] if isinstance(names, (list, tuple)) else names.get(class_id, "unknown_visible_anomaly")
+            label = str(raw_label).strip().lower()
             if label not in {
                 "lattice_tower", "monopole", "panel_antenna", "microwave_dish",
                 "antenna_mount", "remote_radio_unit", "feeder_cable", "jumper_cable",
