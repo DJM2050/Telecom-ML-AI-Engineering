@@ -15,7 +15,7 @@
 | 11 Integrated Network Assurance | Rule-based integration prototype; canonical CSV input added | Passed | Seven automated tests passed, including canonical CSV handoff |
 | 12 Telecom Data Integration | CSV source reconciliation prototype implemented | Passed | Eleven automated tests passed, including sample-feed integration into Project 11 |
 | 13 Telecom Operations Intelligence API | Read-only API; inventory endpoints and exports added | Passed | Twelve API tests passed, including inventory routes and role-restricted exports; Docker smoke passed |
-| 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |
+| 14 Telecom Inventory & Site Readiness | PO, warehouse, deployment and BOM reconciliation prototype | Passed | Eleven tests passed for PO/stock/deployment reconciliation, BOM readiness, source validation and exceptions |\n| 15 AI-RAN KPI Forecasting & Advisory rApp Pattern | Synthetic KPM-style forecasting and advisory output prototype | Pending CI | Chronological Ridge vs seasonal-naive holdout, versioned input/output contracts, nine tests authored; no live RIC integration |
 
 ## Validation evidence
 
@@ -33,3 +33,5 @@ Synthetic datasets and metrics demonstrate pipeline mechanics only. They do not 
 ## External benchmark review
 
 A comparative review of public telecom AI/RAN repositories, portfolio gaps, and prioritized engineering changes is maintained in [EXTERNAL_BENCHMARK_REVIEW.md](EXTERNAL_BENCHMARK_REVIEW.md). The next proposed release focus is an O-RAN-inspired KPI forecasting/advisory rApp pattern, followed by public-benchmark anomaly evaluation and a measured telecom RCA assistant.
+
+Project 15 is implemented and its first CI validation is pending. The 62-test baseline above refers to the previously verified 14-project release; update the totals only after the new workflow succeeds.
