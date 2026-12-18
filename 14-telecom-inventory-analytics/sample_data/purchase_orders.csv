@@ -1,0 +1,4 @@
+po_id,po_date,item_code,ordered_qty,delivered_qty,unit_cost_usd
+PO-001,2026-07-01,BBU-5900,10,8,12000
+PO-002,2026-07-03,RRU-5501,20,18,2200
+PO-003,2026-07-05,ASIB-01,10,10,450
