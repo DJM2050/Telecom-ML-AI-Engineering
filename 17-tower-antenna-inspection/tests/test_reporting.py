@@ -32,3 +32,12 @@ def test_csv_has_one_row_per_detection():
 def test_asset_id_is_mandatory():
     with pytest.raises(ValueError):
         build_inspection_record([], 100, 100, asset_id="")
+
+
+def test_csv_neutralizes_formula_injection_in_user_metadata():
+    record = build_inspection_record([], 100, 100, asset_id="=HYPERLINK(\"https://example.invalid\")", capture_reference="@SUM(1,1)")
+    rows = list(csv.DictReader(io.StringIO(to_csv(record))))
+    assert rows == []
+    exported = to_csv(record)
+    assert "'=HYPERLINK" in exported
+    assert "'@SUM" in exported
