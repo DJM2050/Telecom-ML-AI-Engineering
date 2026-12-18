@@ -43,7 +43,7 @@ python -m pytest -q
 uvicorn service:app --host 127.0.0.1 --port 8088
 ```
 
-The evaluation writes `reports/latest/retrieval_evaluation.json`. CI runs the same evaluation and publishes a 30-day benchmark artifact named `project-08-rag-evaluation-*`.
+The evaluation writes `reports/latest/retrieval_evaluation.json`. CI runs the same evaluation and publishes a 30-day benchmark artifact named `project-08-rag-evaluation-*`. [Download the latest retrieval evaluation artifact](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50252429826/artifacts/17206866462).
 
 ## API
 

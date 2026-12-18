@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 52](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50250956960)
-- Verified commit: `439037515185bbc2584df28c3104bd63c62cd521`
+- Workflow: [Telecom Portfolio Tests — run 56](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50252429826)
+- Verified commit: `89cae14d394395f73b0a16bb81ca52f76a84a29d`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 81 passed
+- Automated tests: 93 passed
 - Container build and runtime smoke: passed
 - Workflow jobs: 16/16 passed
 
@@ -22,7 +22,7 @@
 | 05 Energy Optimization | 1 |
 | 06 Network KPI Anomaly Detection | 11 |
 | 07 QoS & Customer Experience | 1 |
-| 08 Telecom RAG Copilot | 3 |
+| 08 Telecom RAG Copilot | 15 |
 | 09 AI-Assisted Network Operations | 3 |
 | 10 Telecom Network Digital Twin | 4 |
 | 11 Integrated Network Assurance | 7 |
@@ -30,15 +30,14 @@
 | 13 Telecom Operations Intelligence API | 12 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 9 |
-| **Total** | **81** |
+| **Total** | **93** |
 
-## Project 06 benchmark execution
+## Reproducible evidence artifacts
 
-The CI workflow ran the complete benchmark CLI after the Project 06 test suite and uploaded three evidence files as a 30-day workflow artifact:
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50252429826/artifacts/17205698613) — synthetic telemetry, test predictions, and model metrics.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50252429826/artifacts/17206866462) — curated query results and retrieval metrics.
 
-[Download Project 06 benchmark evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50250956960/artifacts/17205717631)
-
-The artifact contains the benchmark summary, test predictions, and generated synthetic telemetry. The recorded synthetic results and limitations are documented in [Project 06 benchmark results](../06-network-anomaly-detection/BENCHMARK_RESULTS.md).
+Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets are synthetic sample material, not operator validation.
 
 ## Container verification
 
@@ -57,4 +56,4 @@ The smoke test used synthetic sample feeds and CI-only credentials. No live oper
 
 ## Scope and limitations
 
-This report proves that the documented tests, benchmark execution, artifact upload, and container smoke checks passed at the referenced commit. Project 06 benchmark metrics are generated from synthetic data and do not establish field accuracy. The report does not prove carrier-grade accuracy, live vendor-counter compatibility, production security certification, operational availability, business savings, or deployment into an operator environment. The API is read-only and has no network-control endpoints. Production adoption still requires authorized data, source-specific adapters and identifier reconciliation, enterprise identity, managed secrets, TLS ingress, rate limiting, monitoring, operational ownership, and domain-owner approval of scoring thresholds.
+This report proves that the documented tests, benchmark execution, artifact uploads, and container smoke checks passed at the referenced commit. Project 06 metrics are generated from synthetic data. Project 08 retrieval metrics use a small curated sample corpus and query set. Neither establishes field accuracy, production answer quality, carrier-grade performance, business savings, or deployment into an operator environment. The APIs are read-only and have no network-control endpoints. Production adoption requires authorized data, source-specific adapters, enterprise identity, managed secrets, TLS ingress, rate limiting, monitoring, operational ownership, and domain-owner approval.

@@ -57,9 +57,9 @@ Build a standalone module with:
 
 The portfolio now includes leakage-safe chronological splits, normal-only training, validation-only threshold calibration, robust MAD and Isolation Forest comparisons, precision/recall/AUPRC, false-alert burden, event recall, detection delay, model/data cards, and CI-generated benchmark artifacts. The current evidence is synthetic. Next: add a separately validated adapter and reproducible public-data run for a license-compatible Open RAN/KPI dataset. Do not compare synthetic and public-dataset scores as if they were directly equivalent.
 
-### 3. Upgrade Project 08 into an evaluated telecom RCA assistant
+### 3. Upgrade Project 08 into an evaluated telecom RCA assistant — secure retrieval milestone delivered
 
-Retain the current safe baseline and add hybrid retrieval, reranking, source-level citations, role-filtered retrieval tests, prompt-injection test cases, and a small expert-authored evaluation set. Measure retrieval recall@k, citation support, answer correctness, and abstention quality. The LLM must not be treated as the source of truth.
+Project 08 now has hybrid BM25 + TF-IDF retrieval, lexical reranking, pre-score access-group isolation, approval/effective-date filters, prompt-injection quarantine, source-hash citations, abstention, a bearer-authenticated FastAPI endpoint, and a curated retrieval evaluation set. It remains extractive and does not invoke an LLM. Next: add an independently evaluated semantic embedding retriever and, only after a threat model and generation evaluation, a grounded LLM answer layer.
 
 ### 4. Strengthen integration contracts
 

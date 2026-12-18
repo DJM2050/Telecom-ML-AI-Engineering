@@ -83,3 +83,10 @@ Project 14 adds an exact-key batch reconciliation layer for purchase orders, war
 Project 15 demonstrates a simulation-first, non-real-time forecasting pattern over a versioned KPM-style cell telemetry contract. It uses chronological feature construction, a Ridge model, a seasonal-naive baseline, and future-window evaluation. The output is an A1-inspired advisory candidate with explicit source-window metadata and mandatory human approval.
 
 The schemas are portfolio contracts, not normative O-RAN specifications. The module has no A1/E2 interface, RIC connection, vendor integration, or network write path. Its purpose is to establish testable telemetry and advisory boundaries before any authorized operator integration is considered.
+
+
+## Telecom knowledge retrieval and evidence service (Project 08)
+
+Project 08 is a separate read-only retrieval service. Approved knowledge documents are validated, screened for prompt-injection patterns, and indexed for hybrid BM25 + TF-IDF retrieval. The caller's access groups are applied before constructing the scoring corpus. Draft, retired, future-effective, expired, and quarantined documents are excluded. Results expose source version, excerpt offsets, and source-text hash. The FastAPI endpoint uses bearer credentials mapped to document groups and logs metadata without recording raw queries or tokens.
+
+The current release is extractive and retrieval-only: no LLM generation, vector database, or network-control endpoint is present. A future semantic/generative layer must be independently evaluated and threat-modeled before integration.
