@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/DJM2050/Telecom-ML-AI-Engineering/blob/main/15-ai-ran-kpi-forecasting-rapp/schemas/kpm_input_v1.json",
   "title": "Portfolio KPM-style RAN telemetry input",
-  "description": "A versioned portfolio contract inspired by common RAN KPI telemetry concepts; not a normative O-RAN or 3GPP schema.",
+  "description": "A versioned portfolio contract inspired by common RAN KPI telemetry concepts; not a normative O-RAN or 3GPP schema. This forecasting baseline expects one observation per site/cell per UTC day.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "cell_id", "timestamp", "prb_utilization_pct", "dl_throughput_mbps", "active_ues", "availability_pct"],

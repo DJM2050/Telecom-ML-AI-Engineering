@@ -1,7 +1,7 @@
 """Synthetic KPM-style RAN KPI forecasting and advisory candidate generation.
 
-This is a simulation-first portfolio example. It does not implement O-RAN A1/E2
-interfaces and has no network-control capability.
+Simulation-first portfolio example. No O-RAN A1/E2 interfaces or network-control
+capability are implemented. Input observations are daily per site/cell.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ REQUIRED = {
     "dl_throughput_mbps", "active_ues", "availability_pct",
 }
 FEATURES = ["lag_1", "lag_7", "rolling_mean_7", "day_of_week"]
+DAILY_INTERVAL = pd.Timedelta(days=1)
 
 
 def make_synthetic_kpm_data(days: int = 120, sites: int = 3, seed: int = 51) -> pd.DataFrame:
@@ -51,12 +52,15 @@ def validate_kpm_data(frame: pd.DataFrame) -> pd.DataFrame:
     missing = REQUIRED.difference(frame.columns)
     if missing:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
+    if frame.empty:
+        raise ValueError("KPM input must contain at least one observation")
     data = frame[list(sorted(REQUIRED))].copy()
     data["timestamp"] = pd.to_datetime(data["timestamp"], utc=True, errors="coerce")
     if data["timestamp"].isna().any():
         raise ValueError("timestamp contains invalid values")
-    if data[["site_id", "cell_id"]].isna().any().any():
-        raise ValueError("site_id and cell_id cannot be null")
+    for col in ("site_id", "cell_id"):
+        if not data[col].map(lambda value: isinstance(value, str) and bool(value.strip())).all():
+            raise ValueError(f"{col} must contain non-empty string identifiers")
     if data.duplicated(["site_id", "cell_id", "timestamp"]).any():
         raise ValueError("duplicate site_id/cell_id/timestamp records")
     for col in ["prb_utilization_pct", "dl_throughput_mbps", "active_ues", "availability_pct"]:
@@ -69,15 +73,25 @@ def validate_kpm_data(frame: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("availability_pct must be within [0, 100]")
     if (data["dl_throughput_mbps"] < 0).any() or (data["active_ues"] < 0).any():
         raise ValueError("throughput and active_ues cannot be negative")
-    return data.sort_values(["cell_id", "timestamp"]).reset_index(drop=True)
+    if not np.equal(data["active_ues"] % 1, 0).all():
+        raise ValueError("active_ues must contain integer counts")
+    data = data.sort_values(["site_id", "cell_id", "timestamp"]).reset_index(drop=True)
+    for (site_id, cell_id), group in data.groupby(["site_id", "cell_id"], sort=False):
+        intervals = group["timestamp"].diff().dropna()
+        if not intervals.eq(DAILY_INTERVAL).all():
+            raise ValueError(
+                f"{site_id}/{cell_id} must have exactly one daily observation per UTC day; "
+                "resample source KPMs to daily aggregates before using this baseline"
+            )
+    return data
 
 
 def build_features(frame: pd.DataFrame) -> pd.DataFrame:
     data = validate_kpm_data(frame)
-    groups = data.groupby("cell_id", sort=False)["prb_utilization_pct"]
+    groups = data.groupby(["site_id", "cell_id"], sort=False)["prb_utilization_pct"]
     data["lag_1"] = groups.shift(1)
     data["lag_7"] = groups.shift(7)
-    data["rolling_mean_7"] = groups.transform(lambda s: s.shift(1).rolling(7).mean())
+    data["rolling_mean_7"] = groups.transform(lambda series: series.shift(1).rolling(7).mean())
     data["day_of_week"] = data["timestamp"].dt.dayofweek
     return data.dropna(subset=FEATURES).reset_index(drop=True)
 
@@ -113,14 +127,18 @@ def create_advisory_candidates(frame: pd.DataFrame, model: Ridge, threshold: flo
     if not 0 <= threshold <= 100:
         raise ValueError("threshold must be within [0, 100]")
     features = build_features(frame)
-    latest = features.sort_values("timestamp").groupby("cell_id", as_index=False).tail(1).copy()
+    latest = (
+        features.sort_values(["site_id", "cell_id", "timestamp"])
+        .groupby(["site_id", "cell_id"], sort=False)
+        .tail(1).copy()
+    )
     latest["predicted"] = np.clip(model.predict(latest[FEATURES]), 0, 100)
     candidates = []
-    for row in latest.sort_values("cell_id").itertuples(index=False):
+    for row in latest.sort_values(["site_id", "cell_id"]).itertuples(index=False):
         value = round(float(row.predicted), 3)
         candidates.append({
             "schema_version": "1.0",
-            "candidate_id": f"advisory-{row.cell_id}-{row.timestamp.strftime('%Y%m%d')}",
+            "candidate_id": f"advisory-{row.site_id}-{row.cell_id}-{row.timestamp.strftime('%Y%m%d')}",
             "site_id": row.site_id,
             "cell_id": row.cell_id,
             "metric": "prb_utilization_pct",

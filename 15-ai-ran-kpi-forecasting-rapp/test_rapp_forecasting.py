@@ -3,12 +3,8 @@ import pandas as pd
 import pytest
 
 from rapp_forecasting import (
-    build_features,
-    create_advisory_candidates,
-    evaluate_forecaster,
-    make_synthetic_kpm_data,
-    run_demo,
-    validate_kpm_data,
+    build_features, create_advisory_candidates, evaluate_forecaster,
+    make_synthetic_kpm_data, run_demo, validate_kpm_data,
 )
 
 
@@ -78,3 +74,29 @@ def test_demo_writes_reproducible_evidence(tmp_path):
     assert (tmp_path / "holdout_predictions.csv").exists()
     assert (tmp_path / "advisory_candidates.json").exists()
     assert (tmp_path / "evaluation_summary.json").exists()
+
+
+def test_same_cell_id_across_sites_keeps_time_series_and_candidate_ids_separate():
+    frame = make_synthetic_kpm_data(days=50, sites=2)
+    frame["cell_id"] = "CELL-SHARED"
+    features = build_features(frame)
+    validated = validate_kpm_data(frame)
+    for site_id in ("SITE-001", "SITE-002"):
+        first = features[features.site_id == site_id].iloc[0]
+        history = validated[
+            (validated.site_id == site_id)
+            & (validated.cell_id == "CELL-SHARED")
+            & (validated.timestamp < first.timestamp)
+        ]
+        assert first.lag_1 == pytest.approx(history.iloc[-1].prb_utilization_pct)
+    model = evaluate_forecaster(frame)["model"]
+    candidates = create_advisory_candidates(frame, model)
+    assert len(candidates) == 2
+    assert len({candidate["candidate_id"] for candidate in candidates}) == 2
+    assert {candidate["site_id"] for candidate in candidates} == {"SITE-001", "SITE-002"}
+
+
+def test_schema_validation_rejects_missing_daily_observation():
+    frame = make_synthetic_kpm_data(days=40, sites=1).drop(index=10).reset_index(drop=True)
+    with pytest.raises(ValueError, match="one daily observation"):
+        validate_kpm_data(frame)

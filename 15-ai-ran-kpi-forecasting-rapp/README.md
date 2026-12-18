@@ -8,17 +8,17 @@ This project uses a versioned, KPM-style telemetry contract and an A1-inspired a
 
 ## Pipeline
 
-```text
+\`\`\`text
 Synthetic cell KPIs
        |
        v
 Contract and range validation
        |
        v
-Time-ordered lag/rolling features
+Site + cell isolated daily time-series features
        |
        v
-Ridge forecast vs seasonal-naive baseline
+Ridge forecast vs weekly seasonal-naive baseline
        |
        v
 Held-out future-window evaluation
@@ -28,11 +28,13 @@ Next-window forecast + advisory candidate
        |
        v
 Engineer review (no execution endpoint)
-```
+\`\`\`
 
 ## Input contract
 
-See [KPM-style telemetry schema](schemas/kpm_input_v1.json). Required fields are `site_id`, `cell_id`, `timestamp`, `prb_utilization_pct`, `dl_throughput_mbps`, `active_ues`, and `availability_pct`. Each cell/timestamp pair must be unique and measurements must satisfy documented ranges.
+See [KPM-style telemetry schema](schemas/kpm_input_v1.json). Required fields are \`site_id\`, \`cell_id\`, \`timestamp\`, \`prb_utilization_pct\`, \`dl_throughput_mbps\`, \`active_ues\`, and \`availability_pct\`. Each site/cell/timestamp pair must be unique and measurements must satisfy documented ranges.
+
+The current forecasting baseline requires exactly one observation per site/cell per UTC day. A source adapter receiving 5-, 15-, or 60-minute KPMs must first create documented daily aggregates; the current \`lag_7\` and seasonal-naive baseline mean seven daily observations. Site and cell identifiers form a composite time-series key, so a reused cell ID at another site cannot contaminate its lag features or advisory IDs.
 
 ## Output contract
 
@@ -42,12 +44,12 @@ See [advisory policy candidate schema](schemas/a1_policy_candidate_v1.json). Eac
 
 From the repository root:
 
-```bash
+\`\`\`bash
 python 15-ai-ran-kpi-forecasting-rapp/rapp_forecasting.py
 python -m pytest -q 15-ai-ran-kpi-forecasting-rapp
-```
+\`\`\`
 
-The default run generates deterministic synthetic data, compares a Ridge model against a seasonal-naive baseline using a chronological holdout, and prints next-window advisory candidates.
+The default run generates deterministic synthetic daily data, compares a Ridge model against a weekly seasonal-naive baseline using a chronological holdout, and prints next-window advisory candidates.
 
 ## Evaluation
 
