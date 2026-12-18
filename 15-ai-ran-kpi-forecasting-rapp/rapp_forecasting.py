@@ -1,0 +1,168 @@
+"""Synthetic KPM-style RAN KPI forecasting and advisory candidate generation.
+
+This is a simulation-first portfolio example. It does not implement O-RAN A1/E2
+interfaces and has no network-control capability.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+REQUIRED = {
+    "site_id", "cell_id", "timestamp", "prb_utilization_pct",
+    "dl_throughput_mbps", "active_ues", "availability_pct",
+}
+FEATURES = ["lag_1", "lag_7", "rolling_mean_7", "day_of_week"]
+
+
+def make_synthetic_kpm_data(days: int = 120, sites: int = 3, seed: int = 51) -> pd.DataFrame:
+    if days < 35 or sites < 1:
+        raise ValueError("days must be >= 35 and sites must be >= 1")
+    rng = np.random.default_rng(seed)
+    dates = pd.date_range("2026-01-01", periods=days, freq="D", tz="UTC")
+    rows = []
+    for site_idx in range(sites):
+        site = f"SITE-{site_idx + 1:03d}"
+        cell = f"CELL-{site_idx + 1:03d}-A"
+        phase = site_idx * 0.7
+        trend = np.linspace(0, 12 + site_idx, days)
+        weekly = 11 * np.sin(2 * np.pi * np.arange(days) / 7 + phase)
+        noise = rng.normal(0, 3.5, days)
+        prb = np.clip(48 + trend + weekly + noise, 5, 98)
+        for i, timestamp in enumerate(dates):
+            rows.append({
+                "site_id": site,
+                "cell_id": cell,
+                "timestamp": timestamp.isoformat(),
+                "prb_utilization_pct": round(float(prb[i]), 3),
+                "dl_throughput_mbps": round(float(max(1, 180 - 1.35 * prb[i] + rng.normal(0, 5))), 3),
+                "active_ues": int(max(0, round(30 + prb[i] * 2.1 + rng.normal(0, 8)))),
+                "availability_pct": round(float(np.clip(99.6 + rng.normal(0, 0.15), 98.5, 100)), 3),
+            })
+    return pd.DataFrame(rows)
+
+
+def validate_kpm_data(frame: pd.DataFrame) -> pd.DataFrame:
+    missing = REQUIRED.difference(frame.columns)
+    if missing:
+        raise ValueError(f"Missing required columns: {sorted(missing)}")
+    data = frame[list(sorted(REQUIRED))].copy()
+    data["timestamp"] = pd.to_datetime(data["timestamp"], utc=True, errors="coerce")
+    if data["timestamp"].isna().any():
+        raise ValueError("timestamp contains invalid values")
+    if data[["site_id", "cell_id"]].isna().any().any():
+        raise ValueError("site_id and cell_id cannot be null")
+    if data.duplicated(["site_id", "cell_id", "timestamp"]).any():
+        raise ValueError("duplicate site_id/cell_id/timestamp records")
+    for col in ["prb_utilization_pct", "dl_throughput_mbps", "active_ues", "availability_pct"]:
+        data[col] = pd.to_numeric(data[col], errors="coerce")
+        if data[col].isna().any() or not np.isfinite(data[col]).all():
+            raise ValueError(f"{col} must contain finite numeric values")
+    if not data["prb_utilization_pct"].between(0, 100).all():
+        raise ValueError("prb_utilization_pct must be within [0, 100]")
+    if not data["availability_pct"].between(0, 100).all():
+        raise ValueError("availability_pct must be within [0, 100]")
+    if (data["dl_throughput_mbps"] < 0).any() or (data["active_ues"] < 0).any():
+        raise ValueError("throughput and active_ues cannot be negative")
+    return data.sort_values(["cell_id", "timestamp"]).reset_index(drop=True)
+
+
+def build_features(frame: pd.DataFrame) -> pd.DataFrame:
+    data = validate_kpm_data(frame)
+    groups = data.groupby("cell_id", sort=False)["prb_utilization_pct"]
+    data["lag_1"] = groups.shift(1)
+    data["lag_7"] = groups.shift(7)
+    data["rolling_mean_7"] = groups.transform(lambda s: s.shift(1).rolling(7).mean())
+    data["day_of_week"] = data["timestamp"].dt.dayofweek
+    return data.dropna(subset=FEATURES).reset_index(drop=True)
+
+
+def evaluate_forecaster(frame: pd.DataFrame) -> dict:
+    features = build_features(frame)
+    unique_dates = np.array(sorted(features["timestamp"].unique()))
+    if len(unique_dates) < 10:
+        raise ValueError("at least 10 feature-ready dates are required")
+    split_idx = max(1, min(len(unique_dates) - 1, int(len(unique_dates) * 0.8)))
+    cutoff = unique_dates[split_idx]
+    train = features[features["timestamp"] < cutoff]
+    test = features[features["timestamp"] >= cutoff].copy()
+    if train.empty or test.empty:
+        raise ValueError("chronological split produced an empty partition")
+    model = Ridge(alpha=2.0)
+    model.fit(train[FEATURES], train["prb_utilization_pct"])
+    test["ridge_forecast"] = model.predict(test[FEATURES]).clip(0, 100)
+    test["seasonal_naive"] = test["lag_7"].clip(0, 100)
+    actual = test["prb_utilization_pct"]
+    return {
+        "model": model,
+        "cutoff": pd.Timestamp(cutoff),
+        "ridge_mae": float(mean_absolute_error(actual, test["ridge_forecast"])),
+        "ridge_rmse": float(np.sqrt(mean_squared_error(actual, test["ridge_forecast"]))),
+        "naive_mae": float(mean_absolute_error(actual, test["seasonal_naive"])),
+        "naive_rmse": float(np.sqrt(mean_squared_error(actual, test["seasonal_naive"]))),
+        "holdout": test[["site_id", "cell_id", "timestamp", "prb_utilization_pct", "ridge_forecast", "seasonal_naive"]].reset_index(drop=True),
+    }
+
+
+def create_advisory_candidates(frame: pd.DataFrame, model: Ridge, threshold: float = 80.0) -> list[dict]:
+    if not 0 <= threshold <= 100:
+        raise ValueError("threshold must be within [0, 100]")
+    features = build_features(frame)
+    latest = features.sort_values("timestamp").groupby("cell_id", as_index=False).tail(1).copy()
+    latest["predicted"] = np.clip(model.predict(latest[FEATURES]), 0, 100)
+    candidates = []
+    for row in latest.sort_values("cell_id").itertuples(index=False):
+        value = round(float(row.predicted), 3)
+        candidates.append({
+            "schema_version": "1.0",
+            "candidate_id": f"advisory-{row.cell_id}-{row.timestamp.strftime('%Y%m%d')}",
+            "site_id": row.site_id,
+            "cell_id": row.cell_id,
+            "metric": "prb_utilization_pct",
+            "predicted_value": value,
+            "threshold": float(threshold),
+            "recommendation": (
+                "Review capacity, traffic distribution, and neighbor-cell options."
+                if value >= threshold else
+                "Continue monitoring; no threshold-based review is indicated."
+            ),
+            "status": "advisory",
+            "approval_required": True,
+            "source_window_end": row.timestamp.isoformat(),
+        })
+    return candidates
+
+
+def run_demo(output_dir: str | Path | None = None) -> dict:
+    data = make_synthetic_kpm_data()
+    result = evaluate_forecaster(data)
+    candidates = create_advisory_candidates(data, result["model"])
+    summary = {
+        "evaluation": {
+            "holdout_start": result["cutoff"].isoformat(),
+            "ridge_mae": round(result["ridge_mae"], 4),
+            "ridge_rmse": round(result["ridge_rmse"], 4),
+            "seasonal_naive_mae": round(result["naive_mae"], 4),
+            "seasonal_naive_rmse": round(result["naive_rmse"], 4),
+            "holdout_rows": len(result["holdout"]),
+        },
+        "advisory_candidates": candidates,
+        "execution_boundary": "advisory_only_no_network_write_path",
+    }
+    if output_dir is not None:
+        out = Path(output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        result["holdout"].to_csv(out / "holdout_predictions.csv", index=False)
+        (out / "advisory_candidates.json").write_text(json.dumps(candidates, indent=2), encoding="utf-8")
+        (out / "evaluation_summary.json").write_text(json.dumps(summary["evaluation"], indent=2), encoding="utf-8")
+    return summary
+
+
+if __name__ == "__main__":
+    result = run_demo("15-ai-ran-kpi-forecasting-rapp/reports/latest")
+    print(json.dumps(result, indent=2))
