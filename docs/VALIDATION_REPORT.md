@@ -3,11 +3,11 @@
 ## Latest verified result
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
-- Workflow: [Telecom Portfolio Tests — run 83](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594)
-- Verified commit: \`a62cb4d0a5461fa0b1e6cb93e3fdf8ff91a31473\`
+- Workflow: [Telecom Portfolio Tests — run 85](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50263864772)
+- Verified commit: \`12b865114de626510a318aa55893103d0b3c81ad\`
 - Runtime: Python 3.11
 - Project test suites: 15/15 passed
-- Automated tests: 130 passed
+- Automated tests: 132 passed
 - Container build and runtime smoke: passed
 - Workflow jobs: 16/16 passed
 
@@ -20,7 +20,7 @@
 | 03 Traffic Forecasting | 2 |
 | 04 Predictive Maintenance | 1 |
 | 05 Energy Optimization | 1 |
-| 06 Network KPI Anomaly Detection | 20 |
+| 06 Network KPI Anomaly Detection | 22 |
 | 07 QoS & Customer Experience | 1 |
 | 08 Telecom RAG Copilot | 18 |
 | 09 Governed Telecom Operations Workflow | 20 |
@@ -30,13 +30,13 @@
 | 13 Telecom Operations Intelligence API | 20 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 9 |
-| **Total** | **130** |
+| **Total** | **132** |
 
 ## Reproducible evidence artifacts
 
-- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594/artifacts/17210099620) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
-- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594/artifacts/17210399010) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
-- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594/artifacts/17212110777) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
+- [Project 06 anomaly benchmark](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50263864772/artifacts/17211532026) — synthetic telemetry, test predictions, and model metrics. This is not a TelecomTS public-data result.
+- [Project 08 RAG retrieval evaluation](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50263864772/artifacts/17210973484) — 28 curated queries, per-query relevance ranks, hard-negative outcomes, abstention, and ACL results.
+- [Project 09 governance and cross-project evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50263864772/artifacts/17211422488) — read-only simulation, proposal, approval, anomaly evidence, RAG citations, and hash-chained audit.
 
 Artifacts are retained by GitHub Actions for 30 days. Their underlying datasets and runbooks are synthetic sample material, not operator validation.
 
@@ -59,7 +59,7 @@ The smoke test used synthetic sample feeds and CI-only credentials. No live oper
 
 The native TelecomTS adapter is tested using generated fixtures and accepts the upstream JSONL format. It extracts summary statistics from numeric KPI arrays only, validates label agreement, retains identical timestamp windows in the same temporal partition, purges windows crossing split boundaries, and fits only on normal training windows. It reports window-level metrics and explicitly does not claim site/session independence because the documented schema does not expose stable site/session identifiers.
 
-The 1.27 GB upstream dataset is not downloaded in CI or committed to this repository. No real TelecomTS performance metrics are claimed until the full dataset has been evaluated locally using a pinned upstream revision. The Project 06 CI artifact above contains synthetic benchmark output only.
+A real-data run requires a full immutable 40-character Hugging Face commit SHA. The output records that revision, input file byte size, and a streaming SHA-256 fingerprint. The 1.27 GB upstream dataset is not downloaded in CI or committed to this repository. No real TelecomTS performance metrics are claimed until the full dataset has been evaluated locally. The Project 06 CI artifact above contains synthetic benchmark output only.
 
 ## Project 08 retrieval evaluation
 

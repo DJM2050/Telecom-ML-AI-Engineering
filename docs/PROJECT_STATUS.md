@@ -7,7 +7,7 @@
 | 03 Traffic Forecasting | Baseline implemented | Passed | Seasonal series, lag features, chronological holdout |
 | 04 Predictive Maintenance | Baseline implemented | Passed | Synthetic telemetry failure-risk classifier |
 | 05 Energy Optimization | Baseline implemented | Passed | Synthetic site-energy regression |
-| 06 Network KPI Anomaly Detection | Two-track benchmark implemented | Passed | Canonical synthetic KPI benchmark plus native TelecomTS JSONL adapter; 20 tests passed; purged global temporal split, train-only feature imputation, normal-only model fitting; real TelecomTS run not yet recorded |
+| 06 Network KPI Anomaly Detection | Two-track benchmark implemented | Passed | Canonical synthetic KPI benchmark plus native TelecomTS JSONL adapter; 22 tests passed; immutable Hub revision required; streaming SHA-256 input fingerprint; purged global temporal split, normal-only model fitting; real TelecomTS run not yet recorded |
 | 07 QoS & Customer Experience | Baseline implemented | Passed | Synthetic aggregated QoS degradation classifier |
 | 08 Telecom RAG Copilot | Hybrid retrieval service and read-only API implemented | Passed | BM25 + TF-IDF; ACL filtering before scoring; prompt-injection quarantine; approval/date filters; source-hash citations; bearer RBAC API; 28-query evaluation with recall/MRR/nDCG/abstention/hard-negative/ACL metrics; 18 tests passed; no LLM |
 | 09 Governed Telecom Operations Workflow | Proposal/approval/simulation state machine and cross-project evidence flow implemented | Passed | Deny-by-default action matrix; independent admin approval; two-admin control for radio parameters; change-window and rollback checks; idempotency; evidence-bound approvals; hash-chained audit; Project 06 anomaly + Project 08 citation traceability; 20 tests passed; no live network execution |
@@ -20,7 +20,7 @@
 
 ## Validation evidence
 
-The latest verified GitHub Actions run [50262966594](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594) passed all 15 project suites, 130 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
+The latest verified GitHub Actions run [50263864772](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50263864772) passed all 15 project suites, 132 automated tests, and all 16 workflow jobs. The Project 13 Docker image built successfully, Compose configuration validated, and the restricted container passed health, authenticated assurance and inventory endpoints, and Power BI CSV export checks.
 
 ## Status definitions
 

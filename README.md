@@ -15,7 +15,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 03 | [Traffic Forecasting](03-traffic-forecasting/) | Seasonal series, lag features, chronological Ridge baseline | Validated |
 | 04 | [Predictive Maintenance](04-predictive-maintenance/) | Synthetic telemetry and failure-risk classifier | Validated |
 | 05 | [Energy Optimization](05-energy-optimization/) | Site energy regression baseline | Validated |
-| 06 | [Network KPI Anomaly Detection](06-network-anomaly-detection/) | Canonical KPI benchmark plus native TelecomTS JSONL adapter; purged temporal holdout and window-level metrics | Validated prototype; public-data run pending |
+| 06 | [Network KPI Anomaly Detection](06-network-anomaly-detection/) | Canonical KPI benchmark plus native TelecomTS JSONL adapter; purged temporal holdout, pinned dataset revision and SHA-256 provenance | Validated prototype; public-data run pending |
 | 07 | [QoS & Customer Experience](07-qos-customer-experience/) | Aggregated QoS degradation classifier | Validated |
 | 08 | [Telecom RAG Copilot](08-telecom-rag-copilot/) | BM25 + TF-IDF, pre-score ACLs, injection quarantine, cited evidence, RBAC API, 28-query ranking/abstention evaluation | Validated prototype |
 | 09 | [Governed Telecom Operations Workflow](09-autonomous-network-operations/) | Independent approvals, risk-tiered policy, evidence-bound proposals, change windows, hash-chained audit, cross-project simulation | Validated prototype |
@@ -26,7 +26,7 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 | 14 | [Telecom Inventory & Site Readiness](14-telecom-inventory-analytics/) | PO, warehouse, deployed-asset and site-BOM reconciliation | Validated prototype |
 | 15 | [AI-RAN KPI Forecasting & Advisory rApp Pattern](15-ai-ran-kpi-forecasting-rapp/) | KPM-style contract, chronological Ridge vs seasonal-naive evaluation, advisory policy candidates | Validated prototype |
 
-**Latest verified baseline:** 15 project suites, 130 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50262966594).
+**Latest verified baseline:** 15 project suites, 132 automated tests, and 16 successful workflow jobs, including a restricted Docker runtime smoke test. See the [validation report](docs/VALIDATION_REPORT.md) and [successful CI run](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50263864772).
 
 **Status key:** Validated means automated tests passed for the documented prototype. It does not mean production-ready, carrier-grade, deployed, or validated against live network outcomes.
 
