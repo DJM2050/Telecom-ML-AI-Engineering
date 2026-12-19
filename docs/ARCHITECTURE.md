@@ -11,7 +11,7 @@
 
 ## Logical flow
 
-Source adapters -> schema validation -> curated datasets -> feature pipelines -> model training/evaluation -> model/API serving -> dashboards and approved workflows.
+Source adapters -> schema validation -> curated datasets -> feature pipelines -> model training/evaluation -> model/API serving -> dashboards and human-approved workflows. Project 15's per-cell forecast candidates are overlaid on Project 13's site-readiness view as a separate advisory domain, not silently blended into Project 11's rule-based risk score.
 
 ## Telecom domain coverage
 
