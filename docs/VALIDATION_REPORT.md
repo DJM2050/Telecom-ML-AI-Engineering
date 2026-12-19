@@ -1,15 +1,15 @@
 # Portfolio Validation Report
 
-## Latest verified result — 19 December 2026
+## Latest verified result — 19 December 2026 (CI run 189)
 
-- Workflow: [Telecom Portfolio Tests — run 186](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50397484806)
-- Verified commit: `c3e7478ec9ab0ee820a9a5603ed991132a5cbd7b` (PR #12 head; merged to `main` as `d6f4de8553391dac33bfa691a876a36cdff87712`).
+- Workflow: [Telecom Portfolio Tests — run 189](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50471854450)
+- Verified commit: `a82f8100b3d77fb54d6e50c5aa60f6912fab3152` (PR #14 head; pending merge after this successful run).
 - Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
 - Automated tests: 200 passed across the 17 project suites.
 - Project 13: 25 tests passed; Project 17: 32 tests passed; container build and restricted runtime smoke test passed.
-- The run includes the cross-domain site operational-readiness API and CSV export smoke coverage. It does not validate live operator integrations or production readiness.
+- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration; the generated four-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50471854450/artifacts/17303886019). The restricted Project 13 container build and runtime smoke passed. The run does not validate live operator integrations or production readiness.
 
-## Current test counts — CI run 186
+## Current test counts — CI run 189
 
 | Project | Automated tests |
 |---|---:|
