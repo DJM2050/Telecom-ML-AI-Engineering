@@ -1,8 +1,9 @@
 import logging
+import json
 import pytest
 import pandas as pd
 from fastapi.testclient import TestClient
-from app.main import create_app, csv_safe, build_site_operational_readiness, build_inspection_site_summary
+from app.main import create_app, csv_safe, build_site_operational_readiness, build_inspection_site_summary, load_site_inspection_reports
 
 @pytest.fixture
 def client(monkeypatch):
@@ -266,3 +267,20 @@ def test_inspection_site_summary_rejects_canonical_site_id_collisions(client):
         build_inspection_site_summary(
             records + [collision], "synthetic demonstration data"
         )
+
+
+def test_inspection_loader_rejects_unknown_project17_finding(client, tmp_path):
+    record = dict(client.app.state.demo_state["inspection_reports"][0])
+    record["inspection_id"] = "SYNTH-INVALID-FINDING"
+    record["observations"] = [dict(record["observations"][0])]
+    record["observations"][0]["finding"] = "unknown_finding"
+    feed = {
+        "schema_version": "1.0",
+        "source_project": "17-tower-antenna-inspection",
+        "data_classification": "synthetic demonstration data",
+        "records": [record],
+    }
+    path = tmp_path / "invalid-inspection-feed.json"
+    path.write_text(json.dumps(feed), encoding="utf-8")
+    with pytest.raises(ValueError, match="Project 17 schema"):
+        load_site_inspection_reports(path)
