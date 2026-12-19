@@ -13,12 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "06-network-anomaly-detection"))
 sys.path.insert(0, str(ROOT / "08-telecom-rag-copilot"))
 sys.path.insert(0, str(ROOT / "13-telecom-platform"))
+sys.path.insert(0, str(ROOT / "10-telecom-digital-twin"))
 
 from anomaly_detection import make_synthetic_telemetry, run_benchmark
 from rag_copilot import TelecomKnowledgeBase, load_documents
 from operations_guardrails import MockOperationsAgent
 from fastapi.testclient import TestClient
 from app.main import create_app
+from network_twin import Scenario, compare_scenarios
 
 
 
@@ -65,6 +67,31 @@ def fetch_site_readiness_evidence():
         else:
             os.environ[key_name] = previous
 
+
+def build_digital_twin_evidence():
+    """Run a deterministic synthetic resilience stress scenario for human review."""
+    baseline = Scenario(
+        sites=20, capacity_per_site_mbps=500.0, demand_mbps=7200.0,
+        unavailable_sites=1, energy_kwh_per_site_day=42.0,
+    )
+    stress = Scenario(
+        sites=20, capacity_per_site_mbps=500.0, demand_mbps=7200.0,
+        unavailable_sites=6, energy_kwh_per_site_day=42.0,
+    )
+    comparison = compare_scenarios(baseline, stress)
+    digest = sha256(
+        json.dumps(comparison, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return {
+        "source_project": "10-telecom-digital-twin",
+        "scenario_name": "synthetic_six_site_outage_stress",
+        "classification": "synthetic scenario assumptions",
+        "comparison": comparison,
+        "scenario_sha256": digest,
+        "decision_boundary": "scenario_context_only_not_a_live_twin_or_action_recommendation",
+    }
+
+
 def run_integrated_demo(output_dir=None):
     telemetry = make_synthetic_telemetry()
     anomaly_summary, predictions = run_benchmark(telemetry)
@@ -89,6 +116,7 @@ def run_integrated_demo(output_dir=None):
     if not citations:
         raise RuntimeError("No approved radio runbook evidence retrieved")
     site_readiness = fetch_site_readiness_evidence()
+    digital_twin = build_digital_twin_evidence()
     now = datetime.now(timezone.utc)
     agent = MockOperationsAgent()
     proposal = agent.propose(
@@ -100,17 +128,19 @@ def run_integrated_demo(output_dir=None):
         change_window_start=(now-timedelta(minutes=1)).isoformat(),
         change_window_end=(now+timedelta(hours=1)).isoformat(),
         idempotency_key="e2e-change-demo-0001",
-        evidence_refs=[f"SITE_READINESS:{site_readiness['site']['site_id']}:{site_readiness['site_sha256']}", f"ANOMALY:{anomaly['event_id']}", f"RAG:{citations[0]['doc_id']}"],
+        evidence_refs=[f"DIGITAL_TWIN:{digital_twin['scenario_name']}:{digital_twin['scenario_sha256']}", f"SITE_READINESS:{site_readiness['site']['site_id']}:{site_readiness['site_sha256']}", f"ANOMALY:{anomaly['event_id']}", f"RAG:{citations[0]['doc_id']}"],
         params={"maintenance_reference":"CHG-SYNTH-001"}, now=now,
     )
     approved = agent.approve(proposal["proposal_id"], "synthetic-change-manager", "admin", now=now)
     simulation = agent.simulate(proposal["proposal_id"], now=now)
     report = {
-        "workflow": "project06_anomaly_to_project08_runbook_to_project13_site_readiness_to_project09_governed_simulation",
+        "workflow": "project06_anomaly_to_project08_runbook_to_project10_digital_twin_to_project13_site_readiness_to_project09_governed_simulation",
         "anomaly_evidence": anomaly, "anomaly_methodology": anomaly_summary["methodology"],
         "rag_query": query, "retrieved_citations": citations,
         "site_operational_readiness_evidence": site_readiness,
+        "digital_twin_scenario_evidence": digital_twin,
         "readiness_decision_boundary": "context_for_human_approver_not_an_automated_gate",
+        "digital_twin_decision_boundary": digital_twin["decision_boundary"],
         "change_selection_boundary": "human_selected_not_model_recommended",
         "proposal": approved, "simulation": simulation,
         "audit_chain_valid": agent.verify_audit_chain(), "real_network_execution": False,

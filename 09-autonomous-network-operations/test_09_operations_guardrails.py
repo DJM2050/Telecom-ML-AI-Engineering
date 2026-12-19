@@ -194,3 +194,22 @@ def test_cross_project_workflow_publishes_traceable_artifacts(tmp_path):
     audit=json.loads((tmp_path/"integrated_audit_chain.json").read_text(encoding="utf-8"))
     assert saved["proposal"]["evidence_digest"]==report["proposal"]["evidence_digest"]
     assert len(audit)>=3
+
+
+def test_cross_project_workflow_binds_digital_twin_scenario_evidence():
+    from end_to_end_workflow import run_integrated_demo
+
+    report = run_integrated_demo()
+    twin = report["digital_twin_scenario_evidence"]
+    refs = report["proposal"]["evidence_refs"]
+    assert twin["source_project"] == "10-telecom-digital-twin"
+    assert twin["classification"] == "synthetic scenario assumptions"
+    assert twin["comparison"]["baseline"]["capacity_breach"] is False
+    assert twin["comparison"]["alternative"]["capacity_breach"] is True
+    assert twin["comparison"]["alternative"]["capacity_shortfall_mbps"] == 200.0
+    assert len(twin["scenario_sha256"]) == 64
+    assert any(twin["scenario_sha256"] in ref for ref in refs)
+    assert report["digital_twin_decision_boundary"] == (
+        "scenario_context_only_not_a_live_twin_or_action_recommendation"
+    )
+    assert report["real_network_execution"] is False

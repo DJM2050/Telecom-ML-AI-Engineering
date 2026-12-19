@@ -30,3 +30,6 @@
 ## Production requirements not implemented
 
 Enterprise IAM, MFA, signed approvals, persistent transaction store, distributed idempotency, immutable audit retention, ticketing integration, digital-twin pre/post checks, vendor adapter certification, rollback execution, SRE monitoring, and operator change-board approval.
+
+
+Project 10 contributes deterministic capacity/outage/energy scenario comparisons. Scenario assumptions and outputs are synthetic; their SHA-256 digest is included in the proposal evidence references. A scenario breach is not a prediction, live digital-twin state, or automatic action recommendation. The workflow does not expose a production network executor.
