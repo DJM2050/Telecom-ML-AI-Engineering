@@ -1,8 +1,8 @@
 # 09 — Governed Telecom Operations Workflow
 
-**Status: Validated prototype; 20 automated tests and the integrated workflow passed CI run 207.**
+**Status: Validated prototype; 21 automated tests; Project 10 digital-twin evidence integration is under CI validation.**
 
-A deterministic workflow engine for controlled telecom operations. It combines Project 06 anomaly evidence, Project 08 approved runbook retrieval, Project 13 authenticated site operational readiness, including Project 15 AI-RAN forecasts and Project 17 human-inspection evidence, and Project 09 independent approval/simulation. Site readiness is contextual evidence for the human approver, never an automated authorization gate.
+A deterministic workflow engine for controlled telecom operations. It combines Project 06 anomaly evidence, Project 08 approved runbook retrieval, Project 10 deterministic digital-twin scenario evidence, Project 13 authenticated site operational readiness, including Project 15 AI-RAN forecasts and Project 17 human-inspection evidence, and Project 09 independent approval/simulation. Site readiness is contextual evidence for the human approver, never an automated authorization gate.
 
 ## Workflow
 
@@ -46,7 +46,7 @@ python operations_guardrails.py --output-dir reports/latest
 python -m pytest -q
 ```
 
-The demo writes `workflow_demo.json` and `audit_chain.json`. The cross-project workflow consumes Project 06 synthetic anomaly output, Project 08 approved runbook retrieval, and Project 13 site readiness through its authenticated viewer API contract. The returned record carries Project 11 network assurance, Project 14 inventory/BOM readiness, Project 15 AI-RAN forecast context, and Project 17 human-observation inspection evidence. It binds all three evidence references into a Project 09 proposal, including a SHA-256 digest of the returned site-readiness record and simulates independent approval. Site readiness is displayed for human review; it does not select the action, approve the change, or automatically block approval. CI publishes a 30-day evidence artifact including anomaly, runbook, site-readiness and approval traceability. [Download the latest governance and integration evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50475008861/artifacts/17304925878).
+The demo writes `workflow_demo.json` and `audit_chain.json`. The cross-project workflow consumes Project 06 synthetic anomaly output, Project 08 approved runbook retrieval, and Project 13 site readiness through its authenticated viewer API contract. The returned record carries Project 11 network assurance, Project 14 inventory/BOM readiness, Project 15 AI-RAN forecast context, and Project 17 human-observation inspection evidence. It binds anomaly, runbook, digital-twin scenario, and site-readiness evidence into a Project 09 proposal. Both the digital-twin comparison and the full site-readiness record are SHA-256 bound before independent approval. Site readiness is displayed for human review; it does not select the action, approve the change, or automatically block approval. CI publishes a 30-day evidence artifact including anomaly, runbook, site-readiness, digital-twin scenario and approval traceability. [Download the latest governance and integration evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50475008861/artifacts/17304925878).
 
 ## State model
 
