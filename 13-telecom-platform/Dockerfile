@@ -8,6 +8,8 @@ COPY 12-telecom-data-integration ./12-telecom-data-integration
 COPY 13-telecom-platform ./13-telecom-platform
 COPY 14-telecom-inventory-analytics ./14-telecom-inventory-analytics
 COPY 15-ai-ran-kpi-forecasting-rapp ./15-ai-ran-kpi-forecasting-rapp
+COPY 17-tower-antenna-inspection/src/tower_inspection ./17-tower-antenna-inspection/src/tower_inspection
+COPY 17-tower-antenna-inspection/sample_data/site_inspection_reports.json ./17-tower-antenna-inspection/sample_data/site_inspection_reports.json
 RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /workspace
 USER appuser
 WORKDIR /workspace/13-telecom-platform
