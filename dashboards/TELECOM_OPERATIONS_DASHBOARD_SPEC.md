@@ -2,7 +2,7 @@
 
 **Purpose:** define an executive and engineering dashboard over the portfolio's existing Project 13 read-only API and Power BI-compatible CSV exports.
 
-**Implementation status:** specification and KPI dictionary. This is not a claim that a deployed Power BI workspace or live dashboard exists.
+**Implementation status:** specification and KPI dictionary are implemented; a runnable Streamlit dashboard is available at [dashboards/app.py](app.py) with setup instructions in [dashboards/README.md](README.md). This is a local dashboard client for the existing read-only API, not a deployed Power BI workspace or live operator dashboard.
 
 ## 1. Audience and decision use
 
