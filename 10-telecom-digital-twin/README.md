@@ -1,6 +1,6 @@
 # 10 — Telecom Network Digital Twin
 
-**Status: Validated simulation prototype; consumed by Project 09 as SHA-256-bound scenario evidence (CI run 211).**
+**Status: Validated simulation prototype; consumed by Project 09 as SHA-256-bound scenario evidence (CI run 213).**
 
 ## Objective
 Build a simulation-oriented environment for exploring network capacity, resilience, and site-energy scenarios using explicit assumptions.
@@ -12,10 +12,10 @@ Build a simulation-oriented environment for exploring network capacity, resilien
 - Quantify uncertainty and sensitivity to input assumptions.
 - Present results as decision support, not a live operational replica.
 
-## Planned deliverables
+## Implemented deliverables
 Deterministic capacity, outage, utilization and energy scenario model; baseline/alternative comparison; input validation; and a SHA-256-bound evidence handoff to Project 09.
 
-## Validation criteria
+## Validation
 Model assumptions documented; simulation behaviour tested against known cases; sensitivity analysis included; simulated outputs clearly distinguished from measured network data.
 
 ## Governed workflow integration
