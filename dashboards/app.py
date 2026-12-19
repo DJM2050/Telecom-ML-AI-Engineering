@@ -291,18 +291,20 @@ def main() -> None:
         st.subheader("Power BI-compatible CSV exports")
         st.caption("Exports require analyst or admin credentials. Viewer credentials can use the read-only JSON pages above.")
         for label, path in EXPORT_PATHS.items():
-            try:
-                frame = get_csv(base_url, token, path)
-                st.download_button(
-                    label=f"Download {label} CSV",
-                    data=frame.to_csv(index=False).encode("utf-8"),
-                    file_name=path.rsplit("/", 1)[-1],
-                    mime="text/csv",
-                    key="export_" + path,
-                )
-                st.caption(f"{len(frame):,} rows · {len(frame.columns):,} columns")
-            except Exception as exc:
-                show_error(label, exc)
+            export_key = "prepare_" + path
+            if st.button(f"Prepare {label} CSV", key=export_key):
+                try:
+                    frame = get_csv(base_url, token, path)
+                    st.download_button(
+                        label=f"Download {label} CSV",
+                        data=frame.to_csv(index=False).encode("utf-8"),
+                        file_name=path.rsplit("/", 1)[-1],
+                        mime="text/csv",
+                        key="download_" + path,
+                    )
+                    st.caption(f"{len(frame):,} rows · {len(frame.columns):,} columns")
+                except Exception as exc:
+                    show_error(label, exc)
 
     st.divider()
     st.caption("Telecom ML & AI Engineering portfolio · Read-only dashboard · Synthetic demonstration feeds by default · No network-control capability")
