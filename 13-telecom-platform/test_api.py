@@ -270,7 +270,7 @@ def test_inspection_site_summary_rejects_canonical_site_id_collisions(client):
 
 
 def test_inspection_loader_rejects_unknown_project17_finding(client, tmp_path):
-    record = dict(client.app.state.demo_state["inspection_reports"][0])
+    record = {key: value for key, value in client.app.state.demo_state["inspection_reports"][0].items() if not key.startswith("_")}
     record["inspection_id"] = "SYNTH-INVALID-FINDING"
     record["observations"] = [dict(record["observations"][0])]
     record["observations"][0]["finding"] = "unknown_finding"
