@@ -1,13 +1,13 @@
 # Portfolio Validation Report
 
-## Latest verified result — 19 December 2026 (CI run 198)
+## Latest verified result — 19 December 2026 (CI run 202)
 
-- Workflow: [Telecom Portfolio Tests — run 198](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473114561)
-- Verified commit: `1efcce1f9381dc7212c2e988df57fe9231661180` (PR #15 head; AI-RAN forecast integration).
+- Workflow: [Telecom Portfolio Tests — run 202](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473590483)
+- Verified commit: `b47c0f4b72cb52f41ffa0a8e4e01fafac0f6fbe3` (PR #15 merged to `main`; AI-RAN forecast integration).
 - Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
 - Automated tests: 203 passed across the 17 project suites.
 - Project 13: 28 tests passed; Project 17: 32 tests passed; container build and restricted runtime smoke test passed.
-- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated four-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473114561/artifacts/17303434087). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory and forecast-enriched site-readiness endpoints. Forecasts remain synthetic and advisory-only; this run does not validate live operator integrations or production readiness.
+- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated four-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473590483/artifacts/17303922008). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory and forecast-enriched site-readiness endpoints. Forecasts remain synthetic and advisory-only; this run does not validate live operator integrations or production readiness.
 
 ## Current test counts — CI run 198
 
