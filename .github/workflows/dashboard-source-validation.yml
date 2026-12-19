@@ -1,0 +1,27 @@
+name: Dashboard source validation
+
+on:
+  push:
+    paths:
+      - "dashboards/**"
+      - ".github/workflows/dashboard-source-validation.yml"
+  pull_request:
+    paths:
+      - "dashboards/**"
+      - ".github/workflows/dashboard-source-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile dashboard source
+        run: python -m compileall -q dashboards/app.py
