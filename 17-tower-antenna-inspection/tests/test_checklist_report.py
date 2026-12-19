@@ -39,3 +39,21 @@ def test_observation_rejects_non_string_reviewer():
     item = Observation("tower_structure", "visible_corrosion", "high", "note", None, "p")
     with pytest.raises(ValueError, match="reviewer"):
         item.validate()
+
+
+def test_project17_sample_inspection_feed_matches_human_observation_contract():
+    import json
+    from pathlib import Path
+
+    feed = Path(__file__).resolve().parents[1] / "sample_data" / "site_inspection_reports.json"
+    payload = json.loads(feed.read_text(encoding="utf-8"))
+    assert payload["source_project"] == "17-tower-antenna-inspection"
+    assert payload["data_classification"] == "synthetic demonstration data"
+    for record in payload["records"]:
+        observations = [Observation(**item) for item in record["observations"]]
+        rebuilt = build_report(
+            record["site_id"], record["inspection_id"], record["reviewer"],
+            observations, record["photo_quality"],
+        )
+        assert rebuilt["workflow_status"] == "human_review_required"
+        assert rebuilt["observations"] == record["observations"]
