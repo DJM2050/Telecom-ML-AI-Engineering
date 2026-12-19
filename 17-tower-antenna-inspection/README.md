@@ -1,6 +1,6 @@
 # 17 — Telecom Tower & Antenna Inspection
 
-**Status: validated software prototype — 32/32 Project 17 tests passed in CI run 162. No field-validated detector or tower-safety assessment is claimed.**
+**Status: validated software prototype — 33/33 Project 17 tests passed in CI run 207. No field-validated detector or tower-safety assessment is claimed.**
 
 A telecom-focused visual-inspection workflow for drone, elevated-platform and ground-captured images. It combines optional local object detection, conservative human-review triage, image-usability checks, structured reviewer observations and evidence-bound JSON/CSV records.
 
