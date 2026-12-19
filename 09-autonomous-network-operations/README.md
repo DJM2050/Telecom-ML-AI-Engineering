@@ -1,6 +1,6 @@
 # 09 — Governed Telecom Operations Workflow
 
-**Status: Validated prototype; 20 automated tests and the integrated workflow passed CI run 190.**
+**Status: Validated prototype; 20 automated tests and the integrated workflow passed CI run 194.**
 
 A deterministic workflow engine for controlled telecom operations. It combines Project 06 anomaly evidence, Project 08 approved runbook retrieval, Project 13 authenticated cross-domain site operational readiness, and Project 09 independent approval/simulation. Site readiness is contextual evidence for the human approver, never an automated authorization gate.
 
