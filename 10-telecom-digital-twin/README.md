@@ -1,6 +1,6 @@
 # 10 — Telecom Network Digital Twin
 
-**Status: Implemented simulation prototype; consumed by Project 09 as SHA-256-bound scenario evidence.**
+**Status: Validated simulation prototype; consumed by Project 09 as SHA-256-bound scenario evidence (CI run 211).**
 
 ## Objective
 Build a simulation-oriented environment for exploring network capacity, resilience, and site-energy scenarios using explicit assumptions.
