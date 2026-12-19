@@ -15,10 +15,12 @@ sys.path.insert(0, str(REPO_ROOT / "12-telecom-data-integration"))
 sys.path.insert(0, str(REPO_ROOT / "11-integrated-network-assurance"))
 sys.path.insert(0, str(REPO_ROOT / "14-telecom-inventory-analytics"))
 sys.path.insert(0, str(REPO_ROOT / "15-ai-ran-kpi-forecasting-rapp"))
+sys.path.insert(0, str(REPO_ROOT / "17-tower-antenna-inspection" / "src"))
 from source_reconciliation import reconcile_sources
 from assurance_pipeline import build_summary, prioritize_sites
 from inventory_reconciliation import reconcile_inventory
 from rapp_forecasting import make_synthetic_kpm_data, evaluate_forecaster, create_advisory_candidates
+from tower_inspection.checklist import Observation
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 logger = logging.getLogger("telecom_platform")
@@ -59,7 +61,10 @@ INSPECTION_CLASSIFICATIONS = {"synthetic demonstration data", "authorized saniti
 
 def load_site_inspection_reports(path: str | Path) -> dict:
     """Validate Project 17 human-observation reports before site-level aggregation."""
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    source_path = Path(path)
+    if not source_path.is_file() or source_path.stat().st_size > 5 * 1024 * 1024:
+        raise ValueError("Tower inspection feed must exist and be no larger than 5 MiB")
+    payload = json.loads(source_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or payload.get("schema_version") != "1.0":
         raise ValueError("Tower inspection feed must use schema_version 1.0")
     if payload.get("source_project") != "17-tower-antenna-inspection":
@@ -68,8 +73,8 @@ def load_site_inspection_reports(path: str | Path) -> dict:
     if classification not in INSPECTION_CLASSIFICATIONS:
         raise ValueError("Tower inspection feed data_classification is unsupported")
     records = payload.get("records")
-    if not isinstance(records, list):
-        raise ValueError("Tower inspection feed records must be a list")
+    if not isinstance(records, list) or len(records) > 1000:
+        raise ValueError("Tower inspection feed records must be a list of at most 1000 reports")
     seen_ids = set()
     validated = []
     for record in records:
@@ -95,7 +100,7 @@ def load_site_inspection_reports(path: str | Path) -> dict:
         if timestamp.tzinfo is None or timestamp.utcoffset() is None:
             raise ValueError("Tower inspection created_at must include a timezone")
         observations = record.get("observations")
-        if not isinstance(observations, list):
+        if not isinstance(observations, list) or len(observations) > 100:
             raise ValueError("Tower inspection observations must be a list")
         for observation in observations:
             if not isinstance(observation, dict):
@@ -106,7 +111,12 @@ def load_site_inspection_reports(path: str | Path) -> dict:
                     raise ValueError(f"Tower inspection observation {field} is required")
             if observation.get("severity") not in INSPECTION_SEVERITIES:
                 raise ValueError("Tower inspection observation severity is invalid")
-        if not isinstance(record.get("photo_quality"), list) or not isinstance(record.get("limitations"), list):
+            try:
+                Observation(**observation).validate()
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Tower inspection observation does not match the Project 17 schema") from exc
+        if (not isinstance(record.get("photo_quality"), list) or len(record["photo_quality"]) > 100
+                or not isinstance(record.get("limitations"), list) or len(record["limitations"]) > 20):
             raise ValueError("Tower inspection photo_quality and limitations must be lists")
         normalized = dict(record)
         normalized["inspection_id"] = inspection_id
