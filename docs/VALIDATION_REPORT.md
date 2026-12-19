@@ -1,15 +1,15 @@
 # Portfolio Validation Report
 
-## Latest verified result — 19 December 2026 (CI run 211)
+## Latest verified result — 19 December 2026 (CI run 213)
 
-- Workflow: [Telecom Portfolio Tests — run 211](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50476075445)
-- Verified commit: `a9ed0e2da37ebd1fd14fb79eca59d12461691f78` (PR #20 merged to `main`; digital-twin scenario evidence integration).
+- Workflow: [Telecom Portfolio Tests — run 213](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50476598068)
+- Verified commit: `0830ac66cabc934e08b42047c387599d30a4097f` (PR #20 and validation refresh merged to `main`; digital-twin scenario evidence integration).
 - Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
 - Automated tests: 209 passed across the 17 project suites.
 - Project 13: 32 tests passed; Project 17: 33 tests passed; Project 09: 21 tests passed; container build and restricted runtime smoke test passed.
-- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated multi-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50475008861/artifacts/17304508790). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory, tower-inspection summary and forecast/inspection-enriched site-readiness endpoints. Forecasts and inspection records remain synthetic; forecasts are advisory-only and inspection findings remain human-review-required; this run does not validate live operator integrations or production readiness.
+- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated multi-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50475008861/artifacts/17304559367). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory, tower-inspection summary and forecast/inspection-enriched site-readiness endpoints. Forecasts and inspection records remain synthetic; forecasts are advisory-only and inspection findings remain human-review-required; this run does not validate live operator integrations or production readiness.
 
-## Current test counts — CI run 211
+## Current test counts — CI run 213
 
 | Project | Automated tests |
 |---|---:|
