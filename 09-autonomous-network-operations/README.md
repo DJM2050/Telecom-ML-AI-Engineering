@@ -46,7 +46,7 @@ python operations_guardrails.py --output-dir reports/latest
 python -m pytest -q
 ```
 
-The demo writes `workflow_demo.json` and `audit_chain.json`. The cross-project workflow consumes Project 06 synthetic anomaly output, Project 08 approved runbook retrieval, and Project 13 site readiness through its authenticated viewer API contract. It binds all three evidence references into a Project 09 proposal and simulates independent approval. Site readiness is displayed for human review; it does not select the action, approve the change, or automatically block approval. CI publishes a 30-day evidence artifact including anomaly, runbook, site-readiness and approval traceability. [Download the latest governance and integration evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50471854450/artifacts/17303886019).
+The demo writes `workflow_demo.json` and `audit_chain.json`. The cross-project workflow consumes Project 06 synthetic anomaly output, Project 08 approved runbook retrieval, and Project 13 site readiness through its authenticated viewer API contract. It binds all three evidence references into a Project 09 proposal, including a SHA-256 digest of the returned site-readiness record and simulates independent approval. Site readiness is displayed for human review; it does not select the action, approve the change, or automatically block approval. CI publishes a 30-day evidence artifact including anomaly, runbook, site-readiness and approval traceability. [Download the latest governance and integration evidence](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50471854450/artifacts/17303886019).
 
 ## State model
 
