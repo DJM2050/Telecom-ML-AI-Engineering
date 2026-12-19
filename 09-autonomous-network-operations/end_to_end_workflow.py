@@ -4,18 +4,61 @@ The change action is explicitly human-selected, not inferred by either model.
 No live network executor exists.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, os, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "06-network-anomaly-detection"))
 sys.path.insert(0, str(ROOT / "08-telecom-rag-copilot"))
+sys.path.insert(0, str(ROOT / "13-telecom-platform"))
 
 from anomaly_detection import make_synthetic_telemetry, run_benchmark
 from rag_copilot import TelecomKnowledgeBase, load_documents
 from operations_guardrails import MockOperationsAgent
+from fastapi.testclient import TestClient
+from app.main import create_app
 
+
+
+def fetch_site_readiness_evidence():
+    """Read Project 13 site context using its authenticated API contract."""
+    key_name = "TELECOM_API_KEYS"
+    previous = os.environ.get(key_name)
+    os.environ[key_name] = "project09-synthetic-viewer-token:viewer"
+    try:
+        with TestClient(create_app()) as client:
+            response = client.get(
+                "/api/v1/sites/operational-readiness",
+                headers={"Authorization": "Bearer project09-synthetic-viewer-token"},
+            )
+            if response.status_code != 200:
+                raise RuntimeError(f"Project 13 site-readiness API returned HTTP {response.status_code}")
+            rows = response.json()
+            if not rows:
+                raise RuntimeError("Project 13 returned no site-readiness evidence")
+            row = rows[0]
+            required = {
+                "site_id", "integration_status", "network_assurance_status",
+                "inventory_readiness_status", "priority", "readiness_pct",
+                "shortfall_qty", "assurance_site_id", "inventory_site_id",
+            }
+            missing = sorted(required.difference(row))
+            if missing:
+                raise RuntimeError(f"Project 13 site-readiness schema missing fields: {missing}")
+            return {
+                "source_project": "13-telecom-platform",
+                "source_endpoint": "/api/v1/sites/operational-readiness",
+                "api_contract": "authenticated_viewer",
+                "request_id": response.headers.get("X-Request-ID"),
+                "classification": "synthetic demonstration data",
+                "site": row,
+            }
+    finally:
+        if previous is None:
+            os.environ.pop(key_name, None)
+        else:
+            os.environ[key_name] = previous
 
 def run_integrated_demo(output_dir=None):
     telemetry = make_synthetic_telemetry()
@@ -40,6 +83,7 @@ def run_integrated_demo(output_dir=None):
     citations = kb.retrieve(query, {"radio"}, top_k=3)
     if not citations:
         raise RuntimeError("No approved radio runbook evidence retrieved")
+    site_readiness = fetch_site_readiness_evidence()
     now = datetime.now(timezone.utc)
     agent = MockOperationsAgent()
     proposal = agent.propose(
@@ -51,15 +95,17 @@ def run_integrated_demo(output_dir=None):
         change_window_start=(now-timedelta(minutes=1)).isoformat(),
         change_window_end=(now+timedelta(hours=1)).isoformat(),
         idempotency_key="e2e-change-demo-0001",
-        evidence_refs=[f"ANOMALY:{anomaly['event_id']}", f"RAG:{citations[0]['doc_id']}"],
+        evidence_refs=[f"SITE_READINESS:{site_readiness['site']['site_id']}", f"ANOMALY:{anomaly['event_id']}", f"RAG:{citations[0]['doc_id']}"],
         params={"maintenance_reference":"CHG-SYNTH-001"}, now=now,
     )
     approved = agent.approve(proposal["proposal_id"], "synthetic-change-manager", "admin", now=now)
     simulation = agent.simulate(proposal["proposal_id"], now=now)
     report = {
-        "workflow": "project06_anomaly_to_project08_runbook_to_project09_governed_simulation",
+        "workflow": "project06_anomaly_to_project08_runbook_to_project13_site_readiness_to_project09_governed_simulation",
         "anomaly_evidence": anomaly, "anomaly_methodology": anomaly_summary["methodology"],
         "rag_query": query, "retrieved_citations": citations,
+        "site_operational_readiness_evidence": site_readiness,
+        "readiness_decision_boundary": "context_for_human_approver_not_an_automated_gate",
         "change_selection_boundary": "human_selected_not_model_recommended",
         "proposal": approved, "simulation": simulation,
         "audit_chain_valid": agent.verify_audit_chain(), "real_network_execution": False,
