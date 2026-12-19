@@ -1,8 +1,8 @@
 # Portfolio Validation Report
 
-## Latest verified result — 19 December 2026 (CI run 190)
+## Latest verified result — 19 December 2026 (CI run 194)
 
-- Workflow: [Telecom Portfolio Tests — run 190](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50472148139)
+- Workflow: [Telecom Portfolio Tests — run 194](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50472148139)
 - Verified commit: `f4c8ae085a729c853f7a3b3ced7525e484f3e8d7` (PR #14 head; CI passed before merge).
 - Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
 - Automated tests: 200 passed across the 17 project suites.
