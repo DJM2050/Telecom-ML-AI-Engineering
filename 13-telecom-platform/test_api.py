@@ -213,7 +213,11 @@ def test_site_operational_readiness_includes_ai_ran_forecast_context(client):
 
 def test_site_operational_readiness_rejects_forecast_site_id_collisions(client):
     app = create_app()
-    app.state.demo_state["rapp_advisories"][0]["site_id"] = "SITE-0001"
+    collision = dict(app.state.demo_state["rapp_advisories"][0])
+    collision["site_id"] = "SITE-1"
+    collision["cell_id"] = "CELL-COLLISION"
+    collision["candidate_id"] = "advisory-collision"
+    app.state.demo_state["rapp_advisories"].append(collision)
     response = TestClient(app).get("/api/v1/sites/operational-readiness",
         headers={"Authorization": "Bearer viewer-test-token"})
     assert response.status_code == 409
