@@ -1,6 +1,6 @@
 # 13. Telecom Operations Intelligence API
 
-A read-only application layer connecting Project 12 source reconciliation to Project 11 assurance scoring and Project 14 inventory analytics.
+A read-only application layer connecting Project 12 source reconciliation, Project 11 assurance scoring, Project 14 inventory analytics, and Project 15 AI-RAN forecast advisories.
 
 ## Features
 - FastAPI service with public liveness and authenticated business endpoints.
@@ -9,7 +9,8 @@ A read-only application layer connecting Project 12 source reconciliation to Pro
 - Read-only: no network commands, configuration changes, ticket mutations, or equipment control.
 - Structured access logs with validated request IDs and role labels; bearer secrets and request payloads are never logged.
 - CSV export formula-injection protection, including leading whitespace and control-character bypasses.
-- Exact-key cross-domain site operational-readiness view joining network assurance priority with inventory/BOM readiness; duplicate site keys are rejected rather than guessed.
+- Exact-key cross-domain site operational-readiness view joining network assurance priority, inventory/BOM readiness, and Project 15 per-cell PRB forecast advisories; duplicate/canonical site keys are rejected rather than guessed.
+- Authenticated `/api/v1/ran/advisories` endpoint exposing versioned, advisory-only Ridge forecasts, future-holdout metrics, mandatory approval flags, and an explicit no-network-write boundary.
 - Power BI-compatible site-priority, inventory-position, site-readiness and combined site-operational-readiness CSV exports.
 - Configurable network and inventory CSV feed directories; checked-in synthetic feeds are the default.
 
@@ -43,6 +44,7 @@ API documentation: http://127.0.0.1:8000/docs
 | GET | /api/v1/assurance/priority-queue | viewer, analyst, admin |
 | GET | /api/v1/data-quality | viewer, analyst, admin |
 | GET | /api/v1/sites/operational-readiness | viewer, analyst, admin |
+| GET | /api/v1/ran/advisories | viewer, analyst, admin |
 | GET | /api/v1/powerbi/site-priority.csv | analyst, admin |
 | GET | /api/v1/powerbi/site-operational-readiness.csv | analyst, admin |
 | GET | /api/v1/inventory/reconciliation | viewer, analyst, admin |
@@ -51,7 +53,7 @@ API documentation: http://127.0.0.1:8000/docs
 | GET | /api/v1/powerbi/inventory-position.csv | analyst, admin |
 | GET | /api/v1/powerbi/site-readiness.csv | analyst, admin |
 
-The combined site view uses deterministically canonicalized numeric `SITE-` identifiers, an outer join and one-to-one validation. It reports unmatched assurance/inventory records explicitly and never fuzzy-matches site identifiers.
+The combined site view uses deterministically canonicalized numeric `SITE-` identifiers, an outer assurance/inventory join and a one-to-one forecast overlay. It preserves unmatched assurance/inventory records and reports forecast coverage separately; it never fuzzy-matches identifiers. Project 15's forecast values are synthetic and advisory-only, require human approval, and cannot trigger a network action.
 
 ## External CSV feeds
 By default the service loads synthetic Project 12 and Project 14 sample feeds. To use authorized, sanitized extracts locally, set `TELECOM_DATA_DIR` to a directory containing `ran.csv`, `transport.csv`, `energy.csv` and `operations.csv`; set `TELECOM_INVENTORY_DATA_DIR` to a directory containing `purchase_orders.csv`, `warehouse_stock.csv`, `site_deployment.csv` and `site_bom.csv`. The service loads feeds at startup; restart it after replacing source files.
