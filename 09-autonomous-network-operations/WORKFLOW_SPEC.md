@@ -14,7 +14,7 @@
 
 ## Required proposal envelope
 
-Every change proposal includes a target, rationale, expected impact, rollback plan, approved change-window start/end, idempotency key, evidence references, and action-specific allowlisted parameters. Evidence may include Project 06 anomaly IDs, Project 08 runbook citation IDs, and Project 13 site-readiness IDs. Project 13 readiness metrics are contextual inputs for human review only and do not alter policy decisions automatically.
+Every change proposal includes a target, rationale, expected impact, rollback plan, approved change-window start/end, idempotency key, evidence references, and action-specific allowlisted parameters. Evidence may include Project 06 anomaly IDs, Project 08 runbook citation IDs, and Project 13 site-readiness IDs. The Project 13 site-readiness record includes Project 15 advisory-only forecasts and Project 17 human-observation inspection summaries, all bound by the site's SHA-256 evidence digest. Project 13 readiness metrics are contextual inputs for human review only and do not alter policy decisions automatically.
 
 ## State transitions
 
