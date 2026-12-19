@@ -1,6 +1,38 @@
 # Portfolio Validation Report
 
-## Latest verified result
+## Latest verified result — 19 December 2026
+
+- Workflow: [Telecom Portfolio Tests — run 186](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50397484806)
+- Verified commit: `c3e7478ec9ab0ee820a9a5603ed991132a5cbd7b` (PR #12 head; merged to `main` as `d6f4de8553391dac33bfa691a876a36cdff87712`).
+- Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
+- Automated tests: 200 passed across the 17 project suites.
+- Project 13: 25 tests passed; Project 17: 32 tests passed; container build and restricted runtime smoke test passed.
+- The run includes the cross-domain site operational-readiness API and CSV export smoke coverage. It does not validate live operator integrations or production readiness.
+
+## Current test counts — CI run 186
+
+| Project | Automated tests |
+|---|---:|
+| 01 RAN Intelligence | 4 |
+| 02 Network Fault Prediction | 4 |
+| 03 Traffic Forecasting | 5 |
+| 04 Predictive Maintenance | 4 |
+| 05 Energy Optimization | 4 |
+| 06 Network KPI Anomaly Detection | 28 |
+| 07 QoS & Customer Experience | 4 |
+| 08 Telecom RAG Copilot | 18 |
+| 09 Governed Telecom Operations Workflow | 20 |
+| 10 Telecom Network Digital Twin | 4 |
+| 11 Integrated Network Assurance | 7 |
+| 12 Telecom Data Integration | 11 |
+| 13 Telecom Operations Intelligence API | 25 |
+| 14 Telecom Inventory & Site Readiness | 11 |
+| 15 AI-RAN KPI Forecasting & Advisory | 12 |
+| 16 Telecom Site & Equipment Visual Inspection | 7 |
+| 17 Telecom Tower & Antenna Inspection | 32 |
+| **Total** | **200** |
+
+## Historical baseline — CI run 162 (superseded by the result above)
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
 - Workflow: [Telecom Portfolio Tests — run 162](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50391155284)
@@ -28,11 +60,12 @@
 | 10 Telecom Network Digital Twin | 4 |
 | 11 Integrated Network Assurance | 7 |
 | 12 Telecom Data Integration | 11 |
-| 13 Telecom Operations Intelligence API | 20 |
+| 13 Telecom Operations Intelligence API | 25 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 12 |
 | 16 Telecom Site & Equipment Visual Inspection | 7 |
-| **Total** | **163** |
+| 17 Telecom Tower & Antenna Inspection | 32 |
+| **Total** | **195** |
 
 ## Reproducible evidence artifacts
 
