@@ -57,7 +57,7 @@ The 17 projects are organized as an integrated, read-only telecom intelligence r
 - [Reference architecture and O-RAN alignment](docs/REFERENCE_ARCHITECTURE.md) — project integration diagram, domain responsibilities, interface boundaries and architecture gates.
 - [Project maturity matrix](docs/PROJECT_MATURITY_MATRIX.md) — evidence-backed M0–M5 definitions and current maturity for all 17 projects. No field-validated or production-operated status is claimed.
 - [AI/ML evaluation framework](docs/AI_ML_EVALUATION_FRAMEWORK.md) — temporal/site-aware evaluation, baselines, model metrics, failure analysis and reproducibility requirements.
-- [Executive operations dashboard specification](dashboards/TELECOM_OPERATIONS_DASHBOARD_SPEC.md) — seven dashboard views, KPI dictionary and existing Project 13 API/export mapping.
+- [Runnable Streamlit operations dashboard](dashboards/README.md) — executive overview, network assurance, AI-RAN advisory, inventory, field inspection, data quality and role-protected CSV exports. [Dashboard specification and KPI dictionary](dashboards/TELECOM_OPERATIONS_DASHBOARD_SPEC.md).
 
 ## Implemented technology
 
