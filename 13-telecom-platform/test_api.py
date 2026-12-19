@@ -179,3 +179,45 @@ def test_site_operational_readiness_rejects_canonical_key_collisions(client):
     response = TestClient(app).get("/api/v1/sites/operational-readiness",
         headers={"Authorization":"Bearer viewer-test-token"})
     assert response.status_code == 409
+
+
+def test_ran_advisories_endpoint_is_authenticated_and_advisory_only(client):
+    assert client.get("/api/v1/ran/advisories").status_code == 401
+    response = client.get("/api/v1/ran/advisories",
+        headers={"Authorization": "Bearer viewer-test-token"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["execution_boundary"] == "advisory_only_no_network_write_path"
+    assert payload["data_classification"] == "synthetic demonstration data"
+    assert len(payload["advisory_candidates"]) == 3
+    assert all(item["status"] == "advisory" for item in payload["advisory_candidates"])
+    assert all(item["approval_required"] is True for item in payload["advisory_candidates"])
+
+
+def test_site_operational_readiness_includes_ai_ran_forecast_context(client):
+    response = client.get("/api/v1/sites/operational-readiness",
+        headers={"Authorization": "Bearer viewer-test-token"})
+    assert response.status_code == 200
+    rows = response.json()
+    assert len(rows) == 2
+    for row in rows:
+        assert row["forecast_integration_status"] == "matched"
+        assert row["forecast_cell_count"] == 1
+        assert 0 <= row["forecast_max_prb_pct"] <= 100
+        assert row["forecast_threshold_pct"] == 80
+        assert row["forecast_approval_required"] is True
+        assert row["forecast_execution_enabled"] is False
+        assert row["forecast_model_family"] == "Ridge"
+        assert row["forecast_data_classification"] == "synthetic demonstration data"
+
+
+def test_site_operational_readiness_rejects_forecast_site_id_collisions(client):
+    app = create_app()
+    collision = dict(app.state.demo_state["rapp_advisories"][0])
+    collision["site_id"] = "SITE-1"
+    collision["cell_id"] = "CELL-COLLISION"
+    collision["candidate_id"] = "advisory-collision"
+    app.state.demo_state["rapp_advisories"].append(collision)
+    response = TestClient(app).get("/api/v1/sites/operational-readiness",
+        headers={"Authorization": "Bearer viewer-test-token"})
+    assert response.status_code == 409

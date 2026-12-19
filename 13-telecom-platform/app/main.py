@@ -2,6 +2,8 @@
 from __future__ import annotations
 import csv, io, json, logging, os, re, secrets, sys, uuid
 from pathlib import Path
+from functools import lru_cache
+from copy import deepcopy
 from typing import Callable
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -10,9 +12,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "12-telecom-data-integration"))
 sys.path.insert(0, str(REPO_ROOT / "11-integrated-network-assurance"))
 sys.path.insert(0, str(REPO_ROOT / "14-telecom-inventory-analytics"))
+sys.path.insert(0, str(REPO_ROOT / "15-ai-ran-kpi-forecasting-rapp"))
 from source_reconciliation import reconcile_sources
 from assurance_pipeline import build_summary, prioritize_sites
 from inventory_reconciliation import reconcile_inventory
+from rapp_forecasting import make_synthetic_kpm_data, evaluate_forecaster, create_advisory_candidates
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 logger = logging.getLogger("telecom_platform")
@@ -21,6 +25,30 @@ VALID_ROLES = {"viewer", "analyst", "admin"}
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 MAX_API_KEY_LENGTH = 256
 
+
+
+@lru_cache(maxsize=1)
+def build_rapp_advisory_state() -> dict:
+    """Build deterministic synthetic AI-RAN forecasts and advisory-only candidates."""
+    frame = make_synthetic_kpm_data(days=120, sites=3, seed=51)
+    evaluation = evaluate_forecaster(frame)
+    threshold = 80.0
+    candidates = create_advisory_candidates(frame, evaluation["model"], threshold=threshold)
+    return {
+        "evaluation": {
+            "model_family": "Ridge",
+            "holdout_start": evaluation["cutoff"].isoformat(),
+            "ridge_mae": round(evaluation["ridge_mae"], 4),
+            "ridge_rmse": round(evaluation["ridge_rmse"], 4),
+            "seasonal_naive_mae": round(evaluation["naive_mae"], 4),
+            "seasonal_naive_rmse": round(evaluation["naive_rmse"], 4),
+            "holdout_rows": int(len(evaluation["holdout"])),
+        },
+        "threshold_pct": threshold,
+        "advisory_candidates": candidates,
+        "data_classification": "synthetic demonstration data",
+        "execution_boundary": "advisory_only_no_network_write_path",
+    }
 
 def build_demo_state() -> dict:
     sample_dir = Path(os.getenv("TELECOM_DATA_DIR", REPO_ROOT / "12-telecom-data-integration" / "sample_data")).expanduser()
@@ -35,8 +63,11 @@ def build_demo_state() -> dict:
         "site_bom": inventory_dir / "site_bom.csv",
     }
     inventory = reconcile_inventory(inventory_paths)
+    rapp_state = deepcopy(build_rapp_advisory_state())
     return {"canonical": canonical, "quality": quality, "queue": queue,
             "summary": build_summary(queue), "inventory": inventory,
+            "rapp_advisory_state": rapp_state,
+            "rapp_advisories": rapp_state["advisory_candidates"],
             "classification": "synthetic demonstration data"}
 
 
@@ -91,6 +122,46 @@ def build_site_operational_readiness(state: dict):
         "both": "matched", "left_only": "missing_inventory_mapping",
         "right_only": "missing_network_assurance",
     })
+
+    forecast = pd.DataFrame(state.get("rapp_advisories", []))
+    if not forecast.empty:
+        forecast_map = _site_key_map(forecast, "AI-RAN advisory forecast")
+        forecast["site_key"] = forecast_map["site_key"].values
+        if forecast.duplicated(["site_key", "cell_id"]).any():
+            raise ValueError("AI-RAN advisory forecast contains duplicate site/cell candidates")
+        threshold_counts = forecast.groupby("site_key")["threshold"].nunique()
+        if (threshold_counts > 1).any():
+            raise ValueError("AI-RAN advisory forecast has inconsistent thresholds within a site")
+        forecast_summary = forecast.groupby("site_key", as_index=False).agg(
+            forecast_cell_count=("cell_id", "nunique"),
+            forecast_max_prb_pct=("predicted_value", "max"),
+            forecast_threshold_pct=("threshold", "first"),
+            forecast_source_window_end=("source_window_end", "max"),
+            forecast_candidate_ids=("candidate_id", lambda values: ";".join(sorted(map(str, values)))),
+            forecast_cell_ids=("cell_id", lambda values: ";".join(sorted(map(str, values)))),
+        )
+        forecast_summary["forecast_advisory_status"] = forecast_summary.apply(
+            lambda row: "threshold_exceeded" if row["forecast_max_prb_pct"] >= row["forecast_threshold_pct"]
+            else "below_threshold", axis=1
+        )
+        forecast_summary["forecast_approval_required"] = True
+        forecast_summary["forecast_execution_enabled"] = False
+        forecast_summary["forecast_model_family"] = "Ridge"
+        forecast_summary["forecast_data_classification"] = "synthetic demonstration data"
+        combined = combined.merge(
+            forecast_summary, on="site_key", how="left", validate="one_to_one"
+        )
+    else:
+        for column in (
+            "forecast_cell_count", "forecast_max_prb_pct", "forecast_threshold_pct",
+            "forecast_source_window_end", "forecast_candidate_ids", "forecast_cell_ids",
+            "forecast_advisory_status", "forecast_approval_required", "forecast_execution_enabled",
+            "forecast_model_family", "forecast_data_classification",
+        ):
+            combined[column] = None
+    combined["forecast_integration_status"] = combined["forecast_cell_count"].notna().map(
+        {True: "matched", False: "not_available"}
+    )
     combined = combined.drop(columns=["_merge", "site_key"])
     return combined.sort_values(
         ["priority_score", "readiness_pct", "site_id"],
@@ -150,7 +221,7 @@ def csv_safe(value):
 
 
 def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI:
-    app = FastAPI(title="Telecom Operations Intelligence API", version="1.1.0",
+    app = FastAPI(title="Telecom Operations Intelligence API", version="1.2.0",
         description="Read-only demonstration API over synthetic domain feeds. Advisory outputs only.",
         docs_url="/docs", redoc_url=None)
     app.state.demo_state = state_provider()
@@ -188,6 +259,11 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
     @app.get("/api/v1/data-quality", tags=["data"])
     async def data_quality(_: str = Depends(require_roles("viewer","analyst","admin"))):
         return app.state.demo_state["quality"]
+
+
+    @app.get("/api/v1/ran/advisories", tags=["ran-forecast"])
+    async def ran_advisories(_: str = Depends(require_roles("viewer","analyst","admin"))):
+        return app.state.demo_state["rapp_advisory_state"]
 
     @app.get("/api/v1/sites/operational-readiness", tags=["site-360"])
     async def site_operational_readiness(_: str = Depends(require_roles("viewer","analyst","admin"))):

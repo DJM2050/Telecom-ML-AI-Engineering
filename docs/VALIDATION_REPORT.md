@@ -1,15 +1,15 @@
 # Portfolio Validation Report
 
-## Latest verified result — 19 December 2026 (CI run 194)
+## Latest verified result — 19 December 2026 (CI run 198)
 
-- Workflow: [Telecom Portfolio Tests — run 194](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50472148139)
-- Verified commit: `f4c8ae085a729c853f7a3b3ced7525e484f3e8d7` (PR #14 head; CI passed before merge).
+- Workflow: [Telecom Portfolio Tests — run 198](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473114561)
+- Verified commit: `1efcce1f9381dc7212c2e988df57fe9231661180` (PR #15 head; AI-RAN forecast integration).
 - Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
-- Automated tests: 200 passed across the 17 project suites.
-- Project 13: 25 tests passed; Project 17: 32 tests passed; container build and restricted runtime smoke test passed.
-- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated four-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50471854450/artifacts/17302669298). The restricted Project 13 container build and runtime smoke passed. The run does not validate live operator integrations or production readiness.
+- Automated tests: 203 passed across the 17 project suites.
+- Project 13: 28 tests passed; Project 17: 32 tests passed; container build and restricted runtime smoke test passed.
+- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated four-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473114561/artifacts/17303434087). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory and forecast-enriched site-readiness endpoints. Forecasts remain synthetic and advisory-only; this run does not validate live operator integrations or production readiness.
 
-## Current test counts — CI run 189
+## Current test counts — CI run 198
 
 | Project | Automated tests |
 |---|---:|
@@ -25,12 +25,12 @@
 | 10 Telecom Network Digital Twin | 4 |
 | 11 Integrated Network Assurance | 7 |
 | 12 Telecom Data Integration | 11 |
-| 13 Telecom Operations Intelligence API | 25 |
+| 13 Telecom Operations Intelligence API | 28 |
 | 14 Telecom Inventory & Site Readiness | 11 |
 | 15 AI-RAN KPI Forecasting & Advisory | 12 |
 | 16 Telecom Site & Equipment Visual Inspection | 7 |
 | 17 Telecom Tower & Antenna Inspection | 32 |
-| **Total** | **200** |
+| **Total** | **203** |
 
 ## Historical baseline — CI run 162 (superseded by the result above)
 

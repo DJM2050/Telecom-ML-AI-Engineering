@@ -168,8 +168,10 @@ jobs:
           curl -fsS -H "Authorization: Bearer analyst-ci-token" http://127.0.0.1:8000/api/v1/powerbi/site-priority.csv -o /tmp/site-priority.csv
           test -s /tmp/site-priority.csv
           curl -fsS -H "Authorization: Bearer viewer-ci-token" http://127.0.0.1:8000/api/v1/inventory/site-readiness
+          curl -fsS -H "Authorization: Bearer viewer-ci-token" http://127.0.0.1:8000/api/v1/ran/advisories -o /tmp/ran-advisories.json
+          python -c "import json; payload=json.load(open('/tmp/ran-advisories.json')); candidates=payload['advisory_candidates']; assert candidates and all(item['status']=='advisory' and item['approval_required'] is True for item in candidates); assert payload['execution_boundary']=='advisory_only_no_network_write_path'"
           curl -fsS -H "Authorization: Bearer viewer-ci-token" http://127.0.0.1:8000/api/v1/sites/operational-readiness -o /tmp/site-operational-readiness.json
-          python -c "import json; rows=json.load(open('/tmp/site-operational-readiness.json')); assert rows and all(row['integration_status'] == 'matched' for row in rows)"
+          python -c "import json; rows=json.load(open('/tmp/site-operational-readiness.json')); assert rows and all(row['integration_status']=='matched' and row['forecast_integration_status']=='matched' and row['forecast_execution_enabled'] is False for row in rows)"
           curl -fsS -H "Authorization: Bearer analyst-ci-token" http://127.0.0.1:8000/api/v1/powerbi/site-operational-readiness.csv -o /tmp/site-operational-readiness.csv
           test -s /tmp/site-operational-readiness.csv
           curl -fsS -H "Authorization: Bearer analyst-ci-token" http://127.0.0.1:8000/api/v1/powerbi/inventory-position.csv -o /tmp/inventory-position.csv
