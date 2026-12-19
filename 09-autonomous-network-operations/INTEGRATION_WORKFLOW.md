@@ -8,7 +8,7 @@ Demonstrate a traceable, simulation-only path across Projects 06, 08, 13, and 09
 2. A detected synthetic throughput-drop event is selected as an evidence record.
 3. Project 08 retrieves approved radio runbook passages for a human-authored troubleshooting query.
 4. Project 13 is called through its authenticated viewer API contract (in-process TestClient, synthetic credentials and feeds) to retrieve site operational readiness.
-5. Project 09 binds the anomaly event ID, primary RAG citation ID, and site-readiness site ID into the proposal evidence digest.
+5. Project 09 binds the anomaly event ID, primary RAG citation ID, and site-readiness site ID plus the SHA-256 digest of the returned readiness record into the proposal evidence digest.
 6. A separate simulated administrator approves the proposal; Project 09 simulates the approved workflow and verifies its hash-chained audit.
 
 ## Human decision boundary
