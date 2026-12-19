@@ -1,7 +1,8 @@
 import logging
 import pytest
+import pandas as pd
 from fastapi.testclient import TestClient
-from app.main import create_app, csv_safe
+from app.main import create_app, csv_safe, build_site_operational_readiness
 
 @pytest.fixture
 def client(monkeypatch):
@@ -124,3 +125,57 @@ def test_analyst_can_download_inventory_and_site_readiness_exports(client):
     assert inventory.status_code == readiness.status_code == 200
     assert "item_code,ordered_qty,delivered_qty" in inventory.text
     assert "site_id,nominal_site_id,required_qty" in readiness.text
+
+def test_site_operational_readiness_combines_exact_site_keys(client):
+    headers = {"Authorization":"Bearer viewer-test-token"}
+    response = client.get("/api/v1/sites/operational-readiness", headers=headers)
+    assert response.status_code == 200
+    rows = response.json()
+    assert len(rows) == 2
+    assert all(row["integration_status"] == "matched" for row in rows)
+    assert {row["site_id"] for row in rows} == {"SITE-1", "SITE-2"}
+    assert all(row["assurance_site_id"].startswith("SITE-000") for row in rows)
+    assert all(row["inventory_site_id"].startswith("SITE-00") for row in rows)
+    assert all(row["network_assurance_status"] == "assessed" for row in rows)
+    assert {row["inventory_readiness_status"] for row in rows} <= {"ready", "gaps"}
+    site_two = next(row for row in rows if row["site_id"] == "SITE-2")
+    assert site_two["readiness_pct"] == pytest.approx(71.43, abs=.01)
+    assert site_two["priority"] in {"Routine", "Monitor", "High", "Critical"}
+
+def test_site_operational_readiness_export_is_analyst_only(client):
+    viewer = client.get("/api/v1/powerbi/site-operational-readiness.csv",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    analyst = client.get("/api/v1/powerbi/site-operational-readiness.csv",
+        headers={"Authorization":"Bearer analyst-test-token"})
+    assert viewer.status_code == 403
+    assert analyst.status_code == 200
+    assert "integration_status" in analyst.text.splitlines()[0]
+
+def test_site_operational_readiness_rejects_ambiguous_site_mapping(client):
+    app = create_app()
+    app.state.demo_state["inventory"]["site_readiness"] = pd.concat([
+        app.state.demo_state["inventory"]["site_readiness"],
+        app.state.demo_state["inventory"]["site_readiness"].iloc[[0]],
+    ], ignore_index=True)
+    response = TestClient(app).get("/api/v1/sites/operational-readiness",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    assert response.status_code == 409
+
+def test_site_operational_readiness_preserves_unmatched_sites(client):
+    app = create_app()
+    app.state.demo_state["inventory"]["site_readiness"].loc[0, "site_id"] = "SITE-999"
+    response = TestClient(app).get("/api/v1/sites/operational-readiness",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    assert response.status_code == 200
+    rows = response.json()
+    assert len(rows) == 3
+    assert {row["integration_status"] for row in rows} == {
+        "matched", "missing_inventory_mapping", "missing_network_assurance"
+    }
+
+def test_site_operational_readiness_rejects_canonical_key_collisions(client):
+    app = create_app()
+    app.state.demo_state["queue"].loc[1, "site_id"] = "SITE-00001"
+    response = TestClient(app).get("/api/v1/sites/operational-readiness",
+        headers={"Authorization":"Bearer viewer-test-token"})
+    assert response.status_code == 409

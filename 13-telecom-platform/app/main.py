@@ -40,6 +40,64 @@ def build_demo_state() -> dict:
             "classification": "synthetic demonstration data"}
 
 
+def canonical_site_key(value: str) -> str:
+    """Normalize SITE numeric suffix zero-padding without fuzzy matching."""
+    raw = str(value).strip().upper()
+    match = re.fullmatch(r"SITE-(\d+)", raw)
+    return f"SITE-{int(match.group(1))}" if match else raw
+
+
+def _site_key_map(frame, source_name: str):
+    """Build an unambiguous source-ID to canonical-ID map; reject collisions."""
+    mapped = frame[["site_id"]].copy()
+    mapped["site_key"] = mapped["site_id"].map(canonical_site_key)
+    collisions = mapped.groupby("site_key")["site_id"].nunique()
+    if (collisions > 1).any():
+        keys = collisions[collisions > 1].index.tolist()
+        raise ValueError(f"{source_name} has colliding site identifiers after canonical normalization: {keys}")
+    return mapped
+
+
+def build_site_operational_readiness(state: dict):
+    """Join domains on deterministic canonical site keys, retaining original IDs."""
+    import pandas as pd
+
+    network = state["queue"].copy()
+    inventory = state["inventory"]["site_readiness"].copy()
+    if network["site_id"].duplicated().any() or inventory["site_id"].duplicated().any():
+        raise ValueError("Site-level integration requires unique source site_id values in both datasets")
+
+    network_map = _site_key_map(network, "network assurance")
+    inventory_map = _site_key_map(inventory, "inventory readiness")
+    network["site_key"] = network_map["site_key"].values
+    inventory["site_key"] = inventory_map["site_key"].values
+
+    network_columns = ["site_key", "site_id", "region", "priority_score", "priority", "recommended_action"]
+    inventory_columns = ["site_key", "site_id", "nominal_site_id", "required_qty", "deployed_qty",
+                         "shortfall_qty", "excess_qty", "readiness_pct"]
+    network = network[network_columns].rename(columns={"site_id": "assurance_site_id"})
+    inventory = inventory[inventory_columns].rename(columns={"site_id": "inventory_site_id"})
+    combined = network.merge(inventory, on="site_key", how="outer",
+                             validate="one_to_one", indicator=True)
+    combined["site_id"] = combined["site_key"]
+    combined["network_assurance_status"] = combined["_merge"].map(
+        {"both": "assessed", "left_only": "assessed", "right_only": "not_assessed"}
+    )
+    combined["inventory_readiness_status"] = combined.apply(
+        lambda row: "not_assessed" if row["_merge"] == "left_only"
+        else ("ready" if row["shortfall_qty"] == 0 else "gaps"), axis=1
+    )
+    combined["integration_status"] = combined["_merge"].map({
+        "both": "matched", "left_only": "missing_inventory_mapping",
+        "right_only": "missing_network_assurance",
+    })
+    combined = combined.drop(columns=["_merge", "site_key"])
+    return combined.sort_values(
+        ["priority_score", "readiness_pct", "site_id"],
+        ascending=[False, True, True], na_position="last",
+    ).reset_index(drop=True)
+
+
 def configured_tokens() -> list[tuple[str, str]]:
     """Parse all API keys or fail closed; malformed and duplicate entries invalidate the set."""
     raw = os.getenv("TELECOM_API_KEYS", "")
@@ -92,7 +150,7 @@ def csv_safe(value):
 
 
 def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI:
-    app = FastAPI(title="Telecom Operations Intelligence API", version="1.0.0",
+    app = FastAPI(title="Telecom Operations Intelligence API", version="1.1.0",
         description="Read-only demonstration API over synthetic domain feeds. Advisory outputs only.",
         docs_url="/docs", redoc_url=None)
     app.state.demo_state = state_provider()
@@ -131,6 +189,14 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
     async def data_quality(_: str = Depends(require_roles("viewer","analyst","admin"))):
         return app.state.demo_state["quality"]
 
+    @app.get("/api/v1/sites/operational-readiness", tags=["site-360"])
+    async def site_operational_readiness(_: str = Depends(require_roles("viewer","analyst","admin"))):
+        try:
+            frame = build_site_operational_readiness(app.state.demo_state)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return json.loads(frame.to_json(orient="records"))
+
     @app.get("/api/v1/powerbi/site-priority.csv", tags=["exports"])
     async def powerbi_export(_: str = Depends(require_roles("analyst","admin"))):
         frame = app.state.demo_state["queue"].copy()
@@ -157,6 +223,20 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
     @app.get("/api/v1/inventory/data-quality", tags=["inventory"])
     async def inventory_data_quality(_: str = Depends(require_roles("viewer","analyst","admin"))):
         return app.state.demo_state["inventory"]["quality"]
+
+    @app.get("/api/v1/powerbi/site-operational-readiness.csv", tags=["exports"])
+    async def powerbi_site_operational_readiness_export(_: str = Depends(require_roles("analyst","admin"))):
+        try:
+            frame = build_site_operational_readiness(app.state.demo_state)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(frame.columns)
+        for row in frame.itertuples(index=False, name=None):
+            writer.writerow([csv_safe(value) for value in row])
+        return Response(content=output.getvalue(), media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="telecom_site_operational_readiness.csv"'})
 
     @app.get("/api/v1/powerbi/inventory-position.csv", tags=["exports"])
     async def powerbi_inventory_export(_: str = Depends(require_roles("analyst","admin"))):

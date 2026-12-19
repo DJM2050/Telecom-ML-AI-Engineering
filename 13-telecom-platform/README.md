@@ -9,28 +9,29 @@ A read-only application layer connecting Project 12 source reconciliation to Pro
 - Read-only: no network commands, configuration changes, ticket mutations, or equipment control.
 - Structured access logs with validated request IDs and role labels; bearer secrets and request payloads are never logged.
 - CSV export formula-injection protection, including leading whitespace and control-character bypasses.
-- Power BI-compatible site-priority, inventory-position and site-readiness CSV exports.
+- Exact-key cross-domain site operational-readiness view joining network assurance priority with inventory/BOM readiness; duplicate site keys are rejected rather than guessed.
+- Power BI-compatible site-priority, inventory-position, site-readiness and combined site-operational-readiness CSV exports.
 - Configurable network and inventory CSV feed directories; checked-in synthetic feeds are the default.
 
 ## Run locally
 From this directory:
 
-\`\`\`bash
+```bash
 python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 # Linux/macOS: source .venv/bin/activate
 pip install -r ../requirements.txt
-\`\`\`
+```
 
 Set unique secrets before launch:
 
-\`\`\`bash
+```bash
 # Linux/macOS
 export TELECOM_API_KEYS="replace-viewer-secret:viewer,replace-analyst-secret:analyst,replace-admin-secret:admin"
 # Windows PowerShell
 $env:TELECOM_API_KEYS="replace-viewer-secret:viewer,replace-analyst-secret:analyst,replace-admin-secret:admin"
 uvicorn app.main:app --host 127.0.0.1 --port 8000
-\`\`\`
+```
 
 API documentation: http://127.0.0.1:8000/docs
 
@@ -41,24 +42,28 @@ API documentation: http://127.0.0.1:8000/docs
 | GET | /api/v1/assurance/summary | viewer, analyst, admin |
 | GET | /api/v1/assurance/priority-queue | viewer, analyst, admin |
 | GET | /api/v1/data-quality | viewer, analyst, admin |
+| GET | /api/v1/sites/operational-readiness | viewer, analyst, admin |
 | GET | /api/v1/powerbi/site-priority.csv | analyst, admin |
+| GET | /api/v1/powerbi/site-operational-readiness.csv | analyst, admin |
 | GET | /api/v1/inventory/reconciliation | viewer, analyst, admin |
 | GET | /api/v1/inventory/site-readiness | viewer, analyst, admin |
 | GET | /api/v1/inventory/data-quality | viewer, analyst, admin |
 | GET | /api/v1/powerbi/inventory-position.csv | analyst, admin |
 | GET | /api/v1/powerbi/site-readiness.csv | analyst, admin |
 
+The combined site view uses exact canonical `site_id` equality, an outer join and one-to-one validation. It reports unmatched assurance/inventory records explicitly and never fuzzy-matches site identifiers.
+
 ## External CSV feeds
-By default the service loads synthetic Project 12 and Project 14 sample feeds. To use authorized, sanitized extracts locally, set \`TELECOM_DATA_DIR\` to a directory containing \`ran.csv\`, \`transport.csv\`, \`energy.csv\` and \`operations.csv\`; set \`TELECOM_INVENTORY_DATA_DIR\` to a directory containing \`purchase_orders.csv\`, \`warehouse_stock.csv\`, \`site_deployment.csv\` and \`site_bom.csv\`. The service loads feeds at startup; restart it after replacing source files.
+By default the service loads synthetic Project 12 and Project 14 sample feeds. To use authorized, sanitized extracts locally, set `TELECOM_DATA_DIR` to a directory containing `ran.csv`, `transport.csv`, `energy.csv` and `operations.csv`; set `TELECOM_INVENTORY_DATA_DIR` to a directory containing `purchase_orders.csv`, `warehouse_stock.csv`, `site_deployment.csv` and `site_bom.csv`. The service loads feeds at startup; restart it after replacing source files.
 
 ## Docker
-Copy \`.env.example\` to \`.env\` and replace every API-key placeholder with unique secrets. For custom files, copy them into the ignored data and inventory-data folders, then set \`TELECOM_DATA_DIR=/data\` and \`TELECOM_INVENTORY_DATA_DIR=/inventory-data\` in \`.env\`. The compose file mounts both folders read-only.
+Copy `.env.example` to `.env` and replace every API-key placeholder with unique secrets. For custom files, copy them into the ignored data and inventory-data folders, then set `TELECOM_DATA_DIR=/data` and `TELECOM_INVENTORY_DATA_DIR=/inventory-data` in `.env`. The compose file mounts both folders read-only.
 
-\`\`\`bash
+```bash
 docker compose -f compose.yaml up --build
-\`\`\`
+```
 
-The service listens on port 8000. Never commit \`.env\`.
+The service listens on port 8000. Never commit `.env`.
 
 ## Security controls
 - The API key parser rejects the entire configuration if any entry is malformed, duplicated, oversized, or uses an unsupported role.
@@ -72,10 +77,10 @@ See [SECURITY_MODEL.md](SECURITY_MODEL.md) for threat boundaries and remaining p
 The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, inventory readiness and Power BI exports. See the [latest portfolio validation report](../docs/VALIDATION_REPORT.md).
 
 ## Tests
-\`\`\`bash
+```bash
 python -m pytest -q
-\`\`\`
-The API suite contains 20 automated tests.
+```
+The API suite covers authentication, CSV safety, inventory endpoints, exact-key site integration, and ambiguous mapping rejection (25 test cases).
 
 ## Operational boundaries
 This is a portfolio-grade reference implementation, not a production-secured carrier service. Use a managed secret store, TLS ingress, network restrictions, gateway rate limits, credential rotation/revocation, enterprise identity and scoped authorization before deployment. The demo loads checked-in synthetic CSV feeds by default and can read authorized, sanitized CSV extracts from configured directories. It still has no live OSS/BSS, EMS/NMS, ERP, warehouse, ticketing or power-system API connector. All outputs are advisory; human review is required and the service cannot issue network commands.
