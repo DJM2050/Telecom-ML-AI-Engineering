@@ -83,3 +83,10 @@ Automated tests cover schema validation, geometry, triage, report serialization,
 ## Safety boundary
 
 Do not use this prototype to approve climbing, certify tower integrity, verify antenna azimuth/electrical tilt, establish RF compliance, confirm grounding continuity, or dispatch/close work orders automatically. These require approved procedures, instruments and competent personnel.
+
+
+## Project 13 site-readiness integration
+
+The repository includes an explicitly synthetic human-observation feed at `sample_data/site_inspection_reports.json`. Project 13 validates the Project 17 report schema, aggregates observations by canonical site ID, and exposes severity counts, review-required status, and SHA-256 evidence digests through its authenticated site-readiness and inspection-summary APIs. Reviewer notes and photo references are not exposed in the summary.
+
+These sample records do not represent actual inspections. All findings remain `human_review_required`; image detections and visual observations are not safety certifications. High/critical counts require the organization's competent-person escalation process.
