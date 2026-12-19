@@ -1,21 +1,21 @@
 # Cross-Project Evidence Workflow
 
 ## Objective
-Demonstrate a traceable, simulation-only path across Projects 06, 08, and 09.
+Demonstrate a traceable, simulation-only path across Projects 06, 08, 13, and 09.
 
 ## Data flow
 1. Project 06 generates synthetic KPI telemetry and evaluates robust MAD and Isolation Forest on a chronological holdout.
 2. A detected synthetic throughput-drop event is selected as an evidence record.
 3. Project 08 retrieves approved radio runbook passages for a human-authored troubleshooting query.
-4. Project 09 binds the anomaly event ID and primary RAG citation ID into a proposal evidence digest.
-5. A separate simulated administrator approves the proposal.
-6. Project 09 simulates the approved workflow and verifies its hash-chained audit.
+4. Project 13 is called through its authenticated viewer API contract (in-process TestClient, synthetic credentials and feeds) to retrieve site operational readiness.
+5. Project 09 binds the anomaly event ID, primary RAG citation ID, and site-readiness site ID into the proposal evidence digest.
+6. A separate simulated administrator approves the proposal; Project 09 simulates the approved workflow and verifies its hash-chained audit.
 
 ## Human decision boundary
-The demonstration action is explicitly selected by the operator. Neither the anomaly detector nor the retrieval system selects a network action or asserts that a restart is the correct remediation. Retrieved passages are evidence for review, not authorization to change a network.
+The demonstration action is explicitly selected by the operator. Neither the anomaly detector nor the retrieval system selects a network action or asserts that a restart is the correct remediation. Site readiness is additional operational context, not an automated go/no-go rule. Retrieved passages and site metrics are evidence for human review, not authorization to change a network.
 
 ## Safety boundary
-All inputs are synthetic. The action is simulated. No live network adapter, vendor API, OSS/NMS, RIC, or production ticketing system is called. The output sets `real_network_execution=false`.
+All inputs are synthetic. Project 13 is exercised in-process through its authenticated API contract; no external HTTP request is made. The action is simulated. No live network adapter, vendor API, OSS/NMS, RIC, or production ticketing system is called. The output sets `real_network_execution=false`.
 
 ## Reproduction
 ```bash
