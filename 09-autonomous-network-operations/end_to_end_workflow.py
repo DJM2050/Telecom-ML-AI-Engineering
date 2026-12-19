@@ -5,6 +5,7 @@ No live network executor exists.
 """
 from __future__ import annotations
 import argparse, json, os, sys
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -46,12 +47,16 @@ def fetch_site_readiness_evidence():
             missing = sorted(required.difference(row))
             if missing:
                 raise RuntimeError(f"Project 13 site-readiness schema missing fields: {missing}")
+            site_digest = sha256(
+                json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
             return {
                 "source_project": "13-telecom-platform",
                 "source_endpoint": "/api/v1/sites/operational-readiness",
                 "api_contract": "authenticated_viewer",
                 "request_id": response.headers.get("X-Request-ID"),
                 "classification": "synthetic demonstration data",
+                "site_sha256": site_digest,
                 "site": row,
             }
     finally:
@@ -95,7 +100,7 @@ def run_integrated_demo(output_dir=None):
         change_window_start=(now-timedelta(minutes=1)).isoformat(),
         change_window_end=(now+timedelta(hours=1)).isoformat(),
         idempotency_key="e2e-change-demo-0001",
-        evidence_refs=[f"SITE_READINESS:{site_readiness['site']['site_id']}", f"ANOMALY:{anomaly['event_id']}", f"RAG:{citations[0]['doc_id']}"],
+        evidence_refs=[f"SITE_READINESS:{site_readiness['site']['site_id']}:{site_readiness['site_sha256']}", f"ANOMALY:{anomaly['event_id']}", f"RAG:{citations[0]['doc_id']}"],
         params={"maintenance_reference":"CHG-SYNTH-001"}, now=now,
     )
     approved = agent.approve(proposal["proposal_id"], "synthetic-change-manager", "admin", now=now)
