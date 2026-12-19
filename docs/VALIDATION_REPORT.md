@@ -10,7 +10,7 @@
 - The run includes the cross-domain site operational-readiness API and CSV export smoke coverage. It does not validate live operator integrations or production readiness.
 
 
-## Latest verified result
+## Historical baseline — CI run 162 (superseded by the result above)
 
 - Repository: [DJM2050/Telecom-ML-AI-Engineering](https://github.com/DJM2050/Telecom-ML-AI-Engineering)
 - Workflow: [Telecom Portfolio Tests — run 162](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50391155284)
