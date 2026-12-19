@@ -1,8 +1,9 @@
 import logging
+import json
 import pytest
 import pandas as pd
 from fastapi.testclient import TestClient
-from app.main import create_app, csv_safe, build_site_operational_readiness
+from app.main import create_app, csv_safe, build_site_operational_readiness, build_inspection_site_summary, load_site_inspection_reports
 
 @pytest.fixture
 def client(monkeypatch):
@@ -221,3 +222,65 @@ def test_site_operational_readiness_rejects_forecast_site_id_collisions(client):
     response = TestClient(app).get("/api/v1/sites/operational-readiness",
         headers={"Authorization": "Bearer viewer-test-token"})
     assert response.status_code == 409
+
+
+def test_inspection_site_summary_endpoint_requires_auth_and_exposes_human_review(client):
+    assert client.get("/api/v1/inspections/site-summary").status_code == 401
+    response = client.get("/api/v1/inspections/site-summary",
+        headers={"Authorization": "Bearer viewer-test-token"})
+    assert response.status_code == 200
+    rows = response.json()
+    assert len(rows) == 2
+    site_one = next(row for row in rows if row["site_id"] == "SITE-1")
+    assert site_one["inspection_high_observation_count"] == 1
+    assert site_one["inspection_critical_observation_count"] == 0
+    assert site_one["inspection_workflow_status"] == "human_review_required"
+    assert site_one["inspection_review_required"] is True
+    assert site_one["inspection_execution_enabled"] is False
+    assert len(site_one["inspection_evidence_sha256"]) == 64
+    assert site_one["inspection_data_classification"] == "synthetic demonstration data"
+    assert "evidence_note" not in site_one
+
+
+def test_site_operational_readiness_includes_tower_inspection_context(client):
+    response = client.get("/api/v1/sites/operational-readiness",
+        headers={"Authorization": "Bearer viewer-test-token"})
+    assert response.status_code == 200
+    rows = response.json()
+    assert len(rows) == 2
+    site_one = next(row for row in rows if row["site_id"] == "SITE-1")
+    site_two = next(row for row in rows if row["site_id"] == "SITE-2")
+    assert site_one["inspection_integration_status"] == "matched"
+    assert site_one["inspection_high_observation_count"] == 1
+    assert site_one["inspection_review_required"] is True
+    assert site_one["inspection_execution_enabled"] is False
+    assert site_two["inspection_medium_observation_count"] == 1
+    assert all(row["inspection_workflow_status"] == "human_review_required" for row in rows)
+
+
+def test_inspection_site_summary_rejects_canonical_site_id_collisions(client):
+    records = client.app.state.demo_state["inspection_reports"]
+    collision = dict(records[0])
+    collision["site_id"] = "SITE-1"
+    collision["inspection_id"] = "SYNTH-COLLISION"
+    with pytest.raises(ValueError, match="colliding site identifiers"):
+        build_inspection_site_summary(
+            records + [collision], "synthetic demonstration data"
+        )
+
+
+def test_inspection_loader_rejects_unknown_project17_finding(client, tmp_path):
+    record = {key: value for key, value in client.app.state.demo_state["inspection_reports"][0].items() if not key.startswith("_")}
+    record["inspection_id"] = "SYNTH-INVALID-FINDING"
+    record["observations"] = [dict(record["observations"][0])]
+    record["observations"][0]["finding"] = "unknown_finding"
+    feed = {
+        "schema_version": "1.0",
+        "source_project": "17-tower-antenna-inspection",
+        "data_classification": "synthetic demonstration data",
+        "records": [record],
+    }
+    path = tmp_path / "invalid-inspection-feed.json"
+    path.write_text(json.dumps(feed), encoding="utf-8")
+    with pytest.raises(ValueError, match="Project 17 schema"):
+        load_site_inspection_reports(path)
