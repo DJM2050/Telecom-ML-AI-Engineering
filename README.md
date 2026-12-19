@@ -50,6 +50,15 @@ OSS/BSS • RAN • Transport • Core • Sites • Inventory • Tickets
 
 This is a target architecture, not a claim that all components are deployed.
 
+## Architecture, maturity & engineering evidence
+
+The 17 projects are organized as an integrated, read-only telecom intelligence reference architecture spanning source reconciliation, network analytics, AI-RAN forecasting, inventory readiness, visual inspection, evidence retrieval and governed operational simulation.
+
+- [Reference architecture and O-RAN alignment](docs/REFERENCE_ARCHITECTURE.md) — project integration diagram, domain responsibilities, interface boundaries and architecture gates.
+- [Project maturity matrix](docs/PROJECT_MATURITY_MATRIX.md) — evidence-backed M0–M5 definitions and current maturity for all 17 projects. No field-validated or production-operated status is claimed.
+- [AI/ML evaluation framework](docs/AI_ML_EVALUATION_FRAMEWORK.md) — temporal/site-aware evaluation, baselines, model metrics, failure analysis and reproducibility requirements.
+- [Executive operations dashboard specification](dashboards/TELECOM_OPERATIONS_DASHBOARD_SPEC.md) — seven dashboard views, KPI dictionary and existing Project 13 API/export mapping.
+
 ## Implemented technology
 
 Python, pandas, NumPy, scikit-learn, FastAPI, Pydantic, pytest, GitHub Actions, Docker, Power BI export integration, an optional PyTorch vision module (Project 16), and an optional local YOLO inspection adapter (Project 17).
