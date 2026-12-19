@@ -173,6 +173,14 @@ def test_cross_project_evidence_workflow_links_anomaly_rag_and_approval():
     refs=report["proposal"]["evidence_refs"]
     assert any(ref.startswith("ANOMALY:") for ref in refs)
     assert any(ref.startswith("RAG:") for ref in refs)
+    assert any(ref.startswith("SITE_READINESS:") for ref in refs)
+    site_evidence = report["site_operational_readiness_evidence"]
+    assert site_evidence["source_endpoint"] == "/api/v1/sites/operational-readiness"
+    assert site_evidence["api_contract"] == "authenticated_viewer"
+    assert site_evidence["site"]["integration_status"] == "matched"
+    assert len(site_evidence["site_sha256"]) == 64
+    assert any(site_evidence["site_sha256"] in ref for ref in refs)
+    assert report["readiness_decision_boundary"] == "context_for_human_approver_not_an_automated_gate"
     assert report["change_selection_boundary"]=="human_selected_not_model_recommended"
     assert report["proposal"]["status"]=="approved"
     assert report["simulation"]["real_network_execution"] is False
