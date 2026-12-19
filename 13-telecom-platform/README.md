@@ -51,7 +51,7 @@ API documentation: http://127.0.0.1:8000/docs
 | GET | /api/v1/powerbi/inventory-position.csv | analyst, admin |
 | GET | /api/v1/powerbi/site-readiness.csv | analyst, admin |
 
-The combined site view uses exact canonical `site_id` equality, an outer join and one-to-one validation. It reports unmatched assurance/inventory records explicitly and never fuzzy-matches site identifiers.
+The combined site view uses deterministically canonicalized numeric `SITE-` identifiers, an outer join and one-to-one validation. It reports unmatched assurance/inventory records explicitly and never fuzzy-matches site identifiers.
 
 ## External CSV feeds
 By default the service loads synthetic Project 12 and Project 14 sample feeds. To use authorized, sanitized extracts locally, set `TELECOM_DATA_DIR` to a directory containing `ran.csv`, `transport.csv`, `energy.csv` and `operations.csv`; set `TELECOM_INVENTORY_DATA_DIR` to a directory containing `purchase_orders.csv`, `warehouse_stock.csv`, `site_deployment.csv` and `site_bom.csv`. The service loads feeds at startup; restart it after replacing source files.
