@@ -36,26 +36,26 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 
 ## Target architecture
 
-\`\`\`text
-OSS/BSS • RAN • Transport • Core • Sites • Inventory • Tickets
-                         |
-             Ingestion + Data Quality
-                         |
-              Curated Data + Features
-                         |
-          ML / Forecasting / Anomaly / RAG
-                         |
-             APIs • Dashboards • Alerts
-                         |
-              Human review + audit
-\`\`\`
+<p align="center">
+  <img src="assets/telecom-solution-architecture.svg" alt="Telecom solution architecture from network and site data sources through data engineering, AI and ML services, read-only insights, and human governance" width="100%"/>
+</p>
 
-This is a target architecture, not a claim that all components are deployed.
+```mermaid
+flowchart TB
+  A[OSS/BSS • RAN • Transport • Core • Sites • Inventory • Tickets] --> B[Ingestion and data quality]
+  B --> C[Curated data and feature layer]
+  C --> D[ML • Forecasting • Anomaly detection • RAG • Vision]
+  D --> E[Read-only APIs • Dashboards • Alerts]
+  E --> F[Human review • Policy • Audit]
+```
+
+This is a target architecture, not a claim that all components are deployed. See the detailed [solution architecture and end-to-end workflows](docs/END_TO_END_WORKFLOWS.md).
 
 ## Architecture, maturity & engineering evidence
 
 The 17 projects are organized as an integrated, read-only telecom intelligence reference architecture spanning source reconciliation, network analytics, AI-RAN forecasting, inventory readiness, visual inspection, evidence retrieval and governed operational simulation.
 
+- [End-to-end solution architecture and workflow diagrams](docs/END_TO_END_WORKFLOWS.md) — data ingestion, inventory reconciliation, AI/ML lifecycle and governed operations.
 - [Reference architecture and O-RAN alignment](docs/REFERENCE_ARCHITECTURE.md) — project integration diagram, domain responsibilities, interface boundaries and architecture gates.
 - [Project maturity matrix](docs/PROJECT_MATURITY_MATRIX.md) — evidence-backed M0–M5 definitions and current maturity for all 17 projects. No field-validated or production-operated status is claimed.
 - [AI/ML evaluation framework](docs/AI_ML_EVALUATION_FRAMEWORK.md) — temporal/site-aware evaluation, baselines, model metrics, failure analysis and reproducibility requirements.
