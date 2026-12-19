@@ -28,4 +28,4 @@ This mitigates common spreadsheet formula injection patterns; it is not a guaran
 - Dependency scanning, container image scanning, and signed build artifacts.
 - Data minimization, retention policy, and source-specific authorization.
 
-The application remains read-only and has no live OSS/NMS/RIC or equipment-control adapter.
+The `/api/v1/ran/advisories` and site-readiness forecast overlay expose Project 15's synthetic Ridge forecasts and holdout metrics. They are advisory only, carry `approval_required=true` and `forecast_execution_enabled=false`, and do not invoke the Project 09 approval state machine or any network action.\n\nThe application remains read-only and has no live OSS/NMS/RIC or equipment-control adapter.
