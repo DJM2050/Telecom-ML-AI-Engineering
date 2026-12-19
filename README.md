@@ -6,6 +6,8 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 
 > **Implementation integrity:** Every project is a runnable prototype or documented roadmap. Synthetic evaluation is not evidence of field performance. No carrier data, confidential configuration, or customer-identifiable information is included.
 
+> **Domain boundary:** This repository is dedicated to **Telecommunications**. Cybersecurity, digital health and other sectors are maintained as separate domain portfolios. Telecom-specific security controls may be documented here as architecture requirements, but standalone cybersecurity projects do not belong in this telecom project sequence.
+
 ## Project portfolio
 
 | # | Project | Current deliverable | Status |
