@@ -7,7 +7,7 @@
 - Project test suites: 17/17 passed; workflow jobs: 18/18 passed.
 - Automated tests: 208 passed across the 17 project suites.
 - Project 13: 32 tests passed; Project 17: 33 tests passed; container build and restricted runtime smoke test passed.
-- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated four-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50473590483/artifacts/17304925878). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory, tower-inspection summary and forecast/inspection-enriched site-readiness endpoints. Forecasts and inspection records remain synthetic; forecasts are advisory-only and inspection findings remain human-review-required; this run does not validate live operator integrations or production readiness.
+- Project 09's 20 tests passed, including the authenticated Project 13 site-readiness API integration with the site record SHA-256 bound into proposal evidence references; the generated multi-project evidence artifact is [available here](https://github.com/DJM2050/Telecom-ML-AI-Engineering/actions/runs/50475008861/artifacts/17304925878). The restricted Project 13 container build and runtime smoke passed, including the AI-RAN advisory, tower-inspection summary and forecast/inspection-enriched site-readiness endpoints. Forecasts and inspection records remain synthetic; forecasts are advisory-only and inspection findings remain human-review-required; this run does not validate live operator integrations or production readiness.
 
 ## Current test counts — CI run 207
 
