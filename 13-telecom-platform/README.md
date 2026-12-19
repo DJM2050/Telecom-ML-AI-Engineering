@@ -78,13 +78,13 @@ The service listens on port 8000. Never commit `.env`.
 See [SECURITY_MODEL.md](SECURITY_MODEL.md) for threat boundaries and remaining production controls.
 
 ## Container verification
-The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance access, inventory readiness and Power BI exports. See the [latest portfolio validation report](../docs/VALIDATION_REPORT.md).
+The repository workflow validates the Compose configuration, builds the image, starts it with a read-only root filesystem and dropped capabilities, then smoke-tests health, authenticated assurance, inventory, AI-RAN advisory, tower-inspection summary, forecast-enriched site readiness and Power BI exports. See the [latest portfolio validation report](../docs/VALIDATION_REPORT.md).
 
 ## Tests
 ```bash
 python -m pytest -q
 ```
-The API suite covers authentication, CSV safety, inventory endpoints, exact-key site integration, AI-RAN advisory authorization and schema checks, forecast overlays, and canonical site-ID collision rejection (28 test cases).
+The API suite covers authentication, CSV safety, inventory endpoints, exact-key site integration, AI-RAN advisory authorization and schema checks, forecast overlays, human tower-inspection report validation, inspection summaries, and canonical site-ID collision rejection (31 test cases).
 
 ## Operational boundaries
 This is a portfolio-grade reference implementation, not a production-secured carrier service. Use a managed secret store, TLS ingress, network restrictions, gateway rate limits, credential rotation/revocation, enterprise identity and scoped authorization before deployment. The demo loads checked-in synthetic CSV feeds by default and can read authorized, sanitized CSV extracts from configured directories. It still has no live OSS/BSS, EMS/NMS, ERP, warehouse, ticketing or power-system API connector. All outputs are advisory; human review is required and the service cannot issue network commands.
