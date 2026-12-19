@@ -4,6 +4,8 @@ import csv, io, json, logging, os, re, secrets, sys, uuid
 from pathlib import Path
 from functools import lru_cache
 from copy import deepcopy
+from datetime import datetime
+from hashlib import sha256
 from typing import Callable
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -50,6 +52,116 @@ def build_rapp_advisory_state() -> dict:
         "execution_boundary": "advisory_only_no_network_write_path",
     }
 
+
+INSPECTION_SEVERITIES = {"low", "medium", "high", "critical"}
+INSPECTION_CLASSIFICATIONS = {"synthetic demonstration data", "authorized sanitized operator data"}
+
+
+def load_site_inspection_reports(path: str | Path) -> dict:
+    """Validate Project 17 human-observation reports before site-level aggregation."""
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or payload.get("schema_version") != "1.0":
+        raise ValueError("Tower inspection feed must use schema_version 1.0")
+    if payload.get("source_project") != "17-tower-antenna-inspection":
+        raise ValueError("Tower inspection feed source_project is invalid")
+    classification = payload.get("data_classification")
+    if classification not in INSPECTION_CLASSIFICATIONS:
+        raise ValueError("Tower inspection feed data_classification is unsupported")
+    records = payload.get("records")
+    if not isinstance(records, list):
+        raise ValueError("Tower inspection feed records must be a list")
+    seen_ids = set()
+    validated = []
+    for record in records:
+        if not isinstance(record, dict) or record.get("schema_version") != "1.0":
+            raise ValueError("Each tower inspection record must use schema_version 1.0")
+        for field in ("inspection_id", "site_id", "reviewer"):
+            value = record.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Tower inspection {field} is required")
+        inspection_id = record["inspection_id"].strip()
+        if inspection_id in seen_ids:
+            raise ValueError("Tower inspection inspection_id values must be unique")
+        seen_ids.add(inspection_id)
+        if record.get("workflow_status") != "human_review_required":
+            raise ValueError("Tower inspection reports must remain human_review_required")
+        created_at = record.get("created_at")
+        if not isinstance(created_at, str):
+            raise ValueError("Tower inspection created_at must be an ISO timestamp")
+        try:
+            timestamp = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("Tower inspection created_at must be an ISO timestamp") from exc
+        if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+            raise ValueError("Tower inspection created_at must include a timezone")
+        observations = record.get("observations")
+        if not isinstance(observations, list):
+            raise ValueError("Tower inspection observations must be a list")
+        for observation in observations:
+            if not isinstance(observation, dict):
+                raise ValueError("Tower inspection observations must contain objects")
+            for field in ("component_group", "finding", "evidence_note", "reviewer", "photo_id"):
+                value = observation.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError(f"Tower inspection observation {field} is required")
+            if observation.get("severity") not in INSPECTION_SEVERITIES:
+                raise ValueError("Tower inspection observation severity is invalid")
+        if not isinstance(record.get("photo_quality"), list) or not isinstance(record.get("limitations"), list):
+            raise ValueError("Tower inspection photo_quality and limitations must be lists")
+        normalized = dict(record)
+        normalized["inspection_id"] = inspection_id
+        normalized["site_id"] = record["site_id"].strip()
+        normalized["_observation_count"] = len(observations)
+        normalized["_high_count"] = sum(item["severity"] == "high" for item in observations)
+        normalized["_critical_count"] = sum(item["severity"] == "critical" for item in observations)
+        normalized["_medium_count"] = sum(item["severity"] == "medium" for item in observations)
+        normalized["_low_count"] = sum(item["severity"] == "low" for item in observations)
+        normalized["_evidence_sha256"] = sha256(
+            json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        validated.append(normalized)
+    return {"records": validated, "data_classification": classification}
+
+
+def build_inspection_site_summary(records: list[dict], classification: str):
+    """Aggregate human inspection observations by deterministic canonical site ID."""
+    import pandas as pd
+
+    columns = [
+        "site_key", "inspection_site_id", "inspection_report_count",
+        "inspection_observation_count", "inspection_high_observation_count",
+        "inspection_critical_observation_count", "inspection_medium_observation_count",
+        "inspection_low_observation_count", "inspection_last_created_at",
+        "inspection_ids", "inspection_evidence_sha256", "inspection_workflow_status",
+        "inspection_review_required", "inspection_execution_enabled",
+        "inspection_data_classification", "inspection_source_project",
+    ]
+    if not records:
+        return pd.DataFrame(columns=columns)
+    frame = pd.DataFrame(records)
+    mapping = _site_key_map(frame, "tower inspection reports")
+    frame["site_key"] = mapping["site_key"].values
+    summary = frame.groupby("site_key", as_index=False).agg(
+        inspection_site_id=("site_id", "first"),
+        inspection_report_count=("inspection_id", "nunique"),
+        inspection_observation_count=("_observation_count", "sum"),
+        inspection_high_observation_count=("_high_count", "sum"),
+        inspection_critical_observation_count=("_critical_count", "sum"),
+        inspection_medium_observation_count=("_medium_count", "sum"),
+        inspection_low_observation_count=("_low_count", "sum"),
+        inspection_last_created_at=("created_at", "max"),
+        inspection_ids=("inspection_id", lambda values: ";".join(sorted(map(str, values)))),
+        inspection_evidence_sha256=("_evidence_sha256", lambda values: sha256(
+            "|".join(sorted(map(str, values))).encode("utf-8")
+        ).hexdigest()),
+    )
+    summary["inspection_workflow_status"] = "human_review_required"
+    summary["inspection_review_required"] = True
+    summary["inspection_execution_enabled"] = False
+    summary["inspection_data_classification"] = classification
+    summary["inspection_source_project"] = "17-tower-antenna-inspection"
+    return summary[columns]
+
 def build_demo_state() -> dict:
     sample_dir = Path(os.getenv("TELECOM_DATA_DIR", REPO_ROOT / "12-telecom-data-integration" / "sample_data")).expanduser()
     paths = {name: sample_dir / f"{name}.csv" for name in ("ran", "transport", "energy", "operations")}
@@ -64,10 +176,17 @@ def build_demo_state() -> dict:
     }
     inventory = reconcile_inventory(inventory_paths)
     rapp_state = deepcopy(build_rapp_advisory_state())
+    inspection_path = Path(os.getenv("TELECOM_INSPECTION_DATA_FILE", REPO_ROOT / "17-tower-antenna-inspection" / "sample_data" / "site_inspection_reports.json")).expanduser()
+    inspection_payload = load_site_inspection_reports(inspection_path)
+    inspection_summary = build_inspection_site_summary(
+        inspection_payload["records"], inspection_payload["data_classification"]
+    )
     return {"canonical": canonical, "quality": quality, "queue": queue,
             "summary": build_summary(queue), "inventory": inventory,
             "rapp_advisory_state": rapp_state,
             "rapp_advisories": rapp_state["advisory_candidates"],
+            "inspection_reports": inspection_payload["records"],
+            "inspection_site_summary": inspection_summary,
             "classification": "synthetic demonstration data"}
 
 
@@ -160,6 +279,26 @@ def build_site_operational_readiness(state: dict):
         ):
             combined[column] = None
     combined["forecast_integration_status"] = combined["forecast_cell_count"].notna().map(
+        {True: "matched", False: "not_available"}
+    )
+
+    inspection = state.get("inspection_site_summary")
+    if inspection is not None and not inspection.empty:
+        combined = combined.merge(
+            inspection, on="site_key", how="left", validate="one_to_one"
+        )
+    else:
+        for column in (
+            "inspection_site_id", "inspection_report_count", "inspection_observation_count",
+            "inspection_high_observation_count", "inspection_critical_observation_count",
+            "inspection_medium_observation_count", "inspection_low_observation_count",
+            "inspection_last_created_at", "inspection_ids", "inspection_evidence_sha256",
+            "inspection_workflow_status", "inspection_review_required",
+            "inspection_execution_enabled", "inspection_data_classification",
+            "inspection_source_project",
+        ):
+            combined[column] = None
+    combined["inspection_integration_status"] = combined["inspection_report_count"].notna().map(
         {True: "matched", False: "not_available"}
     )
     combined = combined.drop(columns=["_merge", "site_key"])
@@ -260,6 +399,15 @@ def create_app(state_provider: Callable[[], dict] = build_demo_state) -> FastAPI
     async def data_quality(_: str = Depends(require_roles("viewer","analyst","admin"))):
         return app.state.demo_state["quality"]
 
+
+
+    @app.get("/api/v1/inspections/site-summary", tags=["site-inspection"])
+    async def inspection_site_summary(_: str = Depends(require_roles("viewer","analyst","admin"))):
+        frame = app.state.demo_state["inspection_site_summary"].copy()
+        if frame.empty:
+            return []
+        frame["site_id"] = frame["site_key"]
+        return json.loads(frame.drop(columns=["site_key"]).to_json(orient="records"))
 
     @app.get("/api/v1/ran/advisories", tags=["ran-forecast"])
     async def ran_advisories(_: str = Depends(require_roles("viewer","analyst","admin"))):
