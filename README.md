@@ -12,6 +12,13 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 
 > **Domain boundary:** This repository is dedicated to **Telecommunications**. Cybersecurity, digital health and other sectors are maintained as separate domain portfolios. Telecom-specific security controls may be documented here as architecture requirements, but standalone cybersecurity projects do not belong in this telecom project sequence.
 
+
+## Domain reference architecture
+
+<p align="center"><img src="assets/telecom-domain-reference-architecture.svg" alt="Telecom reference architecture connecting OSS/BSS, RAN, transport, core, sites and inventory through data quality and feature engineering to AI analytics, read-only insights and human-governed operations" width="100%"/></p>
+
+The diagram separates source systems, data engineering, intelligence services and controlled operational consumption. It is a reference design: it does not imply carrier production integration, live-network validation or authorization for autonomous network changes.
+
 ## Project portfolio
 
 | # | Project | Current deliverable | Status |
