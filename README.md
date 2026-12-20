@@ -1,5 +1,9 @@
 # Telecom ML & AI Engineering
 
+
+> **BARI Technologies** · *Technology That Moves Business Forward.*  
+> This is BARI Technologies' dedicated telecommunications engineering showcase. Telecom remains a separate sector portfolio; cybersecurity, digital health and other domains retain their own repositories and technical evidence. See the [BARI Technologies corporate portfolio](https://github.com/DJM2050/BARI_AI_ML_Agentic_Portfolio_v2.2.0).
+
 **Telecom network intelligence • Applied machine learning • AI-enabled operations • MLOps**
 
 An evidence-led engineering portfolio applying machine learning, GenAI, data engineering, and operational analytics to RAN, transport, core/service assurance, site infrastructure, energy, QoS, and network operations.
@@ -7,6 +11,13 @@ An evidence-led engineering portfolio applying machine learning, GenAI, data eng
 > **Implementation integrity:** Every project is a runnable prototype or documented roadmap. Synthetic evaluation is not evidence of field performance. No carrier data, confidential configuration, or customer-identifiable information is included.
 
 > **Domain boundary:** This repository is dedicated to **Telecommunications**. Cybersecurity, digital health and other sectors are maintained as separate domain portfolios. Telecom-specific security controls may be documented here as architecture requirements, but standalone cybersecurity projects do not belong in this telecom project sequence.
+
+
+## Domain reference architecture
+
+<p align="center"><img src="assets/telecom-domain-reference-architecture.svg" alt="Telecom reference architecture connecting OSS/BSS, RAN, transport, core, sites and inventory through data quality and feature engineering to AI analytics, read-only insights and human-governed operations" width="100%"/></p>
+
+The diagram separates source systems, data engineering, intelligence services and controlled operational consumption. It is a reference design: it does not imply carrier production integration, live-network validation or authorization for autonomous network changes.
 
 ## Project portfolio
 
