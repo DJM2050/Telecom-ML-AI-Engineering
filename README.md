@@ -1,5 +1,9 @@
 # Telecom ML & AI Engineering
 
+
+> **BARI Technologies** · *Technology That Moves Business Forward.*  
+> This is BARI Technologies' dedicated telecommunications engineering showcase. Telecom remains a separate sector portfolio; cybersecurity, digital health and other domains retain their own repositories and technical evidence. See the [BARI Technologies corporate portfolio](https://github.com/DJM2050/BARI_AI_ML_Agentic_Portfolio_v2.2.0).
+
 **Telecom network intelligence • Applied machine learning • AI-enabled operations • MLOps**
 
 An evidence-led engineering portfolio applying machine learning, GenAI, data engineering, and operational analytics to RAN, transport, core/service assurance, site infrastructure, energy, QoS, and network operations.
